@@ -90,6 +90,7 @@ npm run test:run
 - **AI 问答**: `backend/app/services/rag_chain.py` - RAG 检索 + 流式输出（agent 降级 fallback）
 - **向量检索**: `backend/app/services/vector_store.py` - FAISS 向量索引 + 混合检索
 - **评估体系**: `backend/eval/` + `services/llm/judge_metrics.py` - 50 条主 eval set（含 `expected_intent` 标注）+ 14 条意图边界用例 + 独立 5 条联网专项；默认 GLM 独立裁判（qwen 可回退、坏输出容错）+ 延迟/token/路由准确率口径（`run_eval.py` 新旧对比，报告在 `eval/reports/`）
+- **智能导入 ASR**: `douyin_service.py` 解析抖音口令/短链（无头 Edge 拦截 `aweme/detail` API 拿无水印地址，yt-dlp cookie 兜底）+ `asr_service.py` 统一门面（DeepSeek 切片主用 / SenseVoice 静音分段兜底）；`POST /import/douyin` 复用 SSE 任务链路
 - **Prompt 系统**: PromptLab + Skill Chain + Few-Shot 学习
 
 ## 前端红线与约定
@@ -97,6 +98,8 @@ npm run test:run
 - 叶子组件的渲染错误会冻结整棵组件树：独立区域用 `ErrorBoundary` 包裹；Teleport/portal 内容不在组件树内，这类错误靠 `main.ts` 全局 `errorHandler` 兜底。
 - 新增具名路由会被 `tests/smoke.routes.spec.ts` 自动覆盖；测试 mock 走 `@/api` 边界且**必须返回 Promise**（否则 `.catch` 链 TypeError 会被吞成 notFound）。
 - 视觉值只走 CSS 令牌（`npm run lint:hex` 为门禁）；测试用 `npm run test:run`，不要去掉 `--no-file-parallelism`（本机并行 worker 会 SIGTERM）。
+- 导入保存笔记必须把全文写进 `content`：改 `_format_note_content` 时别再退回"只有 PDF 写原文"——抖音/网页/视频的正文全靠这段，摘要第一期是空的。
+- SSE 断路必须回退轮询：`fetch().then()` 里流 `done` 后若任务未完成要主动 `fallbackToPolling`，只写在 `.catch()` 里会导致长音频任务卡在中间进度。
 
 ## 数据模型
 
@@ -134,6 +137,10 @@ npm run test:run
 - `MCP_ENABLE_WRITE` / `MCP_WRITE_USER_ID` / `MCP_DRY_RUN` - MCP 写工具三重闸门（默认全关：ENABLE_WRITE=true 且 WRITE_USER_ID 非空才暴露 `create_note`；DRY_RUN=true 只回预览不落库。本机当前为真写）
 - `USE_LANGCHAIN_VECTORSTORE` - 必须与 FAISS 索引格式一致：现网索引是 `index.faiss + meta.json`（原生 store），置 true 会因缺 `index.pkl` 加载失败、检索恒空
 - `TAVILY_API_KEY` - 仅 `WEB_SEARCH_PROVIDER=tavily` 时需要；为空则工具优雅降级
+- `ASR_PROVIDER=deepseek` - 智能导入 ASR：`deepseek`=官方 `/v1/tools/asr`（主用，技术词准确）/ `sensevoice`=本地 sherpa-onnx（兜底、无 API 费）
+- `ASR_FALLBACK_ENABLED=true` / `ASR_CHUNK_SECONDS=110` / `ASR_CHUNK_MAX_MB=8` - 主引擎失败自动降级；DeepSeek 单片时长/大小上限（官方硬限 120s/8MiB）
+- `SENSEVOICE_CHUNK_SECONDS=300` / `SENSEVOICE_MODEL_DIR=./data/asr_models/sensevoice` - 本地引擎分段时长与模型目录（229MB、不入库）
+- `YTDLP_COOKIES_FROM_BROWSER=chrome` / `YTDLP_COOKIES_FILE` - 抖音下载兜底的 cookie 来源；Windows DPAPI 解密失败时改用手动 cookies.txt
 
 ## API 路由前缀
 
@@ -146,6 +153,7 @@ npm run test:run
 - `/api/skills` - Skill 执行引擎
 - `/api/prompts` - Prompt 管理
 - `/api/import/pdf` - PDF 上传与 OCR/视觉处理
+- `/api/import/douyin` - 抖音分享口令/链接转文字（body `{text}` → task_id；进度走 `/api/import/status/{task_id}` SSE；全文在 completed 事件的 `result.extracted_content`）
 - `/api/import/notes/{note_id}/assets/{asset_id}/image` - 受保护的视觉原图读取端点
 - `/api/agent/chat/stream` - Agent ReAct 问答（SSE：`final_answer` 后按需发送含 `message_id` 的 `sources` 来源与 `visual_evidence` 视觉证据事件）
 - `/api/agent/sessions` - Agent 会话管理（`?q=` 标题关键词过滤、`?limit=` 条数上限；`on` 模式返回 core_intent 锚点摘要 goal+version）

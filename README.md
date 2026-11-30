@@ -93,6 +93,7 @@ flowchart TD
 - **联网搜索** - DeepSeek 官方 Search/Fetch 直调（默认），`web_search` 负责检索、`web_fetch` 按需抓正文；保留 Tavily 一键回滚、限速 + TTL 缓存 + 缺 Key 优雅降级
 - **联网来源卡片** - 回答中的 `[n]` 可点击定位到来源卡片；展示 URL、检索/抓取时间、证据摘录与正文状态，刷新后恢复；用户确认后把已有快照幂等存入知识库，不重新抓取
 - **PDF OCR 与视觉核验** - 文字型 PDF 优先提取文本层，扫描件自动回退 DeepSeek OCR；仅对含图片或复杂矢量绘图的页面生成视觉描述，问答时可附加原图核对
+- **抖音链接转文字** - 粘贴分享口令/短链即可转录完整音频：无头浏览器拿无水印地址（yt-dlp cookie 兜底），DeepSeek ASR 切片主用 + SenseVoice 本地兜底，SSE 实时进度，结果可一键存为笔记
 - **结构化输出** - function_calling 方式结构化判定，规避 response_format 兼容问题
 - **Prompt / Skill 系统** - PromptLab + Skill 执行引擎 + Few-Shot 学习
 
@@ -250,6 +251,8 @@ GET  /api/agent/observability/summary
 
 # 文档导入
 POST /api/import/pdf            # PDF 上传（文字层优先，扫描件自动 OCR）
+POST /api/import/douyin         # 抖音口令/链接转文字（body {text} → task_id）
+GET  /api/import/status/{task_id}  # 导入进度 SSE（含 completed 事件的全文）
 GET  /api/import/notes/{note_id}/assets/{asset_id}/image  # 受保护的原图核验端点
 
 # 知识图谱
@@ -258,6 +261,13 @@ GET  /api/graph/global          GET /api/graph/local/:id
 # MCP Server（API Key 认证，Claude Desktop / Cursor 直连）
 POST /mcp
 ```
+
+### 2026-12-01 抖音导入与资料库优化验收
+
+- 后端全量 **568 passed**；前端 **52 个文件 / 268 项通过**，`vue-tsc` 与 `lint:hex` 门禁通过
+- 抖音分享口令端到端实测：无头浏览器拿无水印地址 → DeepSeek ASR 切 3–4 片转录 → SSE 进度 → 全文存笔记；6.5 分钟视频约 1 分钟出稿
+- 资料库：保存自动预选文件夹、树形全路径选择、保存后高亮定位；文件夹树默认只展开一级；笔记删除入口；未分类入口；筛选同步 URL
+- 修复：所有导入类型都把全文写入笔记正文（此前仅 PDF 写，抖音笔记打开是空的）
 
 ## 🗺️ 版本演进
 
