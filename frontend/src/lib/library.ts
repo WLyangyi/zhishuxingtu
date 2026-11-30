@@ -57,7 +57,10 @@ export function filterLibraryNotes(
 ): Note[] {
   let scoped = notes
 
-  if (selection.folderId) {
+  if (selection.folderId === '__unfiled__') {
+    // 根目录 / 未分类笔记（folder_id 为 null）
+    scoped = scoped.filter((note) => !note.folder_id)
+  } else if (selection.folderId) {
     const ids = descendantFolderIds(selection.folderId, flat)
     scoped = scoped.filter((note) => note.folder_id && ids.has(note.folder_id))
   } else if (selection.categoryId) {
@@ -120,4 +123,45 @@ export function folderPath(flat: FolderTree[], folderId: string): FolderTree[] {
   }
 
   return path
+}
+
+/** 文件夹全路径（树形），用于下拉框区分同名文件夹。 */
+export function folderFullPath(folderId: string, tree: FolderTree[]): string {
+  const walk = (nodes: FolderTree[], trail: FolderTree[]): string | null => {
+    for (const node of nodes) {
+      const next = [...trail, node]
+      if (node.id === folderId) return next.map((f) => f.name).join(' / ')
+      const found = node.children?.length ? walk(node.children, next) : null
+      if (found) return found
+    }
+    return null
+  }
+  return walk(tree, []) ?? ''
+}
+
+/** 下拉框选项：DFS 展开所有层级，label 为全路径。 */
+export function foldersForSelect(tree: FolderTree[]): Array<{ id: string; label: string }> {
+  const options: Array<{ id: string; label: string }> = []
+  const walk = (nodes: FolderTree[], trail: string[]) => {
+    for (const node of nodes) {
+      const path = [...trail, node.name]
+      options.push({ id: node.id, label: path.join(' / ') })
+      if (node.children?.length) walk(node.children, path)
+    }
+  }
+  walk(tree, [])
+  return options
+}
+
+/** 按展开集合过滤文件夹：顶层始终可见，仅展开的节点显示其子级。 */
+export function visibleFolders(tree: FolderTree[], expanded: Set<string>): FolderTree[] {
+  const result: FolderTree[] = []
+  const walk = (nodes: FolderTree[]) => {
+    for (const node of nodes) {
+      result.push(node)
+      if (expanded.has(node.id) && node.children?.length) walk(node.children)
+    }
+  }
+  walk(tree)
+  return result
 }

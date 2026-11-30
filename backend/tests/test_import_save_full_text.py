@@ -72,7 +72,7 @@ def test_save_imported_pdf_includes_extracted_original(api):
     task_store.delete_task(task.task_id)
 
 
-def test_non_pdf_import_keeps_summary_only_content(api):
+def test_non_pdf_import_keeps_full_text_content(api):
     task_store = get_import_task_store()
     task = task_store.create_task(user_id="u1", source_type="web")
     task_store.update_task(
@@ -91,7 +91,9 @@ def test_non_pdf_import_keeps_summary_only_content(api):
     api.client.post("/api/import/save", json={"task_id": task.task_id})
 
     note = api.db.query(Note).one()
-    assert "## 原文" not in note.content
+    # 非 PDF 也要写入全文，否则打开笔记看不到正文
+    assert "## 原文" in note.content
+    assert "网页全文" in note.content
     task_store.delete_task(task.task_id)
 
 

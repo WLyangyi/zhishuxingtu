@@ -74,12 +74,16 @@
               </div>
 
               <div class="field-group">
-                <label class="field-label">存储位置</label>
+                <div class="field-header">
+                  <label class="field-label">存储位置</label>
+                  <span v-if="suggesting" class="suggest-hint">正在推荐...</span>
+                  <span v-else-if="suggestReason" class="suggest-hint">{{ suggestReason }}</span>
+                </div>
                 <div class="folder-select">
                   <select v-model="selectedFolderId" class="folder-selector">
-                    <option :value="null">根目录</option>
-                    <option v-for="folder in folders" :key="folder.id" :value="folder.id">
-                      {{ folder.name }}
+                    <option :value="null">根目录（未分类）</option>
+                    <option v-for="option in folderOptions" :key="option.id" :value="option.id">
+                      {{ option.label }}
                     </option>
                   </select>
                 </div>
@@ -135,12 +139,15 @@ import { useImportStore } from '@/stores/import'
 import { useFoldersStore } from '@/stores/folders'
 import { importApi } from '@/api/import'
 import { useNotificationStore } from '@/stores/notification'
+import { useRouter } from 'vue-router'
+import { foldersForSelect } from '@/lib/library'
 import { AppButton, AppModal } from '@/components/ui'
 import { X, Plus, Check, FileText, Globe, Video, Clock, ChevronDown, ChevronUp, Loader2, RefreshCw } from 'lucide-vue-next'
 
 const importStore = useImportStore()
 const foldersStore = useFoldersStore()
 const notification = useNotificationStore()
+const router = useRouter()
 
 const editTitle = ref('')
 const editSummary = ref('')
@@ -151,8 +158,10 @@ const showOriginal = ref(false)
 const saving = ref(false)
 const regenerating = ref(false)
 const selectedFolderId = ref<string | null>(null)
+const suggesting = ref(false)
+const suggestReason = ref('')
 
-const folders = computed(() => foldersStore.folders)
+const folderOptions = computed(() => foldersForSelect(foldersStore.folders))
 
 const sourceInfo = computed(() => {
   return importStore.currentTask?.result?.source_info || {} as any
@@ -168,9 +177,29 @@ watch(() => importStore.showResultModal, (visible) => {
     showOriginal.value = false
     saving.value = false
     selectedFolderId.value = null
-    foldersStore.fetchFolders()
+    suggestReason.value = ''
+    foldersStore.fetchFolders().then(() => autoSuggestFolder())
   }
 })
+
+async function autoSuggestFolder() {
+  if (!importStore.currentTask) return
+  suggesting.value = true
+  try {
+    const response = await importApi.suggestCategory(importStore.currentTask.task_id)
+    const data = response.data as any
+    // 后端契约：recommended_folder_id / recommended_folder_path / confidence_score
+    if (data?.recommended_folder_id && folderOptions.value.some((o) => o.id === data.recommended_folder_id)) {
+      selectedFolderId.value = data.recommended_folder_id
+      const path = data.recommended_folder_path || folderOptions.value.find((o) => o.id === data.recommended_folder_id)?.label || ''
+      suggestReason.value = `已推荐：${path}（可修改）`
+    }
+  } catch {
+    // 推荐失败不影响手动选择
+  } finally {
+    suggesting.value = false
+  }
+}
 
 function addTag() {
   const tag = newTag.value.trim()
@@ -220,13 +249,24 @@ async function handleSave() {
   saving.value = true
 
   try {
-    await importStore.saveAsNote({
+    const response = await importStore.saveAsNote({
       task_id: importStore.currentTask.task_id,
       title: editTitle.value,
       summary: editSummary.value,
       key_points: editKeyPoints.value.filter(p => p.trim()),
       tags: editTags.value,
       folder_id: selectedFolderId.value
+    })
+    const noteId = response?.note_id
+    importStore.closeResultModal()
+    importStore.currentTask = null
+    // 跳到资料库并高亮定位新笔记；folder 参数让左侧树展开到对应文件夹
+    router.push({
+      path: '/library',
+      query: {
+        ...(noteId ? { note: noteId } : {}),
+        ...(selectedFolderId.value ? { folder: selectedFolderId.value } : {})
+      }
     })
   } finally {
     saving.value = false
@@ -263,6 +303,11 @@ function handleClose() {
   font-size: 9.5px;
   letter-spacing: 0.05em;
   color: var(--t3);
+}
+
+.suggest-hint {
+  font-size: 10px;
+  color: var(--gold);
 }
 
 .regen-btn {

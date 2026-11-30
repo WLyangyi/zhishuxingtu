@@ -49,8 +49,11 @@
               @keyup.enter="handleUrlSubmit"
             />
           </div>
-          <p class="input-hint">支持学术论文、博客、技术文档等网页</p>
-        </div>
+            <p class="input-hint">支持学术论文、博客、技术文档等网页</p>
+            <button class="submit-btn" :disabled="!urlInput.trim()" @click="handleUrlSubmit">
+              开始导入
+            </button>
+          </div>
 
         <div v-if="activeTab === 'video'" class="video-area">
           <SegmentedControl
@@ -88,13 +91,16 @@
               <Youtube :size="18" class="input-icon" />
               <input
                 v-model="videoUrlInput"
-                type="url"
-                placeholder="输入视频链接，如 YouTube、Bilibili..."
+                type="text"
+                placeholder="粘贴抖音分享口令或视频链接（YouTube、Bilibili...）"
                 class="url-input"
                 @keyup.enter="handleVideoUrlSubmit"
               />
             </div>
-            <p class="input-hint">支持 YouTube、Bilibili、抖音等主流平台</p>
+            <p class="input-hint">抖音：直接粘贴 App 复制的整段口令即可</p>
+            <button class="submit-btn" :disabled="!videoUrlInput.trim()" @click="handleVideoUrlSubmit">
+              开始转录
+            </button>
           </div>
         </div>
       </div>
@@ -252,13 +258,20 @@ function validateAndUploadVideo(file: File) {
 }
 
 function handleVideoUrlSubmit() {
-  const url = videoUrlInput.value.trim()
-  if (!url) return
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+  const input = videoUrlInput.value.trim()
+  if (!input) return
+
+  // 抖音：支持整段分享口令（不以 http 开头），交给后端解析
+  if (/douyin\.com|复制打开抖音|v\.douyin/i.test(input)) {
+    importStore.submitDouyin(input)
+    return
+  }
+
+  if (!input.startsWith('http://') && !input.startsWith('https://')) {
     alert('请输入有效的 URL')
     return
   }
-  importStore.submitVideoUrl(url)
+  importStore.submitVideoUrl(input)
 }
 
 function handleCancel() {
@@ -390,6 +403,28 @@ function handleClose() {
 .input-hint {
   font-size: 10.5px;
   color: var(--t3);
+}
+
+.submit-btn {
+  align-self: flex-end;
+  height: 34px;
+  padding: 0 18px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--r-sm);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: var(--fs-micro);
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease-out), opacity var(--d-fast) var(--ease-out);
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: var(--gold-line);
+}
+
+.submit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ---- 进度 ---- */

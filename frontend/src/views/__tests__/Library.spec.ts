@@ -344,4 +344,22 @@ describe('Library 分类/文件夹 CRUD（P6-③）', () => {
     wrapper.unmount()
     document.body.innerHTML = ''
   })
+
+
+describe('筛选状态同步到 URL', () => {
+  it('点击文件夹后 URL 带上 folder 参数', async () => {
+    const wrapper = await mountLibrary('/library')
+    const folderRow = wrapper.findAll('.tree__item--folder')[0]
+    expect(folderRow).toBeDefined()
+
+    await folderRow.trigger('click')
+    await flushPromises()
+
+    const router = wrapper.vm.$router
+    expect(router.currentRoute.value.query.folder).toBe('f1')
+
+    wrapper.unmount()
+    document.body.innerHTML = ''
+  })
+})
 })

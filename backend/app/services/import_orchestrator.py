@@ -22,6 +22,8 @@ from app.services.video_service import get_video_service, VideoError
 from app.services.subtitle_service import get_subtitle_service
 from app.services.whisper_service import get_whisper_service, WhisperError
 from app.services.ytdlp_service import get_ytdl_service, YTDLError
+from app.services.asr_service import get_asr_service
+from app.services.douyin_service import get_douyin_service, DouyinResolveError
 from app.services.file_helper import cleanup_temp_file, cleanup_temp_dir, TEMP_DIR
 from app.core.config import settings
 
@@ -85,6 +87,7 @@ class BaseImportOrchestrator(ABC):
             import_result = self._build_import_result(result, source_info)
             self.progress.completed(text, import_result)
         except Exception as e:
+            logger.exception("[import:%s] 任务失败: %s", self.task.task_id, e)
             self.progress.failed(self._format_error(e))
         finally:
             self._cleanup()
@@ -126,7 +129,7 @@ class BaseImportOrchestrator(ABC):
 
     def _format_error(self, e: Exception) -> str:
         error_msg = str(e)
-        known_errors = (PDFParseError, OCRError, CrawlerError, VideoError, WhisperError, YTDLError)
+        known_errors = (PDFParseError, OCRError, CrawlerError, VideoError, WhisperError, YTDLError, DouyinResolveError)
         if isinstance(e, known_errors):
             return error_msg
         return f"处理失败: {error_msg}"
@@ -305,6 +308,92 @@ class VideoImportOrchestrator(BaseImportOrchestrator):
         if self._audio_path:
             cleanup_temp_file(self._audio_path)
         cleanup_temp_file(self.file_path)
+
+
+class DouyinImportOrchestrator(BaseImportOrchestrator):
+    """抖音链接转文字（第一期：只出全文，不生成摘要、不保存笔记）。
+
+    引擎顺序由 ASRService 决定（SenseVoice 主 / DeepSeek 兜底）。
+    source_info 里保留 title/url/duration/video_id 元数据，为二期摘要存笔记留口子。
+    """
+
+    def __init__(self, task: ImportTask, share_text: str):
+        super().__init__(task)
+        self.share_text = share_text
+        self.douyin = get_douyin_service()
+        self.asr = get_asr_service()
+        self.temp_dir = os.path.join(TEMP_DIR, task.task_id)
+        self.title = ""
+        self.video_id = ""
+        self.duration = 0
+        self._audio_path = None
+
+    async def _extract_content(self) -> str:
+        logger.info("[douyin:%s] 开始解析链接: %s", self.task.task_id, self.share_text[:80])
+        await self.progress.update("parsing", 10, "正在解析抖音链接...")
+        try:
+            info = await asyncio.to_thread(self.fetch_audio)
+        except Exception as e:
+            logger.exception("[douyin:%s] 解析/下载失败: %s", self.task.task_id, e)
+            raise
+        logger.info("[douyin:%s] 音频就绪: %s, 标题=%s", self.task.task_id, info["audio_path"], info.get("title"))
+        self._audio_path = info["audio_path"]
+        self.title = info.get("title") or "抖音视频"
+        self.video_id = info.get("video_id", "")
+
+        await self.progress.update("extracting", 25, "正在转录音频...")
+        logger.info("[douyin:%s] 开始转录, 引擎=%s", self.task.task_id, settings.ASR_PROVIDER)
+        try:
+            text = await asyncio.to_thread(
+                self.asr.transcribe,
+                self._audio_path,
+                lambda pct, msg: self.progress.update_sync(
+                    25 + int(65 * pct / 100), msg
+                ),
+            )
+        except Exception as e:
+            logger.exception("[douyin:%s] 转录失败: %s", self.task.task_id, e)
+            raise
+        logger.info("[douyin:%s] 转录完成, 字数=%d", self.task.task_id, len(text))
+        if not text or not text.strip():
+            raise DouyinResolveError("转写结果为空")
+        return text.strip()
+
+    def fetch_audio(self) -> dict:
+        """解析 + 下载 + 提音频（同步，放到线程池执行）。"""
+        url = self.douyin.extract_url(self.share_text)
+        return self.douyin.fetch_audio(url, self.temp_dir)
+
+    async def _generate_summary(self, text: str) -> dict:
+        """第一期不生成摘要：返回空摘要结构。"""
+        return {
+            "title": self.title or self._get_default_title(),
+            "summary": "",
+            "key_points": [],
+            "tags": [],
+            "content_type": "transcript",
+        }
+
+    def _build_source_info(self) -> SourceInfo:
+        return SourceInfo(
+            type="douyin",
+            url=self.share_text,
+            duration=self.duration,
+            platform="douyin",
+            video_id=self.video_id,
+            imported_at=self.task.created_at,
+        )
+
+    def _get_default_title(self) -> str:
+        return self.title or "抖音视频转写"
+
+    def _get_source_type_name(self) -> str:
+        return "抖音视频"
+
+    def _cleanup(self):
+        if self._audio_path:
+            cleanup_temp_file(self._audio_path)
+        cleanup_temp_dir(self.temp_dir)
 
 
 class VideoURLImportOrchestrator(BaseImportOrchestrator):

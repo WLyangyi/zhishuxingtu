@@ -23,6 +23,7 @@ from app.services.import_orchestrator import (
     URLImportOrchestrator,
     VideoImportOrchestrator,
     VideoURLImportOrchestrator,
+    DouyinImportOrchestrator,
 )
 from app.services.file_helper import save_temp_file, cleanup_temp_file
 from app.services.visual_assets import VisualAssetStore
@@ -54,7 +55,8 @@ def _format_note_content(result: dict, source_info: dict, extracted_content: str
             parts.append(f"- {point}")
         parts.append("")
 
-    if extracted_content and source_info.get("type") == "pdf":
+    # 所有导入类型都要把全文写进笔记正文（此前只有 PDF 会写，其他类型打开笔记是空的）
+    if extracted_content:
         parts.append("## 原文\n")
         parts.append(extracted_content)
         parts.append("")
@@ -67,6 +69,16 @@ def _format_note_content(result: dict, source_info: dict, extracted_content: str
             parts.append(f"- 文件名：{source_info['filename']}")
     elif source_type == 'web':
         parts.append(f"- 类型：网页")
+        if source_info.get('url'):
+            parts.append(f"- 链接：{source_info['url']}")
+    elif source_type == 'douyin':
+        parts.append(f"- 类型：抖音视频")
+        if source_info.get('platform'):
+            parts.append(f"- 平台：{source_info['platform']}")
+        if source_info.get('duration'):
+            minutes = source_info['duration'] // 60
+            seconds = source_info['duration'] % 60
+            parts.append(f"- 时长：{minutes}分{seconds}秒")
         if source_info.get('url'):
             parts.append(f"- 链接：{source_info['url']}")
     elif source_type in ('video', 'video_url'):
@@ -98,6 +110,8 @@ def _result_to_dict(task) -> dict:
     return {
         "title": task.result.title,
         "summary": task.result.summary,
+        # 全文随完成消息带给前端：第一期不生成摘要，这是用户看到转写结果的唯一途径
+        "extracted_content": task.extracted_content or "",
         "key_points": task.result.key_points,
         "tags": task.result.tags,
         "content_type": task.result.content_type,
@@ -108,6 +122,7 @@ def _result_to_dict(task) -> dict:
             "filename": task.result.source_info.filename if task.result.source_info else None,
             "duration": task.result.source_info.duration if task.result.source_info else None,
             "platform": task.result.source_info.platform if task.result.source_info else None,
+            "video_id": task.result.source_info.video_id if task.result.source_info else None,
             "imported_at": task.result.source_info.imported_at if task.result.source_info else None,
         } if task.result.source_info else None
     }
@@ -117,7 +132,8 @@ SOURCE_TYPE_NAME_MAP = {
     "pdf": "PDF文档",
     "url": "网页",
     "video": "视频",
-    "video_url": "视频"
+    "video_url": "视频",
+    "douyin": "抖音视频"
 }
 
 
@@ -138,6 +154,11 @@ async def _execute_video_import(task: ImportTask, file_path: str, filename: str)
 
 async def _execute_video_url_import(task: ImportTask, url: str, platform: str):
     orchestrator = VideoURLImportOrchestrator(task, url, platform)
+    await orchestrator.execute()
+
+
+async def _execute_douyin_import(task: ImportTask, text: str):
+    orchestrator = DouyinImportOrchestrator(task, text)
     await orchestrator.execute()
 
 
@@ -298,6 +319,32 @@ async def import_video_url(
     }, message="视频链接提交成功，正在处理")
 
 
+@router.post("/douyin")
+async def import_douyin(
+    body: dict,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """抖音分享口令/链接转文字（第一期：只出全文，不生成摘要）。"""
+    text = str(body.get("text", "")).strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="请输入抖音分享口令或链接")
+
+    task_store = get_import_task_store()
+    task = task_store.create_task(
+        user_id=current_user.id,
+        source_type="douyin",
+        source_path=text
+    )
+
+    asyncio.create_task(_execute_douyin_import(task, text))
+
+    return Response(data={
+        "task_id": task.task_id,
+        "text": text
+    }, message="抖音链接提交成功，正在处理")
+
+
 @router.get("/capabilities")
 async def get_capabilities(
     current_user: User = Depends(get_current_user)
@@ -420,8 +467,13 @@ async def suggest_category(
 
         source_type_name = SOURCE_TYPE_NAME_MAP.get(task.source_type, "文档")
 
+        # 抖音等"纯转写"任务没有摘要，分类依据回退到全文前 2000 字
+        category_basis = task.result.summary
+        if not category_basis or not category_basis.strip():
+            category_basis = (task.extracted_content or "")[:2000]
+
         suggestion = summarizer.suggest_category(
-            summary=task.result.summary,
+            summary=category_basis,
             folders=folder_list,
             title=task.result.title,
             tags=task.result.tags,
@@ -541,6 +593,15 @@ async def save_as_note(
     key_points = body.get("key_points", task.result.key_points if task.result else [])
     tags = body.get("tags", task.result.tags if task.result else [])
     folder_id = body.get("folder_id")
+
+    # 校验文件夹归属：不能把笔记存到别人的文件夹（folder_id=null 表示根目录，合法）
+    if folder_id:
+        from app.models.folder import Folder
+        folder = db.query(Folder).filter(
+            Folder.id == folder_id, Folder.user_id == current_user.id
+        ).first()
+        if not folder:
+            raise HTTPException(status_code=400, detail="目标文件夹不存在或无权访问")
 
     source_info = {}
     if task.result and task.result.source_info:

@@ -33,6 +33,11 @@ export const importApi = {
     return response.data
   },
 
+  submitDouyin: async (text: string): Promise<Response<{ task_id: string; text: string }>> => {
+    const response = await api.post('/import/douyin', { text })
+    return response.data
+  },
+
   getTask: async (taskId: string): Promise<Response<ImportTask>> => {
     const response = await api.get(`/import/${taskId}`)
     return response.data

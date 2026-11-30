@@ -35,6 +35,7 @@ export const useImportStore = defineStore('import', () => {
       const decoder = new TextDecoder()
       let buffer = ''
 
+      let finished = false
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
@@ -46,10 +47,11 @@ export const useImportStore = defineStore('import', () => {
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const data = line.slice(6).trim()
-            if (data === '[DONE]') return
+            if (data === '[DONE]') { finished = true; return }
 
             try {
               const msg = JSON.parse(data) as SSEProgressMessage
+              if (msg.type === 'completed' || msg.type === 'error') finished = true
               handleSSEMessage(msg)
             } catch {
               // ignore parse errors
@@ -57,6 +59,9 @@ export const useImportStore = defineStore('import', () => {
           }
         }
       }
+      // SSE 流正常结束（后端有 150s 上限），但任务可能还在跑
+      // 长音频转录场景会触发，必须回退轮询，否则前端永久卡住
+      if (!finished) fallbackToPolling(taskId)
     }).catch((error) => {
       if (error.name !== 'AbortError') {
         console.error('SSE connection error:', error)
@@ -84,6 +89,10 @@ export const useImportStore = defineStore('import', () => {
         currentTask.value.progress = 100
         currentTask.value.progress_message = '处理完成'
         currentTask.value.result = msg.result
+        // 全文随完成消息带回，写入 currentTask 供结果页展示
+        if (msg.result.extracted_content) {
+          currentTask.value.extracted_content = msg.result.extracted_content
+        }
       }
       stopSSE()
     } else if (msg.type === 'error') {
@@ -251,6 +260,34 @@ export const useImportStore = defineStore('import', () => {
     }
   }
 
+  async function submitDouyin(text: string) {
+    const notification = useNotificationStore()
+    isImporting.value = true
+    currentTask.value = null
+
+    try {
+      const response = await importApi.submitDouyin(text)
+      const taskId = response.data.task_id
+
+      currentTask.value = {
+        task_id: taskId,
+        source_type: 'douyin',
+        status: 'pending',
+        progress: 0,
+        progress_message: '正在解析抖音链接...',
+        result: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+
+      _startSSE(taskId)
+      notification.success('抖音链接提交成功', '正在处理中...')
+    } catch (error) {
+      isImporting.value = false
+      handleApiError(error, '提交失败', '请检查链接是否正确')
+    }
+  }
+
   async function saveAsNote(data: {
     task_id: string
     title?: string
@@ -263,8 +300,6 @@ export const useImportStore = defineStore('import', () => {
     try {
       const response = await importApi.saveAsNote(data)
       notification.success('保存成功', '已保存为笔记')
-      showResultModal.value = false
-      currentTask.value = null
       return response.data
     } catch (error) {
       handleApiError(error, '保存失败', '请重试')
@@ -332,6 +367,7 @@ export const useImportStore = defineStore('import', () => {
     submitUrl,
     uploadVideo,
     submitVideoUrl,
+    submitDouyin,
     saveAsNote,
     deleteTask,
     fetchHistory,

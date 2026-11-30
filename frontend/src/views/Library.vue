@@ -25,6 +25,16 @@
         <span class="num tree__count">{{ notes.length }}</span>
       </button>
 
+      <button
+        type="button"
+        :class="['tree__item', filter.folderId === '__unfiled__' && 'tree__item--active']"
+        @click="selectFolder({ id: '__unfiled__', name: '未分类' } as any)"
+      >
+        <FileText :size="15" :stroke-width="1.8" />
+        <span class="tree__label">未分类</span>
+        <span class="num tree__count">{{ unfiledCount }}</span>
+      </button>
+
       <div v-for="category in categories" :key="category.id" class="tree__group">
         <button
           type="button"
@@ -59,7 +69,20 @@
           :style="{ paddingLeft: `${10 + folder.level * 14}px` }"
           @click="selectFolder(folder)"
         >
-          <Folder :size="13" :stroke-width="1.8" />
+          <span
+            v-if="folder.children?.length"
+            class="tree__chevron"
+            role="button"
+            tabindex="0"
+            :aria-label="expandedFolderIds.has(folder.id) ? '折叠' : '展开'"
+            @click.stop="toggleFolderExpanded(folder.id)"
+            @keydown.enter.stop.prevent="toggleFolderExpanded(folder.id)"
+            @keydown.space.stop.prevent="toggleFolderExpanded(folder.id)"
+          >
+            <ChevronDown v-if="expandedFolderIds.has(folder.id)" :size="13" :stroke-width="1.8" />
+            <ChevronRight v-else :size="13" :stroke-width="1.8" />
+          </span>
+          <Folder v-else :size="13" :stroke-width="1.8" />
           <span class="tree__label">{{ folder.name }}</span>
           <span class="num tree__count">{{ folderCounts.get(folder.id) ?? 0 }}</span>
           <span
@@ -125,7 +148,7 @@
 
     <AppModal
       :open="deleteConfirm.open"
-      :title="deleteConfirm.kind === 'category' ? '删除分类？' : '删除文件夹？'"
+      :title="deleteConfirm.kind === 'category' ? '删除分类？' : deleteConfirm.kind === 'note' ? '删除笔记？' : '删除文件夹？'"
       size="sm"
       @update:open="deleteConfirm.open = $event"
     >
@@ -192,7 +215,7 @@
           v-for="note in filteredNotes"
           :key="note.id"
           :to="`/notes/${note.id}`"
-          class="note-row"
+          :class="['note-row', note.id === highlightNoteId && 'note-row--highlight']"
         >
           <div class="note-row__main">
             <h2 class="note-row__title">{{ note.title }}</h2>
@@ -210,6 +233,17 @@
             {{ relativeTime(note.updated_at) }}
             <span v-if="note.linked_note_ids.length"> · {{ note.linked_note_ids.length }} LINKS</span>
           </span>
+          <span
+            class="note-delete note-delete--row"
+            role="button"
+            tabindex="0"
+            :aria-label="`删除笔记 ${note.title}`"
+            @click.stop.prevent="openNoteDelete(note)"
+            @keydown.enter.stop.prevent="openNoteDelete(note)"
+            @keydown.space.stop.prevent="openNoteDelete(note)"
+          >
+            <Trash2 :size="14" :stroke-width="1.8" />
+          </span>
         </RouterLink>
       </div>
 
@@ -218,7 +252,7 @@
           v-for="note in filteredNotes"
           :key="note.id"
           :to="`/notes/${note.id}`"
-          class="note-card"
+          :class="['note-card', note.id === highlightNoteId && 'note-card--highlight']"
         >
           <div class="note-card__top">
             <FileText :size="14" :stroke-width="1.8" class="note-card__icon" />
@@ -233,6 +267,17 @@
             <span v-if="note.linked_note_ids.length" class="num note-card__links">
               {{ note.linked_note_ids.length }} LINKS
             </span>
+            <span
+              class="note-delete"
+              role="button"
+              tabindex="0"
+              :aria-label="`删除笔记 ${note.title}`"
+              @click.stop.prevent="openNoteDelete(note)"
+              @keydown.enter.stop.prevent="openNoteDelete(note)"
+              @keydown.space.stop.prevent="openNoteDelete(note)"
+            >
+              <Trash2 :size="14" :stroke-width="1.8" />
+            </span>
           </div>
         </RouterLink>
       </div>
@@ -243,7 +288,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { FileText, Folder, FolderOpen, FolderPlus, Inbox, ListTree, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, FileText, Folder, FolderOpen, FolderPlus, Inbox, ListTree, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-vue-next'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
@@ -255,6 +300,8 @@ import Skeleton from '@/components/ui/Skeleton.vue'
 import { notesApi } from '@/api/notes'
 import { useCategoryStore } from '@/stores/category'
 import { useFoldersStore } from '@/stores/folders'
+import { useNotesStore } from '@/stores/notes'
+import { useNotificationStore } from '@/stores/notification'
 import { useTagsStore } from '@/stores/tags'
 import {
   countNotesForCategory,
@@ -262,6 +309,7 @@ import {
   filterLibraryNotes,
   flattenFolders,
   folderPath,
+  visibleFolders,
   tagCounts,
   type LibrarySelection
 } from '@/lib/library'
@@ -273,6 +321,7 @@ const router = useRouter()
 const route = useRoute()
 const categoryStore = useCategoryStore()
 const foldersStore = useFoldersStore()
+const notesStore = useNotesStore()
 const tagsStore = useTagsStore()
 
 const notes = ref<Note[]>([])
@@ -280,6 +329,24 @@ const loading = ref(true)
 const loadError = ref('')
 const treeOpen = ref(false)
 const view = ref<'list' | 'grid'>((localStorage.getItem('library:view') as 'list' | 'grid') || 'list')
+
+// 文件夹树展开状态：默认只展开一级（顶层可见，子级收起）
+const expandedFolderIds = ref<Set<string>>(loadExpandedFolders())
+function loadExpandedFolders(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem('library:expandedFolders') || '[]')
+    return new Set(Array.isArray(raw) ? raw : [])
+  } catch {
+    return new Set()
+  }
+}
+function toggleFolderExpanded(id: string) {
+  const next = new Set(expandedFolderIds.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  expandedFolderIds.value = next
+  localStorage.setItem('library:expandedFolders', JSON.stringify([...next]))
+}
 
 const filter = reactive<LibrarySelection>({
   categoryId: null,
@@ -298,7 +365,8 @@ const flatFolders = computed(() => flattenFolders(foldersStore.folders))
 
 const foldersByCategory = computed(() => {
   const map = new Map<string, FolderTree[]>()
-  for (const folder of flatFolders.value) {
+  // 只渲染已展开节点的子级，默认收起所有子文件夹
+  for (const folder of visibleFolders(foldersStore.folders, expandedFolderIds.value)) {
     if (!folder.category_id) continue
     const list = map.get(folder.category_id) ?? []
     list.push(folder)
@@ -323,6 +391,10 @@ const folderCounts = computed(() => {
   return map
 })
 
+// 从导入结果跳来时，高亮刚保存的笔记
+const highlightNoteId = computed(() => (route.query.note as string) || '')
+
+const unfiledCount = computed(() => notes.value.filter((n) => !n.folder_id).length)
 const tags = computed(() => tagCounts(notes.value))
 const filteredNotes = computed(() => filterLibraryNotes(notes.value, filter, flatFolders.value))
 const isAllActive = computed(
@@ -395,11 +467,26 @@ function setView(next: string) {
   localStorage.setItem('library:view', view.value)
 }
 
+// 筛选状态同步到 URL：刷新/分享链接后筛选不丢
+function syncFilterToUrl() {
+  // 只在本页面时同步；具名路由是 Library/LibraryDetail，用 path 判断更稳
+  if (!route.path.startsWith('/library')) return
+  router.replace({
+    path: route.path,
+    query: {
+      ...(filter.folderId ? { folder: filter.folderId } : {}),
+      ...(filter.tagId ? { tag: filter.tagId } : {}),
+      ...(filter.keyword ? { q: filter.keyword } : {})
+    }
+  })
+}
+
 function selectCategory(categoryId: string) {
   filter.categoryId = categoryId
   filter.folderId = null
   filter.tagId = null
   treeOpen.value = false
+  syncFilterToUrl()
 }
 
 function selectFolder(folder: FolderTree) {
@@ -407,6 +494,7 @@ function selectFolder(folder: FolderTree) {
   filter.folderId = folder.id
   filter.tagId = null
   treeOpen.value = false
+  syncFilterToUrl()
 }
 
 function selectTag(tagId: string) {
@@ -414,6 +502,7 @@ function selectTag(tagId: string) {
   filter.categoryId = null
   filter.folderId = null
   treeOpen.value = false
+  syncFilterToUrl()
 }
 
 function resetSelection() {
@@ -422,6 +511,7 @@ function resetSelection() {
   filter.tagId = null
   filter.keyword = ''
   treeOpen.value = false
+  syncFilterToUrl()
 }
 
 /* ---- 分类/文件夹 CRUD（P6-③） ---- */
@@ -545,10 +635,17 @@ async function submitForm() {
 /* 删除确认 */
 const deleteConfirm = reactive({
   open: false,
-  kind: 'category' as 'category' | 'folder',
+  kind: 'category' as 'category' | 'folder' | 'note',
   id: '',
   name: ''
 })
+
+function openNoteDelete(note: Note) {
+  deleteConfirm.kind = 'note'
+  deleteConfirm.id = note.id
+  deleteConfirm.name = note.title
+  deleteConfirm.open = true
+}
 
 async function confirmDelete() {
   const { kind, id } = deleteConfirm
@@ -556,12 +653,16 @@ async function confirmDelete() {
   try {
     if (kind === 'category') {
       await categoryStore.deleteCategory(id)
-    } else {
+    } else if (kind === 'folder') {
       await foldersStore.deleteFolder(id)
+    } else {
+      await notesStore.deleteNote(id)
+      notes.value = notes.value.filter((n) => n.id !== id)
     }
-    if (filter.categoryId === id || filter.folderId === id) resetSelection()
-  } catch {
-    /* store 已发错误通知 */
+    if (kind !== 'note' && (filter.categoryId === id || filter.folderId === id)) resetSelection()
+  } catch (error: any) {
+    // 删除失败必须给用户可见反馈（此前 catch 为空，用户以为没点上）
+    useNotificationStore().error('删除失败', error?.message || error?.response?.data?.detail || '请稍后重试')
   }
 }
 
@@ -780,6 +881,22 @@ onBeforeUnmount(() => {
   background: var(--panel-2);
 }
 
+.tree__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-sm);
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.tree__chevron:hover {
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
 .tree__item--active {
   color: var(--gold);
   background: var(--gold-soft);
@@ -965,7 +1082,7 @@ onBeforeUnmount(() => {
 
 .note-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 150px;
+  grid-template-columns: minmax(0, 1fr) auto 150px 20px;
   align-items: center;
   gap: 24px;
   padding: 14px 4px;
@@ -977,6 +1094,36 @@ onBeforeUnmount(() => {
 .note-row:hover {
   transform: translateX(5px);
   background: color-mix(in srgb, var(--panel) 45%, transparent);
+}
+
+.note-row--highlight,
+.note-card--highlight {
+  border-left: 2px solid var(--gold);
+  background: var(--gold-soft);
+}
+
+.note-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  color: var(--t3);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
+}
+
+.note-row:hover .note-delete,
+.note-card:hover .note-delete,
+.note-delete:focus-visible {
+  opacity: 1;
+}
+
+.note-delete:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .note-row__main {

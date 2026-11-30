@@ -1,5 +1,5 @@
 export interface SourceInfo {
-  type: 'pdf' | 'web' | 'video' | 'video_url'
+  type: 'pdf' | 'web' | 'video' | 'video_url' | 'douyin'
   url?: string
   filename?: string
   duration?: number
@@ -12,12 +12,13 @@ export interface ImportResult {
   summary: string
   key_points: string[]
   tags: string[]
+  extracted_content?: string
   source_info?: SourceInfo
 }
 
 export interface ImportTask {
   task_id: string
-  source_type: 'pdf' | 'url' | 'video' | 'video_url'
+  source_type: 'pdf' | 'url' | 'video' | 'video_url' | 'douyin'
   status: 'pending' | 'parsing' | 'extracting' | 'analyzing' | 'summarizing' | 'completed' | 'failed'
   progress: number
   progress_message: string

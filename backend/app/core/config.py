@@ -156,9 +156,21 @@ class Settings(BaseSettings):
         normalized = str(value or "").strip().lower()
         return normalized if normalized in {"auto", "off", "force"} else "auto"
 
-    # Whisper 语音转文字配置
+    # Whisper 语音转文字配置（本地 faster-whisper，旧路径保留）
     WHISPER_MODEL: str = "base"             # tiny/base/small/medium/large
     WHISPER_DEVICE: str = "cpu"             # cpu/cuda
+
+    # 智能导入 ASR 配置：deepseek=官方 /v1/tools/asr（主用，中文技术词准确）/ sensevoice=本地 sherpa-onnx（兜底）
+    ASR_PROVIDER: str = "deepseek"
+    ASR_FALLBACK_ENABLED: bool = True
+    ASR_CHUNK_SECONDS: int = 110            # DeepSeek 单次上限 120s，留 10s 余量
+    ASR_CHUNK_MAX_MB: int = 8               # DeepSeek 单文件上限 8MiB
+    SENSEVOICE_CHUNK_SECONDS: int = 300     # SenseVoice 本地识别目标段长（5 分钟）
+    SENSEVOICE_MODEL_DIR: str = "./data/asr_models/sensevoice"
+    # yt-dlp 回退时从哪个浏览器继承 cookie（chrome/edge/firefox，空=不继承）
+    YTDLP_COOKIES_FROM_BROWSER: str = "chrome"
+    # 手动导出的 Netscape 格式 cookies.txt 路径（优先级高于浏览器继承；Windows DPAPI 失败时用）
+    YTDLP_COOKIES_FILE: str = ""
 
     # AI 搜索配置
     AI_MAX_TOKENS: int = 1000

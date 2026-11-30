@@ -23,6 +23,7 @@ class SourceInfo:
     filename: Optional[str] = None
     duration: Optional[int] = None
     platform: Optional[str] = None
+    video_id: Optional[str] = None  # 抖音作品 ID，为二期「AI 总结存笔记」预留
     imported_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
