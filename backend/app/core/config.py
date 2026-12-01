@@ -69,7 +69,9 @@ class Settings(BaseSettings):
 
     # 统一递归分块配置 (V3.6)
     MAX_CHUNK_SIZE: int = 800           # 每块最大字符数
-    OVERLAP_RATIO: float = 0.5         # 相邻块重叠比例（50%）
+    # 0.15：分块已按小节贪心合并到 ~800 字，重叠按比例拼下一块开头；
+    # 0.5 会让每块重复一半内容，top-k 容易命中同一段落的近似副本。
+    OVERLAP_RATIO: float = 0.15         # 相邻块重叠比例（15%）
     MIN_CHUNK_SIZE: int = 50           # 每块最小字符数
     CHUNK_BY_DIVIDER: bool = True      # 是否按 --- 分割
     CHUNK_BY_HEADING: bool = True      # 是否按标题分割

@@ -193,6 +193,32 @@ class VectorStore:
             
             return True
     
+    def remove_note_vectors(self, note_id: str) -> int:
+        """按 `{note_id}_chunk_` 前缀删除该笔记的全部分块向量。
+
+        必须扫索引自身的 reverse_map，而不是依赖调用方进程内的映射表：重建索引是在独立
+        进程里跑的，那个进程从没 add 过旧块，内存表为空，只按内存表删会一个都删不掉，
+        新旧块叠在索引里（线上表现为 592 个 chunk 膨胀到 875 个）。
+        """
+        prefix = f"{note_id}_chunk_"
+        with self._lock:
+            if not self.index:
+                return 0
+
+            target_ids = [cid for cid in self.reverse_map if cid.startswith(prefix)]
+            if not target_ids:
+                return 0
+
+            idxs = np.array([self.reverse_map[cid] for cid in target_ids], dtype=np.int64)
+            self.index.remove_ids(idxs)
+
+            for cid in target_ids:
+                idx = self.reverse_map.pop(cid)
+                self.id_map.pop(idx, None)
+
+            self._stats['total_removes'] += len(target_ids)
+            return len(target_ids)
+
     def remove_vectors(self, note_ids: List[str]) -> Dict[str, Any]:
         results = {'success': 0, 'not_found': 0}
         

@@ -132,7 +132,16 @@ class VectorStoreAdapter:
     def remove_note_chunks(self, note_id: str) -> int:
         """移除某篇笔记已写入的分块向量（add_note_chunks 覆盖写之前调用）。"""
         chunk_ids = self._note_chunks_map.pop(note_id, [])
-        if not chunk_ids or self._use_langchain:
+        if self._use_langchain:
+            return 0
+        # 优先按索引里的前缀清理：换进程后内存表是空的，只按表删会漏掉旧块。
+        try:
+            removed = self._original_store.remove_note_vectors(note_id)
+            if removed:
+                return removed
+        except Exception as exc:  # noqa: BLE001
+            print(f"Failed to remove chunks by prefix for {note_id}: {exc}")
+        if not chunk_ids:
             return 0
         try:
             self._original_store.remove_vectors(chunk_ids)
@@ -143,6 +152,14 @@ class VectorStoreAdapter:
 
     def get_note_chunk_count(self, note_id: str) -> int:
         return len(self._note_chunks_map.get(note_id, []))
+
+    def note_ids_in_index(self) -> set:
+        """索引里出现过的 note_id 集合（按 `_chunk_` 前缀还原），用于清理已删笔记的残留向量。"""
+        if self._use_langchain:
+            return set()
+        store = self._original_store
+        ids = getattr(store, "reverse_map", {}) or {}
+        return {cid.rsplit("_chunk_", 1)[0] for cid in ids if "_chunk_" in cid}
 
     def save(self) -> bool:
         if self._use_langchain:

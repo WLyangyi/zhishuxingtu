@@ -224,6 +224,48 @@ class TestConfiguration:
         assert len(chunks) >= 1
 
 
+class TestSectionMerging:
+    """小节合并：按标题切完不能直接当块，否则长文档会碎成几十字的片段。
+
+    线上语料真实现象：15,849 字的文章被切成 283 块、平均 99 字，相邻块互相重复整段，
+    检索 top-k 容易命中同一段落的多个近似副本。
+    """
+
+    def setup_method(self):
+        self.chunker = RecursiveChunker(max_chunk_size=800, overlap_ratio=0.15, min_chunk_size=50)
+
+    def test_many_small_sections_are_merged(self):
+        content = "\n".join(f"## 小节{i}\n" + ("内容" * 30) for i in range(20))
+        chunks = self.chunker.chunk("note_m1", "测试", content)
+        assert len(chunks) <= 3, f"20 个约 65 字的小节合并后不该还是 {len(chunks)} 块"
+
+    def test_merged_chunks_respect_max_size(self):
+        content = "\n".join(f"## 小节{i}\n" + ("内容" * 30) for i in range(20))
+        chunks = self.chunker.recursive_chunk(content)
+        for chunk in chunks:
+            assert len(chunk) <= 800
+
+    def test_no_tiny_chunks_when_text_is_long(self):
+        content = "\n".join(f"## 小节{i}\n" + ("内容" * 30) for i in range(20))
+        chunks = self.chunker.chunk("note_m", "测试", content)
+        assert len(chunks) >= 1
+        for c in chunks:
+            assert len(c.content) >= 200, f"出现 {len(c.content)} 字的碎片块"
+
+    def test_adjacent_chunks_are_not_duplicates(self):
+        content = "\n".join(f"## 第{i}节\n这是第{i}节的正文内容，" + ("说明" * 40) for i in range(10))
+        chunks = self.chunker.chunk("note_d", "测试", content)
+        for prev, cur in zip(chunks, chunks[1:]):
+            assert prev.content.strip() != cur.content.strip()
+            assert len(cur.content) < len(prev.content) * 2
+
+    def test_trailing_short_piece_kept(self):
+        content = ("正" * 700) + "\n## 末尾\n尾巴"
+        chunks = self.chunker.chunk("note_t", "测试", content)
+        joined = "".join(c.content for c in chunks)
+        assert "尾巴" in joined
+
+
 class TestPerformance:
     def test_chunking_performance_3000_chars(self):
         import time

@@ -129,6 +129,42 @@ class RecursiveChunker:
 
         return [text[:self.max_chunk_size]]
 
+    def _merge_pieces(self, pieces: List[str]) -> List[str]:
+        """把相邻小节贪心合并到接近 max_chunk_size。
+
+        按标题切分只解决「不跨越小节」，切完必须合并：技术文档里每个 ## 小节常只有
+        几十字，直接当块会让长文碎成几百个片段，相邻块还会因为重叠互相包含整段正文，
+        检索时 top-k 命中的多是同一段落的近似副本。
+        """
+        if len(pieces) <= 1:
+            return pieces
+
+        merged: List[str] = []
+        current = ""
+
+        for piece in pieces:
+            piece = piece.strip()
+            if not piece:
+                continue
+            if not current:
+                current = piece
+                continue
+            if len(current) + 1 + len(piece) <= self.max_chunk_size:
+                current = f"{current}\n{piece}"
+            else:
+                merged.append(current)
+                current = piece
+
+        if current:
+            merged.append(current)
+
+        # 结尾过短会被 min_chunk_size 过滤掉，直接并进上一块，避免丢失原文末尾。
+        if len(merged) >= 2 and len(merged[-1]) < self.min_chunk_size:
+            merged[-2] = f"{merged[-2]}\n{merged[-1]}"
+            merged.pop()
+
+        return merged
+
     def chunk(self, note_id: str, title: str, content: str) -> List[TextChunk]:
         if not content or not content.strip():
             return [TextChunk(
@@ -140,7 +176,7 @@ class RecursiveChunker:
             )]
 
         combined = f"{title}\n{content}"
-        raw_chunks = self.recursive_chunk(combined, level=1)
+        raw_chunks = self._merge_pieces(self.recursive_chunk(combined, level=1))
 
         chunks_with_overlap = self.add_overlap(raw_chunks)
 
