@@ -115,6 +115,8 @@ npm run test:run
 - **基线显式声明**：`eval/reports/baseline-index.json` 是「哪份是当前基线」的唯一声明，`eval_gate.py` / `eval_route_gate.py` 都优先读它，**不按文件 mtime 猜最新**（会误拿 skip-judge 报告，裁判指标全 null 导致门禁误判）。更新基线时同步改索引、INDEX.md、README 三处。
 - **可比性靠元数据**：跨运行比较前对齐评测集版本、裁判版本、提示词/代码版本；评测集或裁判逻辑一变旧结果即不可比，须升级版本号。同集同裁判但中间有代码改造的两次分数（如 11-27 的 0.944 与 11-28 的 0.852）不可简单解读为质量退步。
 - **归档只动历史产物**：新报告仍生成在 `reports/` 顶层，门禁与脚本路径写死在顶层不要移动。归档只针对脚本不再读写的冻结文件；移动前核查 `eval_gate.py` / `eval_route_gate.py` / `ablation_*.py` / `analyze_human_annotate.py` 的读写路径，并同步改 README 引用。
+- **题库引用用稳定键**：题集只写 `relevant_docs`（`title` + `source_url`），不写 uuid；运行时由 `app/services/eval_doc_refs.resolve_items` 解析成当前库的 note id。解析不到必须中止评测，**不许降级成空数组**——标注失效却继续跑，指标会「看起来正常但是错的」（q050 曾长期依赖一篇坏数据笔记）。同名笔记按一组处理（命中任一即算召回），改题后先跑 `scripts/migrate_eval_doc_refs.py` 干跑校验。
+- **裁判状态必看**：`eval_runs.judge_status` 区分 `ok / partial / error / not_applicable / skipped`；按题聚合前先过滤 `status='ok'`，否则裁判失败的样本会被当成「低分」污染弱项分析（实测 q039 清洗前后差 0.364）。0.0 是有效评分，不代表裁判挂了。
 
 ## 数据模型
 

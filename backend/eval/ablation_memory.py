@@ -71,10 +71,10 @@ def run_turn(question: str, thread_id: str, user_id: str) -> dict:
     }
 
 
-def recall_at_k(retrieved, relevant, k=TOP_K):
-    if not relevant:
-        return None
-    return len(set(retrieved[:k]) & set(relevant)) / len(relevant)
+def recall_at_k(retrieved, relevant, k=TOP_K, groups=None):
+    from app.services.eval_recall import recall_at_k as _impl
+
+    return _impl(retrieved, relevant, k, groups)
 
 
 def run_mode(cases, mode: str, user_id: str) -> dict:
@@ -89,7 +89,11 @@ def run_mode(cases, mode: str, user_id: str) -> dict:
             thread_id = base_thread if mode == "with_memory" else f"{base_thread}-t{index}"
             result = run_turn(turn["question"], thread_id, user_id)
             if index == 1:
-                recall = recall_at_k(result["retrieved"], turn.get("relevant_doc_ids") or [])
+                recall = recall_at_k(
+                    result["retrieved"],
+                    turn.get("relevant_doc_ids") or [],
+                    groups=turn.get("relevant_doc_groups"),
+                )
                 keywords = turn.get("expect_keywords") or []
                 answer = result["answer"] or ""
                 hit = any(k in answer for k in keywords) if keywords else None
@@ -178,6 +182,7 @@ def main() -> int:
 
     from app.db.session import SessionLocal
     from app.models.user import User
+    from app.services.eval_doc_refs import build_note_index, resolve_groups
 
     db = SessionLocal()
     try:
@@ -186,6 +191,18 @@ def main() -> int:
             print("[失败] 无用户")
             return 1
         user_id = user.id
+
+        # 题目用稳定引用标注相关文档，这里解析成当前库的 note id；解析不到直接中止，
+        # 否则 recall 会静默变成 0 而看不出是标注失效。
+        index = build_note_index(db)
+        for case in cases:
+            for i, turn in enumerate(case["turns"], 1):
+                ids, groups, missing, _ = resolve_groups(turn.get("relevant_docs") or [], index)
+                if missing:
+                    print(f"[失败] {case['id']}#turn{i} 的相关文档解析不到: {missing}")
+                    return 1
+                turn["relevant_doc_ids"] = ids
+                turn["relevant_doc_groups"] = groups
     finally:
         db.close()
 

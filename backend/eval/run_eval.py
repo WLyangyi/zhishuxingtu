@@ -58,20 +58,30 @@ def record_judge(side: Dict[str, Any], metric: str, result: Dict[str, Any]) -> N
         side.setdefault("judge_errors", {})[metric] = err
 
 
-def recall_at_k(retrieved_ids: List[str], relevant_ids: List[str], k: int) -> Optional[float]:
-    """相关文档在前 k 检索结果中的覆盖率。无相关文档(edge_case)返回 None。"""
-    if not relevant_ids:
-        return None
-    hit = set(retrieved_ids[:k]) & set(relevant_ids)
-    return len(hit) / len(relevant_ids)
+def recall_at_k(
+    retrieved_ids: List[str],
+    relevant_ids: List[str],
+    k: int,
+    groups: Optional[List[List[str]]] = None,
+) -> Optional[float]:
+    """相关文档在前 k 检索结果中的覆盖率。无相关文档(edge_case)返回 None。
+
+    实现见 app/services/eval_recall.py：同名笔记按组等价，命中任一即算覆盖。
+    """
+    from app.services.eval_recall import recall_at_k as _impl
+
+    return _impl(retrieved_ids, relevant_ids, k, groups)
 
 
-def agent_recall(retrieved_ids: List[str], relevant_ids: List[str]) -> Optional[float]:
+def agent_recall(
+    retrieved_ids: List[str],
+    relevant_ids: List[str],
+    groups: Optional[List[List[str]]] = None,
+) -> Optional[float]:
     """Agent 多步检索按累计去重证据池算召回；TOP_K 只约束单次 search_notes。"""
-    if not relevant_ids:
-        return None
-    hit = set(retrieved_ids) & set(relevant_ids)
-    return len(hit) / len(relevant_ids)
+    from app.services.eval_recall import agent_recall as _impl
+
+    return _impl(retrieved_ids, relevant_ids, groups)
 
 
 # Phase 3 口径:通过判定阈值与失败归因(先按阈值近似,后续可用人工标注校准)
@@ -560,6 +570,21 @@ def main() -> int:
             return 1
         uid = user.id
 
+        # 题集里的相关文档用稳定引用（原文链接/标题）标注，运行时解析成当前库的 note id。
+        # 解析不到就中止：标注失效还继续跑，指标会"看起来正常但是错的"。
+        from app.services.eval_doc_refs import build_note_index, resolve_items
+
+        data, doc_problems = resolve_items(data, build_note_index(db))
+        if doc_problems:
+            print(f"[失败] {len(doc_problems)} 道题的相关文档解析不到，先修题库：")
+            for item in doc_problems[:5]:
+                print(f"  {item['id']}: 找不到 {item['missing']}")
+            print("  迁移工具：scripts/migrate_eval_doc_refs.py")
+            return 1
+        legacy = [r["id"] for r in data if r.get("_legacy_doc_ids")]
+        if legacy:
+            print(f"[警告] {len(legacy)} 道题仍用 uuid 标注（换机器会失效）：{', '.join(legacy[:5])}")
+
         results = []
         for i, item in enumerate(data, 1):
             qid, question = item["id"], item["question"]
@@ -582,12 +607,12 @@ def main() -> int:
                 "expected_answer": item.get("expected_answer", ""),
                 "rel_ids": rel_ids,
                 "baseline": {
-                    "recall": recall_at_k(b_ids, rel_ids, TOP_K),
+                    "recall": recall_at_k(b_ids, rel_ids, TOP_K, item.get("relevant_doc_groups")),
                     "retrieved": b_ids,
                     "latency_ms": b_latency,
                 },
                 "agent": {
-                    "recall": agent_recall(a_ids, rel_ids),
+                    "recall": agent_recall(a_ids, rel_ids, item.get("relevant_doc_groups")),
                     "retrieved": a_ids,
                     "intent": a_intent,
                     "tool_calls": a_tool_calls,

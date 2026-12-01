@@ -104,9 +104,15 @@ def test_agent_recall_counts_docs_from_later_searches():
 
 
 def test_q039_accepts_duplicate_cloud_code_note_as_relevant():
-    """q039 回归：同一视频的重复导入笔记也应参与相关性判定，不能误报检索遗漏。"""
+    """q039 回归：同一视频的重复导入笔记也应参与相关性判定，不能误报检索遗漏。
+
+    题集改用稳定引用（标题/原文链接）后，这里走运行期的解析路径，
+    顺带保证解析不会把 s02 的两篇副本折叠成一篇。
+    """
     import json
     from pathlib import Path
+
+    from app.services.eval_doc_refs import index_from_rows, resolve_items
 
     eval_dir = Path(run_eval.__file__).parent
     main_set = json.loads((eval_dir / "eval_set_v1.json").read_text(encoding="utf-8"))
@@ -116,9 +122,20 @@ def test_q039_accepts_duplicate_cloud_code_note_as_relevant():
     q039 = next(item for item in main_set if item["id"] == "q039")
     s02 = next(item for item in similar_set if item["id"] == "s02")
 
-    assert set(s02["relevant_doc_ids"]) <= set(q039["relevant_doc_ids"])
-    retrieved = ["ab11270b-d216-4f3a-bfb8-65c26cc319f9", s02["relevant_doc_ids"][1]]
-    assert run_eval.agent_recall(retrieved, q039["relevant_doc_ids"]) == 2 / 3
+    index = index_from_rows([
+        ("ab11270b-d216-4f3a-bfb8-65c26cc319f9", "克劳德code安装与配置指南", ""),
+        ("62dc6357-b5ca-41f9-8b32-fcd45f6aa48a", "Cloud Code六个小技巧", ""),
+        ("0a659255-a04c-431c-ab8c-81791398870b", "Cloud Code六技巧", ""),
+    ])
+    q039_row = resolve_items([q039], index)[0][0]
+    s02_row = resolve_items([s02], index)[0][0]
+
+    q039_ids, s02_ids = q039_row["relevant_doc_ids"], s02_row["relevant_doc_ids"]
+    assert set(s02_ids) <= set(q039_ids)
+    retrieved = [q039_ids[0], s02_ids[1]]
+    assert run_eval.agent_recall(
+        retrieved, q039_ids, q039_row["relevant_doc_groups"]
+    ) == 2 / 3
 
 
 def test_run_agent_merges_fetched_body_for_same_url(monkeypatch):
