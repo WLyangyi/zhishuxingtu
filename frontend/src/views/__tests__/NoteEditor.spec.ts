@@ -199,3 +199,34 @@ describe('NoteEditor 编辑态 [[ ]] 内联高亮（P6-②）', () => {
     document.body.innerHTML = ''
   })
 })
+
+describe('NoteEditor 移动到文件夹', () => {
+  const folderTree = [
+    {
+      id: 'f1', name: '个人', parent_id: null, category_id: null, level: 0, note_count: 0,
+      created_at: '2026-01-01T00:00:00', children: [
+        { id: 'f2', name: '学习', parent_id: 'f1', category_id: null, level: 1, note_count: 0, created_at: '2026-01-01T00:00:00', children: [] }
+      ]
+    }
+  ]
+
+  it('顶栏提供显式的文件夹移动入口，选择后更新 folder_id 并保存', async () => {
+    vi.mocked(foldersApi.list).mockReturnValue(ok(folderTree) as never)
+    vi.mocked(notesApi.update).mockReturnValue(ok({ ...existing, folder_id: 'f2' }) as never)
+    const wrapper = await mountEditor()
+
+    const select = wrapper.find('select.editor__folder-move')
+    expect(select.exists()).toBe(true)
+    expect(select.findAll('option').some((o) => o.text().includes('学习'))).toBe(true)
+
+    await select.setValue('f2')
+    // folderId 改动经 900ms 防抖后触发自动保存
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await flushPromises()
+
+    expect(notesApi.update).toHaveBeenCalled()
+    const payload = vi.mocked(notesApi.update).mock.calls[0][1]
+    expect(payload).toMatchObject({ folder_id: 'f2' })
+    wrapper.unmount()
+  })
+})

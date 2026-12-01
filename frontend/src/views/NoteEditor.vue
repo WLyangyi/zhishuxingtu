@@ -21,6 +21,20 @@
         @update:model-value="setMode"
       />
 
+      <label class="editor__folder-move-wrap" title="移动笔记到其它文件夹">
+        <FolderInput :size="13" :stroke-width="1.8" class="editor__folder-move-icon" />
+        <select
+          class="editor__folder-move"
+          :value="folderId ?? 'all'"
+          aria-label="移动笔记到文件夹"
+          @change="folderId = ($event.target as HTMLSelectElement).value === 'all' ? null : ($event.target as HTMLSelectElement).value"
+        >
+          <option v-for="option in folderOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+
       <button type="button" class="editor__props" @click="propsOpen = true">
         <SlidersHorizontal :size="14" :stroke-width="1.8" />
         属性
@@ -213,7 +227,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
-import { FileText, Link2, SlidersHorizontal } from 'lucide-vue-next'
+import { FileText, FolderInput, Link2, SlidersHorizontal } from 'lucide-vue-next'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -842,6 +856,44 @@ onBeforeUnmount(() => {
 .editor__props:hover {
   color: var(--gold);
   background: var(--panel-2);
+}
+
+/* 顶栏显式的"移动到文件夹"入口：改 folderId 后 watch 自动触发保存，
+   不必再进「属性」弹窗找下拉框。 */
+.editor__folder-move-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  color: var(--t3);
+  flex: none;
+}
+
+.editor__folder-move-wrap:hover {
+  color: var(--gold);
+  background: var(--panel-2);
+}
+
+.editor__folder-move-icon {
+  flex: none;
+}
+
+.editor__folder-move {
+  max-width: 110px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.editor__folder-move option {
+  color: var(--text);
+  background: var(--panel);
 }
 
 .editor__layout {

@@ -191,7 +191,7 @@
               <span>工具轨迹 · {{ message.trace.length }} 事件</span>
               <ChevronDown :size="11" :stroke-width="1.8" class="turn-trace__chevron" />
             </summary>
-            <ToolTrace :events="message.trace" />
+            <ToolTrace :events="message.trace" :max-visible="3" />
           </details>
         </MessageBubble>
 
@@ -211,7 +211,7 @@
             <span v-if="streamingContent" class="readout">{{ streamingContent.length }} 字</span>
           </div>
 
-          <ToolTrace v-if="liveTimeline.length" :events="liveTimeline" class="stream-trace" />
+          <ToolTrace v-if="liveTimeline.length" :events="liveTimeline" :max-visible="3" class="stream-trace" />
 
           <div
             v-if="streamingContent"
@@ -337,7 +337,7 @@
           </button>
         </header>
         <div class="inspector__trace-scroll">
-          <ToolTrace :events="combinedTimeline" empty-text="本轮运行后，工具调用与三查过程会出现在这里。" />
+          <ToolTrace :events="combinedTimeline" :max-visible="5" empty-text="本轮运行后，工具调用与三查过程会出现在这里。" />
         </div>
       </section>
 
@@ -469,6 +469,7 @@ import { useFoldersStore } from '@/stores/folders'
 import { SSEClient, type SSEMessage } from '@/utils/sse'
 import { relativeTime } from '@/lib/time'
 import { buildTraceExport, filterSessions } from '@/lib/agentExport'
+import { stripThematicBreaks } from '@/lib/markdown'
 import { foldersForSelect } from '@/lib/library'
 import type { NoteApprovalOverrides, ApprovalFolderOption } from '@/components/domain/ApprovalCard.vue'
 
@@ -670,7 +671,8 @@ async function confirmSourceSave() {
 }
 
 function renderAssistant(content: string, sources: WebSource[] = [], sourceScope = '') {
-  const normalized = content.replace(/【([^】]+)】/g, '**$1**')
+  // 模型常把 --- 当段落分隔输出，markdown-it 会渲染成突兀的黑线，先移除独占行的分隔符。
+  const normalized = stripThematicBreaks(content).replace(/【([^】]+)】/g, '**$1**')
   const sanitized = DOMPurify.sanitize(md.render(normalized))
   if (!sources.length) return sanitized
 
@@ -1692,6 +1694,15 @@ onUnmounted(() => {
   color: var(--text);
 }
 
+/* 兜底：stripThematicBreaks 已移除模型常见的 --- 分隔符；
+   若仍有语义 hr，用发丝线 + 留白，避免浏览器默认的突兀黑条。 */
+.message-markdown :deep(hr) {
+  height: 1px;
+  margin: 1.4em 0;
+  background: var(--line);
+  border: 0;
+}
+
 .message-markdown :deep(ul),
 .message-markdown :deep(ol) {
   margin: 0 0 0.9em;
@@ -1870,7 +1881,9 @@ onUnmounted(() => {
 }
 
 .stream-trace {
-  max-height: 240px;
+  /* 渐进式披露后默认只显示最近 3 步，不再用固定 240px 挤压成细线；
+     展开全部时给一个宽松上限，超出才滚动。 */
+  max-height: 420px;
   overflow-y: auto;
 }
 
