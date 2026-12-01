@@ -90,6 +90,19 @@ def run_boundary(cases, rounds):
 
 
 def latest_eval_summary():
+    # 与 eval_gate 共用 baseline-index.json:索引优先,避免 mtime 新的 skip-judge
+    # 报告(裁判指标全 null)被当成当前基线。
+    index_path = os.path.join(REPORT_DIR, "baseline-index.json")
+    if os.path.exists(index_path):
+        with open(index_path, encoding="utf-8") as f:
+            index = json.load(f)
+        target = index.get("baseline")
+        if not target:
+            raise ValueError(f"索引 {index_path} 缺少 baseline 字段")
+        resolved = os.path.join(REPORT_DIR, target)
+        if not os.path.exists(resolved):
+            raise FileNotFoundError(f"索引指向的基线摘要不存在:{resolved}")
+        return resolved
     paths = glob.glob(os.path.join(REPORT_DIR, "*-comparison.json"))
     if not paths:
         return None

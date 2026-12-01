@@ -120,3 +120,50 @@ def test_gate_fails_when_baseline_missing(tmp_path, monkeypatch, capsys):
     )
     assert gate.main() == 1
     assert "基线摘要不存在" in capsys.readouterr().out
+
+
+def test_index_overrides_mtime_baseline(tmp_path, monkeypatch, capsys):
+    """有索引时按索引选基线，不被 mtime 更新的 skip-judge 报告带偏。"""
+    gate = _load_gate()
+    monkeypatch.setattr(gate, "REPORT_DIR", str(tmp_path))
+    (tmp_path / "2026-10-27-comparison.json").write_text(
+        json.dumps(PASSING), encoding="utf-8"
+    )
+    skip_judge = dict(PASSING, judge="skip-judge", metrics=dict(PASSING["metrics"], faithfulness=None))
+    newer = tmp_path / "2026-11-27-comparison.json"
+    newer.write_text(json.dumps(skip_judge), encoding="utf-8")
+    os.utime(newer, (2_000_000_000, 2_000_000_000))  # 确保 mtime 更新
+    (tmp_path / "baseline-index.json").write_text(
+        json.dumps({"baseline": "2026-10-27-comparison.json"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "argv", ["eval_gate.py"])
+    assert gate.main() == 0
+    out = capsys.readouterr().out
+    assert "2026-10-27-comparison.json" in out
+    assert "skip-judge" not in out
+
+
+def test_index_missing_target_fails_loudly(tmp_path, monkeypatch, capsys):
+    """索引指向的文件不存在时要报错，不能静默回退到 mtime。"""
+    gate = _load_gate()
+    monkeypatch.setattr(gate, "REPORT_DIR", str(tmp_path))
+    (tmp_path / "2026-10-27-comparison.json").write_text(
+        json.dumps(PASSING), encoding="utf-8"
+    )
+    (tmp_path / "baseline-index.json").write_text(
+        json.dumps({"baseline": "nope.json"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "argv", ["eval_gate.py"])
+    assert gate.main() == 1
+    assert "索引指向的基线摘要不存在" in capsys.readouterr().out
+
+
+def test_no_index_falls_back_to_mtime(tmp_path, monkeypatch, capsys):
+    """没有索引时保持旧行为，兼容未建索引的历史仓库。"""
+    gate = _load_gate()
+    monkeypatch.setattr(gate, "REPORT_DIR", str(tmp_path))
+    (tmp_path / "2026-10-27-comparison.json").write_text(
+        json.dumps(PASSING), encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "argv", ["eval_gate.py"])
+    assert gate.main() == 0

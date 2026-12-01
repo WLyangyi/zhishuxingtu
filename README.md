@@ -71,14 +71,14 @@ flowchart TD
 
 - 后端全量 **540 passed**；前端 **48 个文件 / 258 项通过**，色值令牌检查、`vue-tsc` 类型检查与生产构建通过。
 - 两份测试 PDF 已完成 DeepSeek OCR、扫描件自动回退、原文切块检索、视觉页描述与原图预览验收；临时验收数据已清理。
-- 独立联网评测 **5/5** 通过、路由 **5/5**，faithfulness **0.852**、relevancy **0.980**、context_recall **0.820**、coverage **0.900**、`judge_error=0`；未降低门槛，报告见 `backend/eval/reports/2026-11-28-comparison-source-cards-2026-11-28.md`。
+- 独立联网评测 **5/5** 通过、路由 **5/5**，faithfulness **0.852**、relevancy **0.980**、context_recall **0.820**、coverage **0.900**、`judge_error=0`；未降低门槛，报告见 `backend/eval/reports/web/2026-11-28-comparison-source-cards-2026-11-28.md`。
 - 真实浏览器已验证引用定位、流式与历史恢复、保存取消/失败重试/幂等成功、摘要/失败/截断/快照缺失状态、XSS 防护、键盘焦点及深浅主题对比度。
 
 ### 2026-11-27 联网搜索升级回归
 
 - 后端全量测试 **433 passed**；DeepSeek Search/Fetch 真实冒烟 **4/4**，provider/MCP 权限冒烟 **5/5**。
-- 独立联网评测集 **5 条**（不并入上方冻结主集）：修复后 routing **5/5**、faithfulness **0.944**、relevancy **0.940**、context_recall **0.900**、coverage **0.900**、pass **5/5**，`judge_error` 清零；修复前 pass 为 1/5，报告见 `backend/eval/reports/2026-11-27-comparison-web-quality-v6.md`。
-- 50 条主集修复前回归（skip-judge）：recall **0.983**、routing **1.0**、pass **49/50**；唯一失败 q039 为 `retrieval_miss`。TODO-9 修复后单条复跑 `2026-11-27-comparison-q039-binding-v4`：recall **1.000**、pass **1/1**；路由硬门禁 `boundary_accuracy=1.0`、`routing_accuracy=1.0`。
+- 独立联网评测集 **5 条**（不并入上方冻结主集）：修复后 routing **5/5**、faithfulness **0.944**、relevancy **0.940**、context_recall **0.900**、coverage **0.900**、pass **5/5**，`judge_error` 清零；修复前 pass 为 1/5，报告见 `backend/eval/reports/web/2026-11-27-comparison-web-quality-v6.md`。
+- 50 条主集修复前回归（skip-judge）：recall **0.983**、routing **1.0**、pass **49/50**；唯一失败 q039 为 `retrieval_miss`。TODO-9 修复后单条复跑 `backend/eval/reports/topic/2026-11-27-comparison-q039-binding-v4.md`：recall **1.000**、pass **1/1**；路由硬门禁 `boundary_accuracy=1.0`、`routing_accuracy=1.0`。
 
 ## ✨ 功能特性
 

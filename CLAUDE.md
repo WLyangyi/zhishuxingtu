@@ -101,6 +101,13 @@ npm run test:run
 - 导入保存笔记必须把全文写进 `content`：改 `_format_note_content` 时别再退回"只有 PDF 写原文"——抖音/网页/视频的正文全靠这段，摘要第一期是空的。
 - SSE 断路必须回退轮询：`fetch().then()` 里流 `done` 后若任务未完成要主动 `fallbackToPolling`，只写在 `.catch()` 里会导致长音频任务卡在中间进度。
 
+## 评测管理约定
+- **结果真相源**：`eval_runs` 表是 append-only 的评测结果真相源；`eval/reports/` 下的 md/json 是给人看的派生快照，README 数字从报告抄录。两者不一致时以表为准。`INDEX.md` 是报告目录总索引，改动 eval 前先读。
+- **分层跑，不全量梭哈**：每次 PR 跑快速确定性 smoke；每晚/定期跑带裁判的完整回归集（按类别分桶）；发布前或换模型/提示词时跑全量 + 与冻结基线 diff。把昂贵全量设成每次 PR 门禁，几周内必被绕过。
+- **基线显式声明**：`eval/reports/baseline-index.json` 是「哪份是当前基线」的唯一声明，`eval_gate.py` / `eval_route_gate.py` 都优先读它，**不按文件 mtime 猜最新**（会误拿 skip-judge 报告，裁判指标全 null 导致门禁误判）。更新基线时同步改索引、INDEX.md、README 三处。
+- **可比性靠元数据**：跨运行比较前对齐评测集版本、裁判版本、提示词/代码版本；评测集或裁判逻辑一变旧结果即不可比，须升级版本号。同集同裁判但中间有代码改造的两次分数（如 11-27 的 0.944 与 11-28 的 0.852）不可简单解读为质量退步。
+- **归档只动历史产物**：新报告仍生成在 `reports/` 顶层，门禁与脚本路径写死在顶层不要移动。归档只针对脚本不再读写的冻结文件；移动前核查 `eval_gate.py` / `eval_route_gate.py` / `ablation_*.py` / `analyze_human_annotate.py` 的读写路径，并同步改 README 引用。
+
 ## 数据模型
 
 核心实体关系：
@@ -132,7 +139,7 @@ npm run test:run
 - `AGENT_MULTI_AGENT=false` - M7 A′ 多 Agent 图开关（true=编排器路由 4 子 Agent 的平铺图，false=单 Agent 图回退位）
 - `CORE_INTENT_ENABLED=on` - core_intent 意图锚点开关：`off`=回滚旧 QueryIntent schema 不注入锚点（state.core_intent 保留但忽略、清理锚点消息、/sessions /messages 不返回）、`shadow`=只算不写不注入（指标存日志）、`on`=写 state + 注入锚点。改 .env 并重启后端进程后回滚，非法值回退 on
 - `AGENT_TOKEN_BUDGET=55000` - 单轮 ReAct token 硬上限（web_research 多页 `web_fetch` 实测约 51000 token；仍须低于会话级 `AGENT_SESSION_TOKEN_BUDGET`）
-- `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_BASE_URL` - 可观测（M2，fail-silent；trace 上报遗留，需干净 `.venv-clean`）
+- `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_BASE_URL` / `LANGFUSE_TIMEOUT=20` - 可观测（M2，fail-silent；2026-12-01 上报与云端读取闭环：langfuse 4.18 + otel 1.45，读取走 v2 observations cursor 分页；复跑 `scripts/verify_langfuse_trace.py`）
 - `MCP_API_KEY` - MCP Server `/mcp` 认证（M3，为空则 fail-closed 拒绝所有请求）
 - `MCP_ENABLE_WRITE` / `MCP_WRITE_USER_ID` / `MCP_DRY_RUN` - MCP 写工具三重闸门（默认全关：ENABLE_WRITE=true 且 WRITE_USER_ID 非空才暴露 `create_note`；DRY_RUN=true 只回预览不落库。本机当前为真写）
 - `USE_LANGCHAIN_VECTORSTORE` - 必须与 FAISS 索引格式一致：现网索引是 `index.faiss + meta.json`（原生 store），置 true 会因缺 `index.pkl` 加载失败、检索恒空

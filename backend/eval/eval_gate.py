@@ -46,9 +46,35 @@ REGRESSION_LIMITS: Dict[str, float] = {
 }
 
 
+BASELINE_INDEX = "baseline-index.json"
+
+
+def indexed_summary() -> Optional[str]:
+    """读显式索引指向的基线摘要;索引存在但目标缺失时返回哨兵让调用方报错。
+
+    索引是「哪份是当前基线」的唯一声明,避免按 mtime 猜到更新的 skip-judge
+    报告(裁判指标全 null,门禁必然误判)。没有索引时返回 None 走旧 mtime 回退。
+    """
+    path = os.path.join(REPORT_DIR, BASELINE_INDEX)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        index = json.load(f)
+    target = index.get("baseline")
+    if not target:
+        raise ValueError(f"索引 {path} 缺少 baseline 字段")
+    resolved = os.path.join(REPORT_DIR, target)
+    if not os.path.exists(resolved):
+        raise FileNotFoundError(f"索引指向的基线摘要不存在:{resolved}")
+    return resolved
+
+
 def latest_summary() -> Optional[str]:
     # 只认「基线」摘要(*-comparison.json),排除消融的带 tag 摘要(*-comparison-<tag>.json),
     # 否则同一天跑完消融后门禁会误拿消融结果当基线。
+    indexed = indexed_summary()
+    if indexed is not None:
+        return indexed
     paths = glob.glob(os.path.join(REPORT_DIR, "*-comparison.json"))
     if not paths:
         return None
@@ -101,7 +127,11 @@ def main() -> int:
             print(f"{key}: {value}")
         return 0
 
-    path = args.summary or latest_summary()
+    try:
+        path = args.summary or latest_summary()
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        print(f"[门禁失败] {exc}")
+        return 1
     if not path:
         print(f"[门禁失败] 在 {REPORT_DIR} 下找不到 *-comparison.json(基线摘要),请先跑 eval/run_eval.py")
         return 1

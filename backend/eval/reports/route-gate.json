@@ -6,7 +6,7 @@
       "id": "b01",
       "expected": "web_search",
       "votes": {
-        "web_search": 3
+        "web_search": 1
       },
       "majority": "web_search",
       "hit": true,
@@ -17,7 +17,7 @@
       "id": "b02",
       "expected": "web_search",
       "votes": {
-        "web_search": 3
+        "web_search": 1
       },
       "majority": "web_search",
       "hit": true,
@@ -28,7 +28,7 @@
       "id": "b03",
       "expected": "web_search",
       "votes": {
-        "web_search": 3
+        "web_search": 1
       },
       "majority": "web_search",
       "hit": true,
@@ -39,7 +39,7 @@
       "id": "b04",
       "expected": "knowledge",
       "votes": {
-        "knowledge": 3
+        "knowledge": 1
       },
       "majority": "knowledge",
       "hit": true,
@@ -50,7 +50,7 @@
       "id": "b05",
       "expected": "knowledge",
       "votes": {
-        "knowledge": 3
+        "knowledge": 1
       },
       "majority": "knowledge",
       "hit": true,
@@ -61,7 +61,7 @@
       "id": "b06",
       "expected": "knowledge",
       "votes": {
-        "knowledge": 3
+        "knowledge": 1
       },
       "majority": "knowledge",
       "hit": true,
@@ -72,7 +72,7 @@
       "id": "b07",
       "expected": "knowledge",
       "votes": {
-        "knowledge": 3
+        "knowledge": 1
       },
       "majority": "knowledge",
       "hit": true,
@@ -83,7 +83,7 @@
       "id": "b08",
       "expected": "direct_answer",
       "votes": {
-        "direct_answer": 3
+        "direct_answer": 1
       },
       "majority": "direct_answer",
       "hit": true,
@@ -94,7 +94,7 @@
       "id": "b09",
       "expected": "direct_answer",
       "votes": {
-        "direct_answer": 3
+        "direct_answer": 1
       },
       "majority": "direct_answer",
       "hit": true,
@@ -105,7 +105,7 @@
       "id": "b10",
       "expected": "direct_answer",
       "votes": {
-        "direct_answer": 3
+        "direct_answer": 1
       },
       "majority": "direct_answer",
       "hit": true,
@@ -116,7 +116,7 @@
       "id": "b11",
       "expected": "note_write",
       "votes": {
-        "note_write": 3
+        "note_write": 1
       },
       "majority": "note_write",
       "hit": true,
@@ -127,7 +127,7 @@
       "id": "b12",
       "expected": "note_write",
       "votes": {
-        "note_write": 3
+        "note_write": 1
       },
       "majority": "note_write",
       "hit": true,
@@ -138,7 +138,7 @@
       "id": "b13",
       "expected": "web_search",
       "votes": {
-        "note_write": 3
+        "note_write": 1
       },
       "majority": "note_write",
       "hit": false,
@@ -149,7 +149,7 @@
       "id": "b14",
       "expected": "web_search",
       "votes": {
-        "note_write": 3
+        "note_write": 1
       },
       "majority": "note_write",
       "hit": false,
@@ -160,7 +160,7 @@
   "eval_routing_accuracy": 1.0,
   "eval_routing_threshold": 0.9,
   "eval_detail": {
-    "summary": "D:\\知枢星图\\backend\\eval\\reports\\2026-11-27-comparison.json",
+    "summary": "D:\\知枢星图\\backend\\eval\\reports\\2026-10-27-comparison.json",
     "count": 50,
     "routing_accuracy": 1.0
   },
