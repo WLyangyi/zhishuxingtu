@@ -35,7 +35,7 @@ flowchart TD
 - **↩️ 双图回退开关** - `AGENT_MULTI_AGENT` 多 Agent 图 / 单 Agent 图共存，改 .env 并重启进程即可回滚；50 条评测实测**双图行为等价**（回退零风险），命中路由入库审计（`agent_route` 分布入可观测面板）
 - **📊 量化评估体系** - 50 条六类离线评测集（含 `expected_intent` 标注 + 路由准确率口径）+ 延迟 mean/P95 + token/成本口径；baseline `recall@k` 与 agent 多步累计证据池召回 + 4 个独立裁判指标（faithfulness / answer_relevancy / context_recall / answer_coverage，判决模型与生成模型不同源：默认 GLM-5.3-Flash，坏输出容错）+ 10 条人工校准（裁判一致率 90% / 100%）；质量门禁 `eval_gate.py`（CI 阻断）+ 7 组消融
 - **🔌 知识库 MCP 化** - FastMCP 3.x 挂载 FastAPI（`/mcp` 端点），API Key timing-safe 认证、未配置 fail-closed；与 Agent 共享同一工具层，Claude Desktop / Cursor 可直连检索（验证脚本 7/7 通过）
-- **✍️ 写入人工审批（HITL）** - 笔记写入走 LangGraph interrupt，SSE 审批卡 + POST resume，中断状态可恢复（409 防串扰），工具调用全量审计
+- **✍️ 写入人工审批（HITL）** - 笔记写入走 LangGraph interrupt，SSE 审批卡 + POST resume，中断状态可恢复（409 防串扰），工具调用全量审计；**审批即可编辑**——批准前可改标题、正文并选择保存目录（含根目录），改动经 `overrides` 覆盖工具参数后才落库；写入成功立即收敛为确认消息，不再重复检索误报失败
 - **🧠 双层记忆** - 短期 checkpoint（会话内多轮）+ 长期 store（跨会话用户偏好），LangGraph 官方标准模型
 - **👁️ 双源可观测** - Langfuse 云端优先 + 本地审计自动降级，前端实时展示 Thought / Action / Observation / Check 推理时间线
 - **🔬 差异化方案先验证再上线** - GraphRAG-lite（双向链接 1 跳邻居 + RRF，落在工具层、一键回退）与 Contextual Retrieval（LLM 生成定位前缀后重索引，独立对照索引）都已实现并各自配了消融/对照实验；在本机语料（18 篇笔记、0 条双向链接、9 条向量）上两者对 recall 均**无可测增益**（top-5 命中集不变），故不切换生产索引、只保留可复现实验——"做了但不上线"同样是结论

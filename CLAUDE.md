@@ -101,6 +101,11 @@ npm run test:run
 - 导入保存笔记必须把全文写进 `content`：改 `_format_note_content` 时别再退回"只有 PDF 写原文"——抖音/网页/视频的正文全靠这段，摘要第一期是空的。
 - SSE 断路必须回退轮询：`fetch().then()` 里流 `done` 后若任务未完成要主动 `fallbackToPolling`，只写在 `.catch()` 里会导致长音频任务卡在中间进度。
 
+## 写入审批约定
+- **审批卡即编辑界面**：note_write 的 create_note 审批必须展示并允许修改标题、正文、保存目录（含"根目录"），不能只给一坨折叠 JSON。理由：用户确认前有权知道会写入什么、写到哪里；实测用户批准后发现进了根目录且看不到标题正文。
+- **overrides 随 resume 回传**：前端编辑结果通过 `/api/agent/resume` 的 `overrides` 字段传回，后端只放行 `title/content/folder_id` 三个字段并在 `execute_tool` 里覆盖 tool args；拒绝时不带 overrides。覆盖后才算 operation_id/幂等键。
+- **写入成功即收敛**：create_note 成功后 `should_continue` 直接 output、`output()` 返回确认消息，不再回 agent_step 重复检索（实测重复检索触发熔断、token 耗尽后误报"未能在限定步数内整理出完整答案"）；成功确认不再拼低置信提示。
+
 ## 评测管理约定
 - **结果真相源**：`eval_runs` 表是 append-only 的评测结果真相源；`eval/reports/` 下的 md/json 是给人看的派生快照，README 数字从报告抄录。两者不一致时以表为准。`INDEX.md` 是报告目录总索引，改动 eval 前先读。
 - **分层跑，不全量梭哈**：每次 PR 跑快速确定性 smoke；每晚/定期跑带裁判的完整回归集（按类别分桶）；发布前或换模型/提示词时跑全量 + 与冻结基线 diff。把昂贵全量设成每次 PR 门禁，几周内必被绕过。

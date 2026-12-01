@@ -581,6 +581,13 @@ def execute_tool(state: AgentState) -> Dict[str, Any]:
                     reason = decision.get("reason", "用户拒绝") if isinstance(decision, dict) else "用户拒绝"
                     result = json.dumps({"status": "rejected", "reason": reason}, ensure_ascii=False)
                 else:
+                    # 2026-12-01:审批卡可编辑——用户在前端改的 title/content/folder_id
+                    # 随 resume decision 回传,覆盖模型原始 args 后再写入。
+                    # 只接受这三种字段,且仅对 create_note 生效。
+                    overrides = decision.get("overrides") if isinstance(decision, dict) else None
+                    if name == create_note.name and isinstance(overrides, dict):
+                        allowed = {"title", "content", "folder_id"}
+                        args = {**args, **{k: v for k, v in overrides.items() if k in allowed}}
                     # 审批在主线程完成,写入不带超时:本地 DB 操作不会卡死,而 interrupt
                     # 依赖主线程上下文,不能挪进超时线程池。
                     status, result = _call_tool(
@@ -917,6 +924,30 @@ def rewrite_question(state: AgentState) -> Dict[str, Any]:
     return {"question": new_q, "thoughts": thoughts}
 
 
+def _successful_note_write(state: AgentState) -> Optional[Dict[str, Any]]:
+    """本轮 create_note 已成功时返回落库结果,否则 None。
+
+    以 tool_calls_log 的 status 为准(成功/被拒/失败分开),不因"有 log"就误判成功。
+    """
+    if state.get("current_agent") != "note_write":
+        return None
+    for lg in reversed(state.get("tool_calls_log") or []):
+        if lg.get("tool") != "create_note":
+            continue
+        if lg.get("status") != "success":
+            return None
+        raw = lg.get("result")
+        if isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict) and parsed.get("id"):
+                    return parsed
+            except (TypeError, json.JSONDecodeError):
+                pass
+        return None
+    return None
+
+
 def output(state: AgentState) -> Dict[str, Any]:
     # 与 generate 同源:只从本轮消息取答案。旧实现优先用 state["answer"],但该字段
     # 会跨轮残留(checkpoint 不清零)——note_write 因 token 上限被强制 output 时,
@@ -924,6 +955,14 @@ def output(state: AgentState) -> Dict[str, Any]:
     answer = _best_answer(
         state.get("messages") or [], state.get("turn_start_id") or ""
     )
+    # 2026-12-01:写入成功后给明确确认,不回退到"未能整理出完整答案"。
+    # 实测:落库成功但后续模型又重复检索至 token 耗尽,output 取不到答案时
+    # fallback 把已保存的笔记列成"没整理完",用户误以为保存失败。
+    # 写入成功后本轮不应再有其他答复(note_write 职责就是写入),确认消息优先。
+    written = _successful_note_write(state)
+    if written:
+        title = str(written.get("title") or "").strip()
+        answer = f"已保存为笔记《{title}》。" if title else "已保存为笔记。"
     if not answer:
         answer = _fallback_from_documents(state.get("documents") or [])
     if not answer:
@@ -931,7 +970,9 @@ def output(state: AgentState) -> Dict[str, Any]:
     # 任务1.9:低置信拟变更提示拼接到 answer 末尾。提示是 state 字段,不进 messages,
     # 模型下一轮看不到,用户必须重新完整表达才能应用(与一期"不应用、需重述"一致)。
     hint = state.get("low_confidence_hint") or ""
-    if hint and answer:
+    # 写入成功的确认是终态,不再拼低置信提示——实测"已保存"后面跟一句
+    # "请重新完整表达以确认"会让用户误以为没保存成功。
+    if hint and answer and not written:
         answer = f"{answer}\n\n{hint}"
     additional_kwargs = {}
     if state.get("current_agent") == "web_search":
@@ -983,7 +1024,11 @@ def should_continue(state: AgentState) -> str:
     # M7.3:note_write 专职无三查(人工审批即质量关)。但写入需多轮工具链(查重→写入):
     # execute_tool 后(最后一条为 ToolMessage)回 agent_step 让模型基于结果继续调 create_note,
     # 否则查重完直接 output,永远走不到 create_note 审批;模型未调工具时才直接 output。
+    # 2026-12-01:create_note 已成功落库后立即收敛到 output——实测审批通过后模型
+    # 又重复检索 4 次(触发熔断)、烧穿 token,output 回退误报"未能整理出完整答案"。
     if state.get("current_agent") == "note_write":
+        if _successful_note_write(state):
+            return "output"
         return "agent_step" if isinstance(last, ToolMessage) else "output"
     # M7.3:web_research 跳过文档评级——必须在这里分流绕过节点,
     # route_grade_documents 是节点之后的条件边,到那里"跳过"为时已晚(节点已烧一次 LLM 调用)

@@ -50,6 +50,12 @@ vi.mock('@/stores/auth', () => ({
   useAuthStore: () => ({ token: '', fetchUser: () => Promise.resolve(), logout: () => {} })
 }))
 
+vi.mock('@/api/folders', () => ({
+  foldersApi: {
+    list: () => Promise.resolve({ data: [{ id: 'folder-x', name: '项目', children: [] }] })
+  }
+}))
+
 vi.mock('@/api/agent', () => ({
   agentApi: {
     listSessions: vi.fn(),
@@ -194,6 +200,39 @@ describe('AIAssistant 视图', () => {
     expect(sseState.connects[1].body).toMatchObject({ approved: true, session_id: 's1' })
     expect(wrapper.text()).toContain('已批准 · create_note')
 
+    wrapper.unmount()
+  })
+
+  it('笔记审批卡可改标题/正文/目录，批准的 resume 带 overrides', async () => {
+    const wrapper = await mountAssistant()
+    await wrapper.find('textarea.composer__input').setValue('保存为笔记')
+    await wrapper.find('button[aria-label="发送"]').trigger('click')
+    await flushPromises()
+
+    const options = sseState.connects[0].options
+    options.onMessage({
+      type: 'approval_required',
+      tool_name: 'create_note',
+      title: '创建知识库笔记',
+      preview: { title: 'AI 原标题', content: 'AI 正文', folder_id: null },
+      session_id: 's1',
+      tool_call_id: 'tc1'
+    })
+    await nextTick()
+    options.onComplete()
+    await flushPromises()
+
+    await wrapper.find('input.approval__title-input').setValue('我改的标题')
+    await wrapper.find('textarea.approval__content-input').setValue('我改的正文')
+    await wrapper.find('select.approval__folder-select').setValue('folder-x')
+    const approve = wrapper.findAll('button').find(button => button.text().includes('批准执行'))
+    await approve!.trigger('click')
+    await flushPromises()
+
+    expect(sseState.connects[1].body).toMatchObject({
+      approved: true,
+      overrides: { title: '我改的标题', content: '我改的正文', folder_id: 'folder-x' }
+    })
     wrapper.unmount()
   })
 

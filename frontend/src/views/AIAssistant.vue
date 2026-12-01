@@ -252,8 +252,13 @@
             :title="approvalVm.title"
             :summary="approvalVm.summary"
             :payload="approvalVm.payload"
+            :editable="approvalVm.editable"
+            :initial-title="approvalVm.initialTitle"
+            :initial-content="approvalVm.initialContent"
+            :initial-folder-id="approvalVm.initialFolderId"
+            :folder-options="approvalFolderOptions"
             status="pending"
-            @approve="resumeApproval(true)"
+            @approve="onApprove"
             @reject="resumeApproval(false)"
           />
         </div>
@@ -460,11 +465,15 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useFoldersStore } from '@/stores/folders'
 import { SSEClient, type SSEMessage } from '@/utils/sse'
 import { relativeTime } from '@/lib/time'
 import { buildTraceExport, filterSessions } from '@/lib/agentExport'
+import { foldersForSelect } from '@/lib/library'
+import type { NoteApprovalOverrides, ApprovalFolderOption } from '@/components/domain/ApprovalCard.vue'
 
 const authStore = useAuthStore()
+const foldersStore = useFoldersStore()
 
 interface ChatMessage extends AgentMessage {
   trace?: TimelineEvent[]
@@ -562,17 +571,30 @@ const usageTitle = computed(() => {
   return `${base}，上限 ${formatTokens(usage.tokenBudget)} tokens / ¥${usage.costBudget.toFixed(2)}`
 })
 
+/** 笔记写入审批的可编辑视图：目录选项 = 根目录 + 用户文件夹树全路径。 */
+const approvalFolderOptions = computed<ApprovalFolderOption[]>(() => [
+  { value: '', label: '根目录（未分类）' },
+  ...foldersForSelect(foldersStore.folders).map((f) => ({ value: f.id, label: f.label }))
+])
+
 const approvalVm = computed(() => {
   const approval = pendingApproval.value
   if (!approval) return null
+  const isNoteWrite = approval.tool_name === 'create_note'
   return {
     title: approval.title || `需要审批：${approval.tool_name ?? '写入操作'}`,
-    summary: approval.description || 'Agent 请求执行写操作，确认后才会写入知识库。',
+    summary: isNoteWrite
+      ? '确认以下标题、正文和保存位置；可直接修改，批准后写入知识库。'
+      : approval.description || 'Agent 请求执行写操作，确认后才会写入知识库。',
     payload: JSON.stringify(
       { tool: approval.tool_name, args: approval.args, preview: approval.preview },
       null,
       2
-    )
+    ),
+    editable: isNoteWrite,
+    initialTitle: approval.preview?.title ?? String(approval.args?.title ?? ''),
+    initialContent: approval.preview?.content ?? String(approval.args?.content ?? ''),
+    initialFolderId: approval.preview?.folder_id ?? (approval.args?.folder_id as string | null) ?? null
   }
 })
 
@@ -1060,7 +1082,11 @@ async function sendMessage() {
   })
 }
 
-async function resumeApproval(approved: boolean) {
+function onApprove(overrides?: NoteApprovalOverrides) {
+  void resumeApproval(true, overrides)
+}
+
+async function resumeApproval(approved: boolean, overrides?: NoteApprovalOverrides) {
   if (!pendingApproval.value || loading.value) return
   const approval = pendingApproval.value
   pendingApproval.value = null
@@ -1085,7 +1111,8 @@ async function resumeApproval(approved: boolean) {
   await connectStream(`${apiBase()}/api/agent/resume`, {
     session_id: approval.session_id || currentChatId.value,
     approved,
-    reason: approved ? '用户在前端审批卡确认' : '用户在前端审批卡拒绝'
+    reason: approved ? '用户在前端审批卡确认' : '用户在前端审批卡拒绝',
+    ...(approved && overrides ? { overrides } : {})
   })
 }
 
@@ -1124,7 +1151,14 @@ async function removePreference(key: string) {
 }
 
 onMounted(async () => {
-  await Promise.all([loadSessions(), loadPreferences()])
+  await Promise.all([
+    loadSessions(),
+    loadPreferences(),
+    foldersStore.fetchFolders().catch(() => {
+      // 目录加载失败不阻断助手；审批卡仍保留"根目录"选项。
+      foldersStore.folders = []
+    })
+  ])
   inputRef.value?.focus()
 })
 

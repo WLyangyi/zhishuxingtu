@@ -285,3 +285,179 @@ def test_token_budget_covers_typical_multi_turn_tool_chain():
     导致用户明确的保存诉求被静默丢弃。预算应高于实测峰值且仍远低于会话级 200000。
     """
     assert TOKEN_BUDGET >= 30000
+
+
+# ---------- 6. 2026-12-01 实测:保存成功后流程收敛 ----------
+def test_should_continue_stops_after_successful_create_note():
+    """create_note 已成功落库后必须直接 output,不再回 agent_step。
+
+    实测:审批通过并落库后,模型又调了 4 次 search_notes(3 次失败触发熔断),
+    token 耗尽走 output 时 _best_answer 取不到答案,误报"未能在限定步数内整理出完整答案"。
+    """
+    last = ToolMessage(content='{"id":"n1","title":"T"}', tool_call_id="c1")
+    out = should_continue(
+        {
+            "messages": [last],
+            "current_agent": "note_write",
+            "iteration": 2,
+            "token_used": 100,
+            "tool_calls_log": [
+                {"tool": "search_notes", "status": "success", "result": "[]"},
+                {"tool": "create_note", "status": "success", "result": '{"id":"n1"}'},
+            ],
+        }
+    )
+    assert out == "output"
+
+
+def test_should_continue_still_loops_when_create_note_failed():
+    """create_note 失败/被拒时仍回 agent_step(不因有 log 就误判成功)。"""
+    last = ToolMessage(content='{"error":"未查重"}', tool_call_id="c1")
+    out = should_continue(
+        {
+            "messages": [last],
+            "current_agent": "note_write",
+            "iteration": 2,
+            "token_used": 100,
+            "tool_calls_log": [
+                {"tool": "search_notes", "status": "success", "result": "[]"},
+                {"tool": "create_note", "status": "error", "result": '{"error":"x"}'},
+            ],
+        }
+    )
+    assert out == "agent_step"
+
+
+def test_output_confirms_success_after_create_note():
+    """已成功写入时 output 返回确认消息,不回退到"未能整理出完整答案"。"""
+    out = output(
+        {
+            "answer": "",
+            "messages": [AIMessage(content="上一轮", id="a0")],
+            "turn_start_id": "a0",
+            "current_agent": "note_write",
+            "tool_calls_log": [
+                {
+                    "tool": "create_note",
+                    "status": "success",
+                    "result": json.dumps({"id": "n1", "title": "Transformer 架构要点"}),
+                }
+            ],
+            "documents": [{"title": "知识库总结"}],
+        }
+    )
+    assert "Transformer 架构要点" in out["answer"]
+    assert "已保存" in out["answer"]
+    assert "未能" not in out["answer"]
+
+
+def test_output_fallback_still_works_without_successful_write():
+    """未成功写入时保留原 fallback(避免确认消息误报)。"""
+    out = output(
+        {
+            "answer": "",
+            "messages": [],
+            "turn_start_id": "",
+            "current_agent": "note_write",
+            "tool_calls_log": [{"tool": "create_note", "status": "rejected"}],
+            "documents": [{"title": "知识库总结"}],
+        }
+    )
+    assert "未能" in out["answer"]
+
+
+# ---------- 7. 2026-12-01 审批卡可编辑:overrides 覆盖工具参数 ----------
+def test_resume_request_accepts_overrides():
+    """ResumeRequest 必须接受 overrides,否则前端改的标题/目录传不回后端。"""
+    from app.api.routes.agent import ResumeRequest
+
+    req = ResumeRequest(
+        session_id="s1",
+        approved=True,
+        reason="用户改了标题和目录",
+        overrides={"title": "新标题", "content": "新正文", "folder_id": "f1"},
+    )
+    assert req.overrides["title"] == "新标题"
+    assert req.overrides["folder_id"] == "f1"
+
+
+def test_execute_tool_applies_overrides_to_create_note(monkeypatch):
+    """审批通过时 decision.overrides 覆盖 create_note 的 args。"""
+    from langchain_core.messages import ToolCall
+
+    captured = {}
+
+    def fake_call_tool(fn, name, args, state, tool_call_id=""):
+        captured.update(args)
+        return "success", json.dumps({"id": "n1", "title": args.get("title")})
+
+    monkeypatch.setattr(nodes_mod, "_call_tool", fake_call_tool)
+    monkeypatch.setattr(
+        nodes_mod,
+        "interrupt",
+        lambda payload: {
+            "approved": True,
+            "reason": "改了标题",
+            "overrides": {"title": "我改的标题", "folder_id": "folder-x"},
+        },
+    )
+    monkeypatch.setattr(nodes_mod, "find_succeeded_by_operation", lambda *a: None)
+    monkeypatch.setattr(nodes_mod, "register_planned", lambda *a: None)
+
+    state = {
+        "messages": [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    ToolCall(
+                        name="create_note",
+                        args={"title": "AI 原标题", "content": "正文", "folder_id": None},
+                        id="c1",
+                    )
+                ],
+            )
+        ],
+        "current_agent": "note_write",
+        "tool_calls_log": [{"tool": "search_notes", "status": "success", "result": "[]"}],
+        "thoughts": [],
+        "session_id": "s1",
+        "pending_tools": [],
+        "documents": [],
+    }
+    nodes_mod.execute_tool(state)
+    assert captured["title"] == "我改的标题"
+    assert captured["folder_id"] == "folder-x"
+    assert captured["content"] == "正文"  # 未覆盖的字段保留
+
+
+def test_output_suppresses_low_confidence_hint_after_successful_write():
+    """写入成功时不再拼低置信提示(否则用户看到"已保存"又被要求"重新表达")。"""
+    out = output(
+        {
+            "answer": "",
+            "messages": [],
+            "turn_start_id": "",
+            "current_agent": "note_write",
+            "low_confidence_hint": "（置信度较低，拟将目标设为「把用户指定的内容保存为知识库笔记」，请重新完整表达以确认）",
+            "tool_calls_log": [
+                {"tool": "create_note", "status": "success", "result": '{"id":"n1","title":"T"}'}
+            ],
+        }
+    )
+    assert "已保存" in out["answer"]
+    assert "置信度较低" not in out["answer"]
+
+
+def test_output_keeps_low_confidence_hint_without_write():
+    """未写入时保留低置信提示(锚点变更仍需用户确认)。"""
+    out = output(
+        {
+            "answer": "答复",
+            "messages": [AIMessage(content="答复", id="a1")],
+            "turn_start_id": "a1",
+            "current_agent": "knowledge",
+            "low_confidence_hint": "（置信度较低，请重新完整表达以确认）",
+            "tool_calls_log": [],
+        }
+    )
+    assert "置信度较低" in out["answer"]

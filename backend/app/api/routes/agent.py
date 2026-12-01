@@ -56,6 +56,9 @@ class ResumeRequest(BaseModel):
     session_id: str
     approved: bool
     reason: str = ""
+    # 2026-12-01:审批卡可编辑(标题/正文/目录)。用户在审批时改的内容随 resume 回传,
+    # 覆盖 create_note 的原始 args;仅在 approved=True 时生效。
+    overrides: Optional[Dict[str, Any]] = None
 
 
 class TaskCreateRequest(BaseModel):
@@ -714,7 +717,14 @@ async def resume_agent(
                 "last_intent_change": {"change_type": applied_ct, "source": source, "ts": _now_iso()},
                 "messages": anchor_msgs,
             }
-    command = Command(resume={"approved": request.approved, "reason": request.reason})
+    resume_value: Dict[str, Any] = {"approved": request.approved, "reason": request.reason}
+    if request.approved and request.overrides:
+        # 只放行 create_note 的三个可编辑字段,不接受任意工具参数注入。
+        allowed = {"title", "content", "folder_id"}
+        resume_value["overrides"] = {
+            k: v for k, v in request.overrides.items() if k in allowed
+        }
+    command = Command(resume=resume_value)
     return StreamingResponse(
         _stream_graph(
             db,
