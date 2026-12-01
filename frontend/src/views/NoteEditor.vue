@@ -192,12 +192,13 @@
     <AppModal v-model:open="propsOpen" title="笔记属性" size="sm">
       <div class="props">
         <AppSelect
-          :model-value="folderId ?? 'all'"
-          label="文件夹"
+          :model-value="draftFolderId ?? 'all'"
+          label="所属文件夹"
           placeholder="未归档"
           :options="folderOptions"
-          @update:model-value="folderId = $event === 'all' ? null : $event"
+          @update:model-value="draftFolderId = $event === 'all' ? null : $event"
         />
+        <p class="props__hint">选择后点「保存」生效；点「取消」丢弃本次修改。</p>
 
         <div class="props__tags">
           <span class="readout">TAGS · 标签</span>
@@ -206,8 +207,8 @@
               v-for="tag in allTags"
               :key="tag.id"
               type="button"
-              :class="['props__tag', selectedTagIds.includes(tag.id) && 'props__tag--on']"
-              @click="toggleTag(tag.id)"
+              :class="['props__tag', draftTagIds.includes(tag.id) && 'props__tag--on']"
+              @click="toggleDraftTag(tag.id)"
             >
               #{{ tag.name }}
             </button>
@@ -216,7 +217,8 @@
         </div>
       </div>
       <template #footer>
-        <AppButton size="sm" @click="propsOpen = false">完成</AppButton>
+        <AppButton variant="ghost" size="sm" @click="cancelProps">取消</AppButton>
+        <AppButton size="sm" @click="applyProps">保存</AppButton>
       </template>
     </AppModal>
   </div>
@@ -285,6 +287,9 @@ const serverMentions = ref<Backlink[]>([])
 const loading = ref(true)
 const notFound = ref(false)
 const propsOpen = ref(false)
+// 属性弹窗的草稿状态：打开时从正式状态复制，点「保存」才提交，点「取消」丢弃。
+const draftFolderId = ref<string | null>(null)
+const draftTagIds = ref<string[]>([])
 const mode = ref<'edit' | 'preview'>('edit')
 const saveState = ref<'saved' | 'dirty' | 'saving' | 'unsaved' | 'error'>('saved')
 const lastSaved = ref('')
@@ -424,12 +429,36 @@ function setMode(next: string) {
   }
 }
 
-function toggleTag(tagId: string) {
-  if (selectedTagIds.value.includes(tagId)) {
-    selectedTagIds.value = selectedTagIds.value.filter((id) => id !== tagId)
+function toggleDraftTag(tagId: string) {
+  if (draftTagIds.value.includes(tagId)) {
+    draftTagIds.value = draftTagIds.value.filter((id) => id !== tagId)
   } else {
-    selectedTagIds.value = [...selectedTagIds.value, tagId]
+    draftTagIds.value = [...draftTagIds.value, tagId]
   }
+}
+
+// 打开属性弹窗时把正式状态复制到草稿；关闭（含点 X / 遮罩）自动丢弃草稿。
+watch(propsOpen, (open) => {
+  if (!open) return
+  draftFolderId.value = folderId.value
+  draftTagIds.value = [...selectedTagIds.value]
+})
+
+function cancelProps() {
+  propsOpen.value = false
+}
+
+async function applyProps() {
+  folderId.value = draftFolderId.value
+  selectedTagIds.value = [...draftTagIds.value]
+  propsOpen.value = false
+  // 显式保存前清掉防抖定时器，避免 900ms 后再重复提交一次相同 payload。
+  if (saveTimer) {
+    clearTimeout(saveTimer)
+    saveTimer = undefined
+  }
+  // 属性改动不应消失在 900ms 防抖里，用户点「保存」即落库。
+  await save(true)
 }
 
 function nowLabel() {
@@ -1144,6 +1173,13 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 18px;
   padding: 4px 0 8px;
+}
+
+.props__hint {
+  margin: -8px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--t3);
 }
 
 .props__tags {

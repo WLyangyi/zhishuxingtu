@@ -123,7 +123,9 @@ const safeOptions = computed(() => props.options.filter((option) => option.value
 }
 
 .select-content {
-  z-index: var(--z-overlay);
+  /* 必须高于 modal：弹窗内的下拉若用 --z-overlay 会被弹窗面板盖住，
+     表现为选项半透明、看不清。popover 层级专为此类浮层而设。 */
+  z-index: var(--z-popover);
   min-width: var(--reka-select-trigger-width);
   padding: 4px;
   background: var(--panel);

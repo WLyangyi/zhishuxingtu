@@ -101,6 +101,9 @@ npm run test:run
 - 导入保存笔记必须把全文写进 `content`：改 `_format_note_content` 时别再退回"只有 PDF 写原文"——抖音/网页/视频的正文全靠这段，摘要第一期是空的。
 - SSE 断路必须回退轮询：`fetch().then()` 里流 `done` 后若任务未完成要主动 `fallbackToPolling`，只写在 `.catch()` 里会导致长音频任务卡在中间进度。
 
+## 浮层层级约定
+- **弹窗内的下拉必须用 `--z-popover`（75）**：令牌序列是 overlay 60 < modal 70 < popover 75 < toast 80。Reka 的 SelectPortal 把下拉渲染到 body，若沿用 `--z-overlay`，弹窗面板（70）会盖住下拉，表现为选项半透明、看不清——不是颜色问题，是层级错位。`AppSelect.vue` 的 `.select-content` 已改用 `--z-popover`，新增弹窗内浮层照此办理。
+
 ## 写入审批约定
 - **审批卡即编辑界面**：note_write 的 create_note 审批必须展示并允许修改标题、正文、保存目录（含"根目录"），不能只给一坨折叠 JSON。理由：用户确认前有权知道会写入什么、写到哪里；实测用户批准后发现进了根目录且看不到标题正文。
 - **overrides 随 resume 回传**：前端编辑结果通过 `/api/agent/resume` 的 `overrides` 字段传回，后端只放行 `title/content/folder_id` 三个字段并在 `execute_tool` 里覆盖 tool args；拒绝时不带 overrides。覆盖后才算 operation_id/幂等键。

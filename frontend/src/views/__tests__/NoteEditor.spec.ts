@@ -230,3 +230,59 @@ describe('NoteEditor 移动到文件夹', () => {
     wrapper.unmount()
   })
 })
+
+describe('NoteEditor 属性弹窗确认保存', () => {
+  const folderTree = [
+    { id: 'f1', name: '工作', parent_id: null, category_id: null, level: 0, note_count: 0, created_at: '2026-01-01T00:00:00', children: [] }
+  ]
+
+  async function openProps() {
+    const wrapper = await mountEditor()
+    const propsBtn = wrapper.find('button.editor__props')
+    await propsBtn.trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('属性弹窗有确认保存按钮，点击后提交新的 folder_id', async () => {
+    vi.mocked(foldersApi.list).mockReturnValue(ok(folderTree) as never)
+    vi.mocked(notesApi.update).mockReturnValue(ok({ ...existing, folder_id: 'f1' }) as never)
+    const wrapper = await openProps()
+
+    const saveBtn = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === '保存'
+    )
+    expect(saveBtn).toBeDefined()
+
+    // 直接改 draft：通过弹窗里的 AppSelect trigger 无法在测试里驱动 Reka，
+    // 用组件实例暴露的 draft 状态验证确认按钮走显式保存。
+    const vm = wrapper.vm as unknown as { draftFolderId: string | null; applyProps: () => void }
+    vm.draftFolderId = 'f1'
+    await wrapper.vm.$nextTick()
+    await saveBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+
+    expect(notesApi.update).toHaveBeenCalled()
+    const payload = vi.mocked(notesApi.update).mock.calls[0][1]
+    expect(payload).toMatchObject({ folder_id: 'f1' })
+    wrapper.unmount()
+  })
+
+  it('取消时不提交草稿改动', async () => {
+    vi.mocked(foldersApi.list).mockReturnValue(ok(folderTree) as never)
+    const wrapper = await openProps()
+    const vm = wrapper.vm as unknown as { draftFolderId: string | null }
+    vm.draftFolderId = 'f1'
+    await wrapper.vm.$nextTick()
+
+    const cancelBtn = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === '取消'
+    )
+    expect(cancelBtn).toBeDefined()
+    await cancelBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+
+    expect(notesApi.update).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})
