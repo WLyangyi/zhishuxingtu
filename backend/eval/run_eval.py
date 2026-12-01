@@ -41,8 +41,21 @@ _platform.machine = lambda: os.environ.get("PROCESSOR_ARCHITECTURE") or "AMD64"
 
 from app.core.config import settings  # noqa: E402  P11: 先缓存健康 pydantic
 from app.services import init_hybrid_search, init_vector_store  # noqa: E402
+from app.services.llm.judge_status import summarize_judge_status  # noqa: E402
 
 TOP_K = 5  # 与 /api/search/ai 一致
+
+
+def record_judge(side: Dict[str, Any], metric: str, result: Dict[str, Any]) -> None:
+    """记录裁判分数与失败原因。
+
+    裁判失败时 score 为 None 且带 error；只存 score 会让"裁判挂了"和"没有该项"
+    在库里长得一模一样，所以错误摘要一并收进 side["judge_errors"]。
+    """
+    side[metric] = result.get("score")
+    err = result.get("error")
+    if err:
+        side.setdefault("judge_errors", {})[metric] = err
 
 
 def recall_at_k(retrieved_ids: List[str], relevant_ids: List[str], k: int) -> Optional[float]:
@@ -244,6 +257,17 @@ def write_report(report_path: str, version: str, results: List[dict], agg_b: dic
         "",
         f"生成时间:{datetime.now().strftime('%Y-%m-%d %H:%M')}  评测条数:{len(results)}",
         f"裁判口径:{judge_desc}",
+    ]
+    status_lines = []
+    for side, name in (("baseline", "旧基线"), ("agent", "新 agent")):
+        dist = Counter(
+            summarize_judge_status(r[side], judge_desc, r[side].get("judge_errors"))[0]
+            for r in results
+        )
+        if set(dist) - {"ok"}:
+            detail = " / ".join(f"{k} {v}" for k, v in sorted(dist.items()))
+            status_lines.append(f"裁判状态({name}):{detail}")
+    lines += status_lines + [
         "",
         "## 总体指标",
         "",
@@ -381,9 +405,18 @@ def build_summary(results: List[dict], agg_a: dict, agent_version: str, judge_de
         hits = sum(1 for r in routed if r["agent"].get("intent") == r["agent"]["expected_intent"])
         routing_acc = round(hits / len(routed), 4)
     dist = Counter(r["agent"].get("failure_type") or "pass" for r in results)
+    # 裁判状态分布：报告与门禁据此判断"分数缺失"是裁判故障还是真没测。
+    judge_status = {
+        side: dict(Counter(
+            summarize_judge_status(r[side], judge_desc, r[side].get("judge_errors"))[0]
+            for r in results
+        ))
+        for side in ("baseline", "agent")
+    }
     return {
         "agent_version": agent_version,
         "judge": judge_desc,
+        "judge_status": judge_status,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "count": len(results),
         "metrics": agg_a["total"],
@@ -431,9 +464,15 @@ def write_eval_runs(db, results: List[dict], agent_version: str, judge_desc: str
         es = existing[item["id"]]
         for label, key in (("baseline", "baseline"), (agent_version, "agent")):
             m = item[key]
+            judge_status, judge_errors = summarize_judge_status(
+                m, judge_desc, m.get("judge_errors")
+            )
             db.add(EvalRun(
                 eval_set_id=es.id,
                 agent_version=label,
+                judge_status=judge_status,
+                judge_model=None if judge_status == "skipped" else judge_desc,
+                judge_errors=json.dumps(judge_errors, ensure_ascii=False) if judge_errors else None,
                 metrics_json=json.dumps(
                     {"recall@k": m.get("recall"), "faithfulness": m.get("faithfulness"),
                      "answer_relevancy": m.get("relevancy"),
@@ -561,23 +600,25 @@ def main() -> int:
             if judge_faithfulness:
                 a_full = agent_full_sources(a_ids, a_sources, db)
                 if b_answer:
-                    row["baseline"]["faithfulness"] = judge_faithfulness(question, b_answer, b_sources)["score"]
-                    row["baseline"]["relevancy"] = judge_answer_relevancy(question, b_answer)["score"]
+                    record_judge(row["baseline"], "faithfulness",
+                                 judge_faithfulness(question, b_answer, b_sources))
+                    record_judge(row["baseline"], "relevancy",
+                                 judge_answer_relevancy(question, b_answer))
                 if a_answer:
-                    row["agent"]["faithfulness"] = judge_faithfulness(question, a_answer, a_full)["score"]
-                    row["agent"]["relevancy"] = judge_answer_relevancy(question, a_answer)["score"]
+                    record_judge(row["agent"], "faithfulness",
+                                 judge_faithfulness(question, a_answer, a_full))
+                    record_judge(row["agent"], "relevancy",
+                                 judge_answer_relevancy(question, a_answer))
 
                 # Phase 3 新指标:context_recall(证据是否撑得起标准答案)+ answer_coverage(答案覆盖要点)
                 expected_answer = row["expected_answer"]
                 if expected_answer.strip():
                     if a_full:
-                        row["agent"]["context_recall"] = judge_context_recall(
-                            question, expected_answer, a_full
-                        )["score"]
+                        record_judge(row["agent"], "context_recall",
+                                     judge_context_recall(question, expected_answer, a_full))
                     if a_answer:
-                        row["agent"]["answer_coverage"] = judge_answer_coverage(
-                            question, expected_answer, a_answer
-                        )["score"]
+                        record_judge(row["agent"], "answer_coverage",
+                                     judge_answer_coverage(question, expected_answer, a_answer))
 
             # Phase 3 结果结构:通过判定 + 失败归因 + 执行步数 + 成本估算
             judged = bool(judge_faithfulness)
