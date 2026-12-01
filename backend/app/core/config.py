@@ -183,7 +183,8 @@ class Settings(BaseSettings):
     LANGFUSE_PUBLIC_KEY: str = ""
     LANGFUSE_SECRET_KEY: str = ""
     LANGFUSE_BASE_URL: str = "https://cloud.langfuse.com"
-    LANGFUSE_TIMEOUT: int = 5
+    # 云端 observations 查询跨境延迟常超 5s，过短会把可用云端误判成 503 回退
+    LANGFUSE_TIMEOUT: int = 20
 
     # M2: 评估配置
     EVAL_SET_PATH: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "eval", "eval_set_v1.json")

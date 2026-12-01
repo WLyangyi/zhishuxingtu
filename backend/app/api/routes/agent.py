@@ -433,7 +433,11 @@ def _stream_graph(
     turn_tokens = 0
     stream_ok = False
 
-    stream_config = config if config is not None else build_stream_config(session.id, user_id=user_id)
+    # normal/replay 传入的 config 只带 configurable；callbacks/metadata 必须始终经
+    # build_stream_config 挂载，否则 Langfuse handler 被绕过、整轮不上报。
+    stream_config = build_stream_config(session.id, user_id=user_id)
+    if config is not None:
+        stream_config["configurable"].update(config.get("configurable") or {})
     try:
         for step in get_graph().stream(graph_input, config=stream_config):
             interrupt_payloads = _extract_interrupts(step)
@@ -1126,11 +1130,12 @@ async def get_agent_traces(
     source: str = Query("auto", pattern="^(auto|local|langfuse)$"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
+    cursor: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     try:
-        result = list_traces(db, current_user.id, source=source, page=page, limit=limit)
+        result = list_traces(db, current_user.id, source=source, page=page, limit=limit, cursor=cursor)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=503, detail=f"Langfuse 查询失败：{exc}") from exc
     return {"success": True, "code": 200, "data": result}

@@ -118,6 +118,22 @@ export interface AgentTrace {
   url?: string | null
 }
 
+export interface AgentTracesMeta {
+  limit: number
+  page?: number
+  total_items?: number
+  total_pages?: number
+  next_cursor?: string | null
+  has_more?: boolean
+}
+
+export interface AgentTracesResult {
+  source: 'local' | 'langfuse'
+  data: AgentTrace[]
+  meta: AgentTracesMeta
+  fallback_reason?: string
+}
+
 export interface ObservabilitySummary {
   sessions: number
   tool_calls: number
@@ -217,14 +233,16 @@ export const agentApi = {
     await api.delete(`/agent/preferences/${encodeURIComponent(key)}`)
   },
 
-  getTraces: async (source = 'auto', page = 1, limit = 20) => {
-    const response = await api.get('/agent/traces', { params: { source, page, limit } })
-    return response.data.data as {
-      source: 'local' | 'langfuse'
-      data: AgentTrace[]
-      meta: { page: number; limit: number; total_items: number; total_pages: number }
-      fallback_reason?: string
-    }
+  getTraces: async (
+    source = 'auto',
+    page = 1,
+    limit = 20,
+    cursor?: string | null
+  ): Promise<AgentTracesResult> => {
+    const params: Record<string, string | number> = { source, page, limit }
+    if (cursor) params.cursor = cursor
+    const response = await api.get('/agent/traces', { params })
+    return response.data.data as AgentTracesResult
   },
 
   getObservabilitySummary: async (): Promise<ObservabilitySummary> => {

@@ -2,12 +2,22 @@
 
 key 缺失或初始化失败时静默降级(返回 None),绝不影响 agent 主流程。
 """
+import os
 from typing import Any, Optional
 
 from app.core.config import settings
 
 _handler: Optional[Any] = None
 _attempted = False
+
+
+def sanitize_no_proxy() -> None:
+    # httpx 0.28+ 把 NO_PROXY 条目按 URL 解析,方括号 IPv6([::1])会抛 InvalidURL,
+    # 导致 Langfuse 客户端初始化失败;无括号写法(::1)语义等价,去掉方括号条目即可。
+    for key in ("NO_PROXY", "no_proxy"):
+        value = os.environ.get(key)
+        if value and "[" in value:
+            os.environ[key] = ",".join(e for e in value.split(",") if "[" not in e)
 
 
 def get_langfuse_handler() -> Optional[Any]:
@@ -29,8 +39,7 @@ def get_langfuse_handler() -> Optional[Any]:
         from langfuse.langchain import CallbackHandler
 
         # langfuse 4.x: handler 只收 public_key,client 需先显式实例化注册(secret_key/base_url 由 client 持有)。
-        # 依赖干净 .venv(.venv-clean):旧 .venv 用 --system-site-packages 混入 Anaconda 旧版 opentelemetry,
-        # 导致 TraceFlags 缺 RANDOM_TRACE_ID(P17),故须用干净环境跑含 langfuse 的进程。
+        sanitize_no_proxy()
         Langfuse(
             public_key=settings.LANGFUSE_PUBLIC_KEY,
             secret_key=settings.LANGFUSE_SECRET_KEY,

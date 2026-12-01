@@ -1,8 +1,8 @@
 """M5 trace 查询：Langfuse 优先，本地 agent_tool_calls 自动降级。"""
 import json
 from collections import Counter
+from datetime import timedelta
 from typing import Any, Dict, List, Optional
-from urllib.parse import urljoin
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -82,16 +82,49 @@ def list_local_traces(
     }
 
 
+def _aggregate_generation_usage(client: Any, roots: List[Any]) -> Dict[str, Dict[str, Any]]:
+    # v2 root observation 自身不带 usage；token/成本记在 GENERATION 子节点上，
+    # 按本页 root 的时间窗一次取回再按 trace_id 聚合，避免逐 trace N+1 查询。
+    if not roots:
+        return {}
+    trace_ids = {o.trace_id for o in roots}
+    window_end = max(o.end_time or o.start_time for o in roots) + timedelta(seconds=1)
+    resp = client.api.observations.get_many(
+        type="GENERATION",
+        from_start_time=min(o.start_time for o in roots),
+        to_start_time=window_end,
+        fields="core,usage,metrics",
+        limit=1000,
+    )
+    agg: Dict[str, Dict[str, Any]] = {}
+    for obs in resp.data:
+        if obs.trace_id not in trace_ids:
+            continue
+        usage = obs.usage_details or {}
+        tokens = usage.get("total")
+        if tokens is None:
+            tokens = (usage.get("input") or 0) + (usage.get("output") or 0)
+        entry = agg.setdefault(obs.trace_id, {"tokens": 0, "cost": 0.0, "has_cost": False})
+        entry["tokens"] += tokens or 0
+        if obs.total_cost is not None:
+            entry["cost"] += obs.total_cost
+            entry["has_cost"] = True
+    return agg
+
+
 def list_langfuse_traces(
     user_id: str,
-    page: int = 1,
     limit: int = 20,
+    cursor: Optional[str] = None,
 ) -> Dict[str, Any]:
     if not langfuse_configured():
         raise RuntimeError("Langfuse 未配置")
 
     from langfuse import Langfuse
 
+    from app.services.observability.langfuse_trace import sanitize_no_proxy
+
+    sanitize_no_proxy()
     client = Langfuse(
         public_key=settings.LANGFUSE_PUBLIC_KEY,
         secret_key=settings.LANGFUSE_SECRET_KEY,
@@ -99,42 +132,45 @@ def list_langfuse_traces(
         timeout=settings.LANGFUSE_TIMEOUT,
         tracing_enabled=False,
     )
-    response = client.api.trace.list(
-        page=page,
-        limit=limit,
+    # Langfuse v4 云端已下线 /api/public/traces(410),改读 v2 observations 的逻辑根 span,cursor 分页。
+    response = client.api.observations.get_many(
         user_id=user_id,
-        order_by="timestamp.desc",
-        fields="core,io,metrics",
+        is_root_observation=True,
+        limit=limit,
+        cursor=cursor,
+        fields="core,basic,time,usage,metrics,trace_context",
     )
+    base = settings.LANGFUSE_BASE_URL.rstrip("/")
+    agg = _aggregate_generation_usage(client, response.data)
     data: List[dict] = []
-    for trace in response.data:
-        raw = trace.model_dump(mode="json", by_alias=True)
-        error_count = int(raw.get("errorCount") or 0)
-        total_tokens = raw.get("totalTokens") or raw.get("tokens")
+    for obs in response.data:
+        usage = obs.usage_details or {}
+        root_tokens = usage.get("total")
+        if root_tokens is None:
+            root_tokens = (usage.get("input") or 0) + (usage.get("output") or 0) or None
+        entry = agg.get(obs.trace_id)
+        total_tokens = (entry["tokens"] or None) if entry else root_tokens
+        total_cost = (entry["cost"] if entry["has_cost"] else None) if entry else obs.total_cost
         data.append(
             {
-                "id": trace.id,
-                "session_id": trace.session_id,
-                "name": trace.name or "Agent trace",
-                "timestamp": trace.timestamp.isoformat(),
-                "latency_ms": round((trace.latency or 0) * 1000),
-                "total_cost": trace.total_cost,
+                "id": obs.trace_id,
+                "session_id": obs.session_id,
+                "name": obs.trace_name or obs.name or "Agent trace",
+                "timestamp": obs.start_time.isoformat(),
+                "latency_ms": round((obs.latency or 0) * 1000),
+                "total_cost": total_cost,
                 "total_tokens": total_tokens,
-                "tool_calls": len(trace.observations or []),
-                "status": "error" if error_count else "success",
+                "tool_calls": 0,
+                "status": "error" if (obs.level or "").upper() == "ERROR" else "success",
                 "source": "langfuse",
-                "url": urljoin(settings.LANGFUSE_BASE_URL.rstrip("/") + "/", trace.html_path.lstrip("/")),
+                "url": f"{base}/project/{obs.project_id}/traces/{obs.trace_id}",
             }
         )
+    next_cursor = response.meta.cursor
     return {
         "source": "langfuse",
         "data": data,
-        "meta": {
-            "page": response.meta.page,
-            "limit": response.meta.limit,
-            "total_items": response.meta.total_items,
-            "total_pages": response.meta.total_pages,
-        },
+        "meta": {"limit": limit, "next_cursor": next_cursor, "has_more": bool(next_cursor)},
     }
 
 
@@ -144,10 +180,11 @@ def list_traces(
     source: str = "auto",
     page: int = 1,
     limit: int = 20,
+    cursor: Optional[str] = None,
 ) -> Dict[str, Any]:
     if source in {"auto", "langfuse"} and langfuse_configured():
         try:
-            return list_langfuse_traces(user_id, page, limit)
+            return list_langfuse_traces(user_id, limit=limit, cursor=cursor)
         except Exception as exc:  # noqa: BLE001
             if source == "langfuse":
                 raise

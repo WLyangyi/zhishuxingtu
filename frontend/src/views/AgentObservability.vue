@@ -53,7 +53,7 @@
               <span class="readout">TRACES</span>
               <h2 class="traces__title">调用记录</h2>
             </div>
-            <span class="readout traces__source">{{ traceSourceLabel }} · {{ meta.total_items }} 条</span>
+            <span class="readout traces__source">{{ traceSourceLabel }} · {{ traceCount }} 条</span>
           </header>
 
           <div class="traces__cols" aria-hidden="true">
@@ -106,18 +106,29 @@
             </button>
           </div>
 
-          <footer v-if="meta.total_pages > 1" class="traces__foot">
-            <IconButton label="上一页" :disabled="meta.page <= 1" @click="changePage(meta.page - 1)">
-              <ChevronLeft :size="15" :stroke-width="1.8" />
-            </IconButton>
-            <span class="readout">{{ meta.page }} / {{ meta.total_pages }}</span>
-            <IconButton
-              label="下一页"
-              :disabled="meta.page >= meta.total_pages"
-              @click="changePage(meta.page + 1)"
+          <footer v-if="showFooter" class="traces__foot">
+            <AppButton
+              v-if="actualSource === 'langfuse'"
+              size="sm"
+              variant="ghost"
+              :disabled="loading"
+              @click="loadMore"
             >
-              <ChevronRight :size="15" :stroke-width="1.8" />
-            </IconButton>
+              加载更多
+            </AppButton>
+            <template v-else>
+              <IconButton label="上一页" :disabled="localPage <= 1" @click="changePage(localPage - 1)">
+                <ChevronLeft :size="15" :stroke-width="1.8" />
+              </IconButton>
+              <span class="readout">{{ localPage }} / {{ totalPages }}</span>
+              <IconButton
+                label="下一页"
+                :disabled="localPage >= totalPages"
+                @click="changePage(localPage + 1)"
+              >
+                <ChevronRight :size="15" :stroke-width="1.8" />
+              </IconButton>
+            </template>
           </footer>
         </div>
 
@@ -195,6 +206,7 @@ import ToolTrace from '@/components/agent/ToolTrace.vue'
 import {
   agentApi,
   type AgentTrace,
+  type AgentTracesMeta,
   type ObservabilitySummary,
   type TimelineEvent
 } from '@/api/agent'
@@ -213,7 +225,7 @@ const summary = ref<ObservabilitySummary | null>(null)
 const fallbackReason = ref('')
 const loadError = ref('')
 const actualSource = ref<'local' | 'langfuse'>('local')
-const meta = ref({ page: 1, limit: 20, total_items: 0, total_pages: 0 })
+const meta = ref<AgentTracesMeta>({ page: 1, limit: 20, total_items: 0, total_pages: 0 })
 const selectedTrace = ref<AgentTrace | null>(null)
 const selectedTimeline = ref<TimelineEvent[]>([])
 
@@ -233,6 +245,14 @@ const successRate = computed(() => {
 })
 const traceSourceLabel = computed(() =>
   actualSource.value === 'langfuse' ? 'Langfuse 云端' : '本地审计'
+)
+const traceCount = computed(() =>
+  actualSource.value === 'langfuse' ? traces.value.length : meta.value.total_items ?? 0
+)
+const localPage = computed(() => meta.value.page ?? 1)
+const totalPages = computed(() => meta.value.total_pages ?? 0)
+const showFooter = computed(() =>
+  actualSource.value === 'langfuse' ? Boolean(meta.value.has_more) : totalPages.value > 1
 )
 const shares = computed(() => toolShares(summary.value?.tool_distribution ?? []))
 
@@ -290,6 +310,22 @@ async function onSourceChange(value: string) {
 async function changePage(page: number) {
   meta.value.page = page
   await loadTraces()
+}
+
+async function loadMore() {
+  const cursor = meta.value.next_cursor
+  if (!cursor || loading.value) return
+  loading.value = true
+  loadError.value = ''
+  try {
+    const result = await agentApi.getTraces('langfuse', 1, meta.value.limit, cursor)
+    traces.value = [...traces.value, ...result.data]
+    meta.value = result.meta
+  } catch (error) {
+    loadError.value = errorText(error)
+  } finally {
+    loading.value = false
+  }
 }
 
 async function selectTrace(trace: AgentTrace) {

@@ -194,6 +194,99 @@ def test_auto_trace_source_falls_back_when_langfuse_fails(monkeypatch):
     db.close()
 
 
+def test_langfuse_traces_map_root_observations(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(trace_service, "langfuse_configured", lambda: True)
+    calls = []
+    ok = SimpleNamespace(
+        trace_id="t1", project_id="p1", session_id="s1", name="run", trace_name="会话甲",
+        start_time=datetime(2026, 12, 1, 5, 57, 7, tzinfo=timezone.utc),
+        end_time=datetime(2026, 12, 1, 5, 57, 9, tzinfo=timezone.utc),
+        latency=1.234, total_cost=None, usage_details={}, level="DEFAULT",
+    )
+    bad = SimpleNamespace(
+        trace_id="t2", project_id="p1", session_id=None, name=None, trace_name=None,
+        start_time=datetime(2026, 12, 1, 5, 58, 7, tzinfo=timezone.utc),
+        end_time=None,
+        latency=None, total_cost=None, usage_details={}, level="ERROR",
+    )
+    root_resp = SimpleNamespace(data=[ok, bad], meta=SimpleNamespace(cursor="c2"))
+    gen_resp = SimpleNamespace(
+        data=[
+            SimpleNamespace(trace_id="t1", usage_details={"total": 150}, total_cost=0.001),
+            SimpleNamespace(trace_id="t1", usage_details={"input": 100, "output": 100}, total_cost=0.002),
+            SimpleNamespace(trace_id="t2", usage_details={"total": 70}, total_cost=None),
+            SimpleNamespace(trace_id="other", usage_details={"total": 999}, total_cost=None),
+        ],
+        meta=SimpleNamespace(cursor=None),
+    )
+
+    class FakeObservations:
+        @staticmethod
+        def get_many(**kwargs):
+            calls.append(kwargs)
+            return gen_resp if kwargs.get("type") == "GENERATION" else root_resp
+
+    class FakeClient:
+        api = SimpleNamespace(observations=FakeObservations())
+
+    monkeypatch.setattr("langfuse.Langfuse", lambda **kwargs: FakeClient())
+
+    result = trace_service.list_langfuse_traces("u1", limit=20, cursor="c1")
+
+    assert calls[0]["is_root_observation"] is True
+    assert calls[0]["cursor"] == "c1"
+    assert calls[0]["user_id"] == "u1"
+    assert calls[1]["type"] == "GENERATION"
+    assert result["source"] == "langfuse"
+    assert result["meta"] == {"limit": 20, "next_cursor": "c2", "has_more": True}
+    row = result["data"][0]
+    assert row["id"] == "t1"
+    assert row["session_id"] == "s1"
+    assert row["name"] == "会话甲"
+    assert row["latency_ms"] == 1234
+    assert row["total_tokens"] == 350
+    assert abs(row["total_cost"] - 0.003) < 1e-9
+    assert row["status"] == "success"
+    assert row["url"].endswith("/project/p1/traces/t1")
+    assert result["data"][1]["status"] == "error"
+    assert result["data"][1]["name"] == "Agent trace"
+    assert result["data"][1]["total_tokens"] == 70
+    assert result["data"][1]["total_cost"] is None
+
+
+def test_langfuse_traces_last_page_has_no_cursor(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(trace_service, "langfuse_configured", lambda: True)
+    obs = SimpleNamespace(
+        trace_id="t3", project_id="p1", session_id="s3", name="run", trace_name=None,
+        start_time=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        end_time=None,
+        latency=0.5, total_cost=None, usage_details={"input": 10, "output": 5}, level="DEFAULT",
+    )
+    root_resp = SimpleNamespace(data=[obs], meta=SimpleNamespace(cursor=None))
+    gen_resp = SimpleNamespace(data=[], meta=SimpleNamespace(cursor=None))
+
+    class FakeObservations:
+        @staticmethod
+        def get_many(**kwargs):
+            return gen_resp if kwargs.get("type") == "GENERATION" else root_resp
+
+    class FakeClient:
+        api = SimpleNamespace(observations=FakeObservations())
+
+    monkeypatch.setattr("langfuse.Langfuse", lambda **kwargs: FakeClient())
+
+    result = trace_service.list_langfuse_traces("u1", limit=20)
+    assert result["meta"] == {"limit": 20, "next_cursor": None, "has_more": False}
+    assert result["data"][0]["total_tokens"] == 15
+    assert result["data"][0]["name"] == "run"
+
+
 def test_retained_window_preserves_tool_pair():
     """裁剪点落在 tool_calls 配对中间时，保留区应向前扩展到配对的 AIMessage。"""
     # 构造 30 条：index 0=H，之后 10 组 [A(tool_calls), T]，索引 1+2i=A(ci)、2+2i=T(ci)
