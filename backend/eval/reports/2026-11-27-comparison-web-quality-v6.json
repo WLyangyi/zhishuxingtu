@@ -1,0 +1,35 @@
+{
+  "agent_version": "agent-web-quality-v6",
+  "judge": "glm / glm-5.3-flash",
+  "generated_at": "2026-11-27T13:40:39",
+  "count": 5,
+  "metrics": {
+    "count": 5,
+    "recall": null,
+    "faithfulness": 0.944,
+    "relevancy": 0.94,
+    "context_recall": 0.9,
+    "answer_coverage": 0.9
+  },
+  "pass_rate": 1.0,
+  "pass_count": 5,
+  "pass_total": 5,
+  "routing_accuracy": 1.0,
+  "failure_distribution": {
+    "pass": 5
+  },
+  "avg_tool_calls": 4.6,
+  "avg_token_used": 27181.2,
+  "avg_cost_cny": 0.0544,
+  "avg_latency_ms": 20811.2,
+  "by_category": {
+    "web_search": {
+      "count": 5,
+      "recall": null,
+      "faithfulness": 0.944,
+      "relevancy": 0.94,
+      "context_recall": 0.9,
+      "answer_coverage": 0.9
+    }
+  }
+}
