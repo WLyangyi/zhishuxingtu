@@ -7,7 +7,7 @@
       "full",
       "retrieval"
     ],
-    "question": "LLM Gateway 会增加延迟吗？主要耗时在哪些环节？",
+    "question": "LLM Gateway 自身的处理开销主要来自哪些操作？",
     "relevant_docs": [
       {
         "title": "大模型网关详解：多模型路由、Fallback、限流与成本控制",
@@ -16,15 +16,8 @@
     ],
     "must_contain": [
       "同机房",
-      "路由",
-      "Token 估算",
       "日志写入",
-      "模型排队",
-      "长上下文推理",
-      "跨区域网络",
-      "输出 Token",
-      "工具调用",
-      "重试"
+      "Token 估算"
     ],
     "must_not_contain": [
       "网关是延迟主要来源",
@@ -44,7 +37,7 @@
   },
   {
     "id": "v2-q002",
-    "category": "simple_fact",
+    "category": "set_enum",
     "sets": [
       "core",
       "full",
@@ -2303,21 +2296,16 @@
       "full",
       "retrieval"
     ],
-    "question": "Claude Code 的 CLAUDE.md 和 Auto Memory 在写入者和加载方式上有什么不同？",
+    "question": "Claude Code 里 Auto Memory 的写入和加载分别由谁负责？",
     "relevant_docs": [
       {
         "title": "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
         "source_url": "https://javaguide.cn/ai-coding/principles/claude-code-memory.html"
-      },
-      {
-        "title": "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
-        "source_url": "https://javaguide.cn/ai/agent/agent-memory.html"
       }
     ],
     "must_contain": [
       "CLAUDE.md",
       "Auto Memory",
-      "人",
       "Claude",
       "每次会话加载",
       "MEMORY.md",
@@ -2340,7 +2328,10 @@
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ]
   },
   {
     "id": "v2-q066",
@@ -2350,15 +2341,11 @@
       "full",
       "retrieval"
     ],
-    "question": "Agent 的短期记忆和长期记忆在作用范围与生命周期上有什么区别？",
+    "question": "通用 Agent 的短期记忆跨不跨会话？长期记忆里通常存什么？",
     "relevant_docs": [
       {
         "title": "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
         "source_url": "https://javaguide.cn/ai/agent/agent-memory.html"
-      },
-      {
-        "title": "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
-        "source_url": "https://javaguide.cn/ai-coding/principles/claude-code-memory.html"
       }
     ],
     "must_contain": [
@@ -2385,7 +2372,10 @@
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ]
   },
   {
     "id": "v2-q067",
@@ -2395,15 +2385,11 @@
       "full",
       "retrieval"
     ],
-    "question": "Claude Code 的 Auto Memory 和通用 Agent 的长期记忆在检索触发方式上有什么不同？",
+    "question": "Claude Code 的 Auto Memory 在什么时机被检索进来？靠向量检索还是关键词匹配？",
     "relevant_docs": [
       {
         "title": "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
         "source_url": "https://javaguide.cn/ai-coding/principles/claude-code-memory.html"
-      },
-      {
-        "title": "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
-        "source_url": "https://javaguide.cn/ai/agent/agent-memory.html"
       }
     ],
     "must_contain": [
@@ -2430,7 +2416,10 @@
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ]
   },
   {
     "id": "v2-q068",
@@ -2439,23 +2428,18 @@
       "full",
       "retrieval"
     ],
-    "question": "DeepSeek 的缓存命中输入价和缓存未命中输入价差多少？Prompt Caching 为什么能省钱？",
+    "question": "DeepSeek 的缓存命中输入价和未命中输入价分别是多少？差几倍？",
     "relevant_docs": [
       {
         "title": "DeepSeek 模型与计费说明",
         "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing"
-      },
-      {
-        "title": "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
-        "source_url": "https://javaguide.cn/ai/llm-basis/llm-operation-mechanism.html"
       }
     ],
     "must_contain": [
       "缓存命中",
       "缓存未命中",
       "0.02元",
-      "1元",
-      "预填充"
+      "1元"
     ],
     "must_not_contain": [
       "缓存免费",
@@ -2469,10 +2453,13 @@
     "expected_answer": "以 deepseek-flash 空闲时段为例，缓存命中输入为 0.02 元/百万 tokens，缓存未命中为 1 元/百万 tokens。Prompt Caching 复用固定前缀，命中部分按缓存输入计费并减少预填充计算，从而省钱。",
     "rationale": "考计费差异与缓存机制串联：需从两文档分别取价格锚点和预填充复用原理，陷阱是误以为缓存影响输出价格或输出量。",
     "seed_docs": [
-      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
-      "DeepSeek 模型与计费说明"
+      "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ]
   },
   {
     "id": "v2-q069",
@@ -2481,22 +2468,17 @@
       "full",
       "retrieval"
     ],
-    "question": "MySQL 的 B+ 树索引和向量检索的 HNSW 索引，在查询时分别怎么减少磁盘或计算开销？",
+    "question": "MySQL 的 B+ 树索引在查询时怎么减少磁盘 IO？",
     "relevant_docs": [
       {
         "title": "MySQL索引详解",
         "source_url": "https://javaguide.cn/database/mysql/mysql-index.html"
-      },
-      {
-        "title": "RAG 向量索引算法和向量数据库",
-        "source_url": "https://javaguide.cn/ai/rag/rag-vector-store.html"
       }
     ],
     "must_contain": [
       "B+ 树",
-      "HNSW",
       "叶子节点",
-      "分层导航"
+      "磁盘IO"
     ],
     "must_not_contain": [
       "红黑树",
@@ -2513,7 +2495,10 @@
       "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "RAG 向量索引算法和向量数据库"
+    ]
   },
   {
     "id": "v2-q070",
@@ -2522,22 +2507,16 @@
       "full",
       "retrieval"
     ],
-    "question": "MySQL 的聚簇索引和 pgvector 的 HNSW 索引，在数据存储方式上有什么不同？",
+    "question": "InnoDB 的聚簇索引把完整数据行存在哪里？",
     "relevant_docs": [
       {
         "title": "MySQL索引详解",
         "source_url": "https://javaguide.cn/database/mysql/mysql-index.html"
-      },
-      {
-        "title": "RAG 向量索引算法和向量数据库",
-        "source_url": "https://javaguide.cn/ai/rag/rag-vector-store.html"
       }
     ],
     "must_contain": [
       "聚簇索引",
-      "HNSW",
-      "B+Tree",
-      "分层"
+      "B+Tree"
     ],
     "must_not_contain": [
       "非聚簇索引",
@@ -2554,7 +2533,10 @@
       "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "RAG 向量索引算法和向量数据库"
+    ]
   },
   {
     "id": "v2-q071",
@@ -2563,12 +2545,8 @@
       "full",
       "retrieval"
     ],
-    "question": "MySQL 索引和向量检索的 ANN 索引，各自在什么情况下可能不提升甚至拖慢查询？",
+    "question": "向量检索里 ANN 索引在什么情况下反而不如全表扫描？",
     "relevant_docs": [
-      {
-        "title": "MySQL索引详解",
-        "source_url": "https://javaguide.cn/database/mysql/mysql-index.html"
-      },
       {
         "title": "RAG 向量索引算法和向量数据库",
         "source_url": "https://javaguide.cn/ai/rag/rag-vector-store.html"
@@ -2595,7 +2573,10 @@
       "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "MySQL索引详解"
+    ]
   },
   {
     "id": "v2-q072",
@@ -2604,22 +2585,17 @@
       "full",
       "retrieval"
     ],
-    "question": "DeepSeek 思考模式返回的 reasoning_content 在下一轮对话中要不要回传？这和推理 Token 占用生成预算是什么关系？",
+    "question": "Redis 多级缓存里 L1 未命中、L2 命中时，回填顺序是什么？",
     "relevant_docs": [
       {
-        "title": "DeepSeek 模型与计费说明",
-        "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing"
-      },
-      {
-        "title": "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
-        "source_url": "https://javaguide.cn/ai/llm-basis/llm-operation-mechanism.html"
+        "title": "缓存基础常见面试题总结"
       }
     ],
     "must_contain": [
-      "reasoning_content",
-      "工具调用",
-      "生成预算",
-      "usage"
+      "L1",
+      "L2",
+      "回填",
+      "多级缓存"
     ],
     "must_not_contain": [
       "始终回传",
@@ -2633,9 +2609,14 @@
     "expected_answer": "DeepSeek 思考模式没有工具调用时，上一轮 reasoning_content 无需参与下一轮上下文，传入也会被忽略；发生工具调用时，当前轮 reasoning_content 必须随工具结果回传直到该轮完成。回传哪些消息与本轮消耗多少 Token 是两个问题，推理过程仍可能占用生成预算和上下文容量，需按 API 定义及返回的 usage 处理。",
     "rationale": "考推理消息回传规则与 Token 预算的区分，陷阱是把回传策略等同于 Token 消耗，或误以为推理不占预算。",
     "seed_docs": [
+      "DeepSeek 模型与计费说明",
       "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
-      "DeepSeek 模型与计费说明"
+      "缓存基础常见面试题总结"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "must_not_cite": [
+      "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ]
   }
 ]

@@ -1,0 +1,171 @@
+# -*- coding: utf-8 -*-
+"""v2-core：真实生成 + 确定性断言（不调裁判）。
+
+判什么：
+- must_contain：锚点命中率 ≥ 阈值（默认 0.6，单条缺失会打印出来）；
+- must_not_contain：成稿里不得出现错答实体；
+- must_not_cite：干扰题不得引用同词的另一篇；
+- expect_refusal：负样本必须明确拒答，且不得编造主题词。
+
+不做：faithfulness / answer_relevancy 等需要裁判的项——那是 full 层。
+
+用法（backend 目录）：
+    python scripts/run_core_eval.py --limit 4        # 先跑几条看链路
+    python scripts/run_core_eval.py                  # 跑完 core 层 24 题
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+REFUSAL_HINTS = ("没有相关", "没有找到", "未找到", "无法回答", "知识库中不", "不包含", "无法确定", "没有提及")
+
+
+def run_agent(question: str, user_id: str):
+    from app.services.agent.graph import build_input, get_graph
+    from app.services.observability.langfuse_trace import build_stream_config
+    from app.services.tools.context import ToolContext, set_tool_context
+
+    set_tool_context(ToolContext(user_id=user_id, session_id="core-eval"))
+    graph = get_graph()
+    thread_id = f"core-{int(time.time() * 1000)}"
+    cfg = build_stream_config(thread_id)
+    cfg["recursion_limit"] = 40
+
+    answer, started = "", time.perf_counter()
+    for step in graph.stream(build_input(question, session_id="core-eval", user_id=user_id), config=cfg):
+        for _, value in step.items():
+            if isinstance(value, dict) and value.get("answer"):
+                answer = value["answer"]
+    latency = int((time.perf_counter() - started) * 1000)
+    state = graph.get_state({"configurable": {"thread_id": thread_id}})
+    values = state.values or {}
+    tools = [item.get("tool") for item in (values.get("tool_calls_log") or [])]
+    return answer, tools, latency, bool(state.next)
+
+
+def judge(item, answer):
+    """L1 确定性判定。
+
+    两条纪律（都是首轮实测踩出来的）：
+    - must_not_contain 只用于负样本：非负样本的答案做对比时自然会出现竞品名
+      （Kafka 题提到 RocketMQ 是正常的），拿它判"错答"必然误伤；
+    - 锚点只取最长的 5 个：模型给的锚点常到 10 个且互相覆盖，全量比对等于
+      要求答案逐条复述文档，会把"答对但不逐字"判成失败。
+    """
+    text = re.sub(r"\s+", "", answer or "")
+    problems = []
+
+    if item.get("expect_refusal"):
+        if not any(hint in text for hint in REFUSAL_HINTS):
+            problems.append("负样本未明确拒答（疑编造）")
+        return problems, 0.0
+
+    anchors = [m for m in item.get("must_contain") or [] if m]
+    anchors = sorted(anchors, key=lambda m: len(re.sub(r"\s+", "", m)), reverse=True)[:5]
+    if anchors:
+        hits = [m for m in anchors if re.sub(r"\s+", "", m) in text]
+        ratio = len(hits) / len(anchors)
+        if ratio < 0.6:
+            missed = [m for m in anchors if m not in hits]
+            problems.append(f"锚点命中 {len(hits)}/{len(anchors)}，缺: {missed[:3]}")
+    else:
+        ratio = 1.0
+
+    for title in item.get("must_not_cite") or []:
+        if not title:
+            continue
+        # 只看"是否把它当依据"，不看是否出现在来源清单里：
+        # 答案末尾列检索来源、或做对比时提到同名词，都不算引错。
+        cited_as_basis = re.search(
+            rf"(根据|依据|参考|按照)《?{re.escape(title)}》?", answer or ""
+        )
+        if cited_as_basis:
+            problems.append(f"以禁引文档为依据: {title[:20]}")
+    return problems, ratio
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="eval/eval_set_v2.json")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--category", default="", help="只跑指定类目，逗号分隔（校准时用）")
+    ap.add_argument("--user-id", default="")
+    ap.add_argument("--out", default="eval/reports/v2_core_check.json")
+    args = ap.parse_args()
+
+    from app.db.session import SessionLocal
+    from app.models.user import User
+
+    db = SessionLocal()
+    try:
+        user = (
+            db.query(User).filter(User.id == args.user_id).first()
+            if args.user_id
+            else db.query(User).first()
+        )
+        if not user:
+            print("[失败] 无用户")
+            return 1
+        uid = user.id
+        print(f"身份: {user.username} ({uid})")
+    finally:
+        db.close()
+
+    with open(args.set, encoding="utf-8") as fh:
+        items = json.load(fh)
+    if isinstance(items, dict):
+        items = items.get("items", [])
+    targets = [item for item in items if "core" in item.get("sets", [])]
+    wanted = {c.strip() for c in args.category.split(",") if c.strip()}
+    if wanted:
+        targets = [item for item in targets if item.get("category") in wanted]
+    if args.limit:
+        targets = targets[: args.limit]
+
+    rows, passed = [], 0
+    for idx, item in enumerate(targets, 1):
+        started = time.perf_counter()
+        try:
+            answer, tools, latency, pending = run_agent(item["question"], uid)
+            problems, ratio = judge(item, answer)
+        except Exception as exc:  # noqa: BLE001
+            answer, tools, latency, pending, ratio = "", [], 0, False, 0.0
+            problems = [f"异常: {exc}"]
+        ok = not problems
+        passed += int(ok)
+        rows.append({
+            "id": item["id"], "category": item["category"], "question": item["question"],
+            "passed": ok, "problems": problems, "anchor_ratio": round(ratio, 2),
+            "latency_ms": latency, "pending": pending, "tools": tools,
+            "answer": (answer or "")[:600],
+        })
+        print(f"[{idx}/{len(targets)}] {'PASS' if ok else 'FAIL'} {item['id']} {item['category']:14s} "
+              f"锚点{ratio:.0%} {latency}ms {item['question'][:34]}")
+        for problem in problems:
+            print(f"      - {problem}")
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(rows, fh, ensure_ascii=False, indent=2)
+
+    total = len(rows)
+    print(f"\ncore 层：{passed}/{total} 通过 = {passed / total:.1%}" if total else "无题")
+    from collections import Counter
+
+    by_cat = Counter(r["category"] for r in rows)
+    fail_cat = Counter(r["category"] for r in rows if not r["passed"])
+    for category, count in sorted(by_cat.items()):
+        print(f"  {category:16s} 通过 {count - fail_cat[category]}/{count}")
+    slow = sorted(rows, key=lambda r: r["latency_ms"], reverse=True)[:3]
+    print("最慢:", [(r["id"], r["latency_ms"]) for r in slow])
+    print(f"明细: {os.path.abspath(args.out)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

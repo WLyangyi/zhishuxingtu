@@ -1,0 +1,486 @@
+[
+  {
+    "id": "v2-q001",
+    "category": "simple_fact",
+    "question": "LLM Gateway 自身的处理开销主要来自哪些操作？",
+    "passed": false,
+    "problems": [
+      "锚点命中 0/3，缺: ['Token 估算', '日志写入', '同机房']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 17379,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "search_notes",
+      "get_graph_neighbors",
+      "read_tool_artifact",
+      "read_tool_artifact",
+      "search_notes",
+      "read_tool_artifact",
+      "read_tool_artifact"
+    ],
+    "answer": "知识库中与「LLM Gateway 自身处理开销」直接相关的笔记只有一篇：《大模型网关详解：多模型路由、Fallback、限流与成本控制》。该笔记没有单独列出“网关自身开销”的清单，但明确描述了网关在请求链路上要做的处理动作。基于这些内容，可以归纳出网关自身开销主要来自以下操作：\n\n**1. 统一入口的通用 API 网关动作**\n笔记指出，LLM Gateway 相当于“API 网关能力 + 模型调用控制面”，传统 API 网关负责的鉴权、限流、转发、日志、熔断，在 LLM Gateway 中同样存在。这些动作都在模型调用前后由网关自己完成，因此构成网关自身开销。\n\n**2. 模型特有的治理动作**\n笔记强调，LLM Gateway 还要处理模型特有的问题，包括：模型选择、Token 预算、上下文长度、供应商差异、流式输出、工具调用、结构化响应、成本统计、Prompt 版本和输出质量。这些处理都在网关侧完成，是开销的主要来源。\n\n**3. 路由与降级链路**\n网关需要“根据场景、预算、延迟、模型可用性和业务策略，决定调用哪个模型、走哪个供应商、是否需要重试、是否需要降级、怎么记录日志”。其中，模型注册表与配置化路由、限流排队、Fallback、熔断、重试都属于网关自身的计算与状态管理开销。\n\n**4. 适配层封装**\nProvider Adapter 需要统一封装各供应商 SDK "
+  },
+  {
+    "id": "v2-q002",
+    "category": "set_enum",
+    "question": "哪些类型的任务通常适合用低成本小模型处理？",
+    "passed": false,
+    "problems": [
+      "锚点命中 2/5，缺: ['低风险信息抽取', '轻量摘要', '简单改写']"
+    ],
+    "anchor_ratio": 0.4,
+    "latency_ms": 19600,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "search_notes",
+      "read_tool_artifact",
+      "read_tool_artifact",
+      "search_notes",
+      "read_tool_artifact",
+      "search_notes"
+    ],
+    "answer": "检索次数已达上限，我基于已获取的内容作答。\n\n## 适合用低成本小模型处理的任务类型\n\n知识库中最直接的依据来自《大模型网关详解：多模型路由、Fallback、限流与成本控制》。这篇笔记的核心论点是：**\"所有请求走同一模型\"是典型反模式——简单任务浪费钱，复杂任务效果差**，因此应按任务类型做模型路由。\n\n### 一、笔记明确点名的轻量任务\n\n笔记开篇举的例子就是\"意图分类、标题生成、JSON 修复和复杂报告生成如果全部调用同一个旗舰模型\"的问题。其中前三类属于典型的低成本小模型适用场景：\n\n| 任务类型 | 为什么适合小模型 |\n|---|---|\n| **意图分类** | 输出空间小（几个固定标签），判断依据在输入里已给全，不需要模型的世界知识 |\n| **标题生成** | 短输出、低风险，质量差异对用户感知影响小 |\n| **JSON 修复 / 结构化格式修补** | 本质是格式规整而非推理，规则明确、可校验 |\n| **问题改写 / 查询理解**（RAG 链路前置步骤） | 输入输出都短，错了下游还有重排和生成兜底 |\n\n而笔记中与之对照的**复杂报告生成**，则属于应留给旗舰模型的任务。\n\n### 二、判断依据（笔记给出的逻辑）\n\n笔记的推理链条是成本、延迟、配额三者联动：\n\n1. **轻量任务占用昂贵模型的配额**——流量上来后，成本、延迟和供应商限流会一起暴露；\n2"
+  },
+  {
+    "id": "v2-q003",
+    "category": "simple_fact",
+    "question": "Kafka 最初是为什么场景开发的？后来在哪个领域流行起来？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 27060,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note"
+    ],
+    "answer": "根据知识库中的笔记，回答如下：\n\n## Kafka 最初的设计场景\n\nKafka 最早由 **LinkedIn 开发，用于处理海量的日志**。笔记中明确提到：\n\n> \"这也和 LinkedIn 最早开发 Kafka 用于处理海量的日志有很大关系，哈哈哈，人家本来最开始就不是为了作为消息队列滴，谁知道后面误打误撞在消息队列领域占据了一席之地。\"\n\n也就是说，Kafka 最初的目标是**日志处理**（海量日志的收集与传输），而不是作为通用消息队列。正因如此，早期 Kafka 在消息队列功能上并不完备，存在丢失消息、不保证消息可靠性等短板——\"早期的 Kafka 在消息队列领域就像是一个衣衫褴褛的孩子一样\"。\n\n## 后来流行的领域\n\n后来 Kafka 主要在两个领域流行起来：\n\n1. **消息队列领域**：笔记说它是\"误打误撞在消息队列领域占据了一席之地\"，随着后续发展，早期短板被逐步修复完善，\"Kafka 作为消息队列不可靠这个说法已经过时\"。\n2. **大数据和流计算领域**：笔记强调 Kafka \"与周边生态系统的兼容性是最好的没有之一，尤其在大数据和流计算领域\"。\n\n从定位上看，Kafka 现在被定义为**分布式流式处理平台**，具备三项关键能力：消息队列（发布/订阅消息流）、容错的持久化存储（消息落盘避免丢失）、流式处理（提供完整的流式处理类库）。对应的两大应用场景是：\n- "
+  },
+  {
+    "id": "v2-q011",
+    "category": "set_enum",
+    "question": "一次调用里，上下文窗口的容量要分给哪几类内容？",
+    "passed": false,
+    "problems": [
+      "锚点命中 1/5，缺: ['工具调用 Schema', 'User Prompt', 'RAG 检索片段']"
+    ],
+    "anchor_ratio": 0.2,
+    "latency_ms": 10197,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note"
+    ],
+    "answer": "根据知识库中的笔记，一次调用的上下文窗口容量主要分给以下几类内容：\n\n## 一、核心四类（最直接的答案）\n\n《LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出》明确写道：**上下文窗口是一次调用里模型可处理的总 Token 上限，系统提示词、历史消息、当前输入和输出预算都会占用。**\n\n1. **系统提示词（System Prompt）**：角色设定、规则约束\n2. **历史消息（对话历史）**：前几轮对话内容\n3. **当前输入**：本轮用户问题\n4. **输出预算（Max Tokens 预留）**：给模型生成留出的空间\n\n## 二、Agent 场景下的扩展清单\n\n《上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？》补充：对 Agent 来说，还要加上**工具定义、工具返回结果，以及前几轮留下的任务状态**。\n\n《Claude Code 上下文管理详解：窗口预算、压缩与长任务治理》给出了更细的划分，并把窗口占用分成两部分：\n\n- **启动时就存在的固定开销**：System Prompt、项目规则（CLAUDE.md）、工具注册/工具定义（含 MCP 工具的 JSON Schema）、Skills 描述\n- **任务中不断追加的动态开销**：工具结果（文件内容、命令输出、日志）、对话历史、最近读过的"
+  },
+  {
+    "id": "v2-q012",
+    "category": "set_enum",
+    "question": "写系统提示词前要检查哪些方面？请列全。",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 25556,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_graph_neighbors",
+      "get_note"
+    ],
+    "answer": "已找到核心清单，并补充了提示词工程笔记中的检查要点。以下是完整整理：\n\n## 写系统提示词前的检查清单\n\n### 一、结构与要素（来自《大模型提示词工程》）\n1. **Role（角色）**：是否交代了模型该用哪个领域的知识和语气\n2. **Task（任务）**：是否说清要完成什么动作\n3. **Context（上下文）**：是否补充了与任务相关的必要背景\n4. **Format（格式）**：是否规定了输出长什么样\n5. **要素顺序**：四要素不必固定排列，需实测不同排列下模型是否漏掉约束（长上下文中部信息易被忽略）\n\n### 二、角色与边界（来自《提示词工程清单》）\n6. **能做什么**：职责范围是否明确\n7. **明确不能做什么**：禁止项、越权边界是否写清\n\n### 三、输出格式\n8. **结构化优先**：用 JSON schema 或固定小标题，少用“自由发挥”\n9. **缺失值约定**：原文没有的信息，是否约定了缺失时如何返回（而非硬要求“不要遗漏”）\n\n### 四、工具使用\n10. **何时调用**：触发条件是否说明\n11. **失败如何降级**：调用失败后的兜底路径是否写明\n\n### 五、反例与示范\n12. **给错误示范**：反例通常比只给正例更有效\n13. **正例与反例配对**：是否同时保留能正确处理的样例\n\n### 六、长度与信息密度\n14. **规则条目控"
+  },
+  {
+    "id": "v2-q017",
+    "category": "comparison",
+    "question": "CLAUDE.md 和 Auto Memory 在谁写、存什么、默认加载方式上有什么不同？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 22766,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "read_tool_artifact"
+    ],
+    "answer": "已获得足够信息，下面给出对比。\n\n## CLAUDE.md 与 Auto Memory 的三维对比\n\n| 维度 | CLAUDE.md | Auto Memory |\n|---|---|---|\n| **谁写** | **人**（开发者/团队维护） | **Claude 自己**（工作中自动积累） |\n| **存什么** | 稳定规则、项目约定、协作流程：编码规范、常用命令、目录约束、团队流程、不要碰的区域、技术栈版本、架构取舍、项目坑点 | 工作中发现的经验、偏好、模式：build 命令、调试经验、用户偏好、反复出现的坑 |\n| **默认加载方式** | **每次会话加载**（根目录/项目级文件在会话启动时加载；子目录文件在读取对应目录时按需加载） | **每次会话加载 MEMORY.md 的前 200 行或 25KB**（超出部分不默认进入上下文） |\n\n### 关键差异解读\n\n1. **定位不同**：官方文档把 CLAUDE.md 归为 *instructions and rules*（指令与规则），把 Auto Memory 归为 *learnings and patterns*（经验与模式）。前者是\"会话开始前的工作说明书\"，后者是\"Claude 干活时自己攒的笔记\"。\n\n2. **可信度与使用建议不同**：规则尽量由人维护，因为它更接近团队约定；经验可以让 Claude"
+  },
+  {
+    "id": "v2-q018",
+    "category": "comparison",
+    "question": "写提示词和管上下文，各自主要解决什么问题？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.8,
+    "latency_ms": 16764,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "get_note"
+    ],
+    "answer": "## 写提示词 vs 管上下文：各自解决什么问题\n\n### 一、写提示词（Prompt Engineering）解决的是\"这一次输入没说清楚\"\n\n**核心目标：把任务条件交代清楚，让模型知道该做什么、按什么标准做、结果长什么样。**\n\n笔记里说得很直接：LLM 会根据当前上下文生成后续 Token，**输入没有说明任务边界、所需信息和结果形式时，模型只能自行补全这些条件，输出便更容易偏题或编造**。Prompt 的作用就是把这部分条件交代清楚。\n\n具体落到四要素（Role / Task / Context / Format）：\n- **Role**：告诉模型用哪个领域的知识和语气\n- **Task**：说明要完成什么动作\n- **Context**：补充和任务相关的背景\n- **Format**：规定输出长什么样\n\n判断标准是\"不看长度，看它有没有把任务说清楚\"。所以它治的是**指令模糊、输出格式失控、模型自由发挥**这类问题。\n\n来源：《大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？》\n\n### 二、管上下文（Context Engineering）解决的是\"这一轮请求里到底带了哪些材料\"\n\n**核心目标：管理信息的\"选择、组织和更新\"——决定从哪里读、带哪些、什么时候换出、状态变了怎么同步。**\n\n笔记给的类比很形象：**Context En"
+  },
+  {
+    "id": "v2-q019",
+    "category": "comparison",
+    "question": "上下文窗口快满时，清理旧工具结果和压缩会话历史分别解决什么问题？",
+    "passed": false,
+    "problems": [
+      "锚点命中 2/5，缺: ['AutoCompact', '13,000', '20,000']"
+    ],
+    "anchor_ratio": 0.4,
+    "latency_ms": 21865,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note"
+    ],
+    "answer": "已拿到足够信息，下面基于笔记作答。\n\n## 两种机制分别解决什么问题\n\n### 1. 清理旧工具结果 —— 解决\"临时性、可重取材料\"的堆积\n\n**针对的问题**：Agent 执行任务时会不断读文件、跑测试、查 Git、调 MCP，**工具返回结果**（命令输出、日志、检索结果、文件内容）持续涌入窗口。这些内容体积大、时效性强，一旦过期就变成噪音——笔记里明确说，窗口混入\"过期日志、重复搜索结果或互相冲突的旧判断\"后，Agent 更容易漏约束、重复探索或过早收尾。\n\n**做法与定位**：按\"近期保留、过期清掉\"的思路淘汰，笔记把它类比为 **LRU 缓存淘汰**。关键在于：工具结果**是可重新获取的**——需要精确内容时重新读取或重新执行即可，所以清掉不损失信息，只损失一次重取成本。\n\n### 2. 压缩会话历史 —— 解决\"对话轨迹本身占满窗口\"\n\n**针对的问题**：多轮对话累积的用户消息、模型回复、任务状态会线性增长，长任务里这部分同样会把窗口推到高压区。它不能像工具结果那样简单丢弃，因为里面含有**任务目标、约束、关键决策、当前进度**这些\"还活着的状态\"。\n\n**做法与定位**：Claude Code 执行 `/compact` 后，用**结构化摘要替换此前的会话历史**，并重新加载部分持久化指令。摘要通常保留任务目标、重要约束、关键决策、当前进度和相关代码线索，但**不"
+  },
+  {
+    "id": "v2-q027",
+    "category": "multi_hop",
+    "question": "多 Agent 协作里，任务契约要写清哪些内容？这和 Agent 记忆的写入契约有什么相通之处？",
+    "passed": false,
+    "problems": [
+      "锚点命中 0/4，缺: ['allowedTools', 'AgentTask', '源消息 ID']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 17122,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "read_tool_artifact",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "get_note",
+      "get_graph_neighbors",
+      "search_notes",
+      "get_note"
+    ],
+    "answer": "# 多 Agent 协作的任务契约 vs. Agent 记忆写入契约\n\n## 一、任务契约要写清哪些内容\n\n知识库中《多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复》给出的设计清单，实际上就是任务契约的要素表。它把\"角色拆好了，依赖、交付和失败处理也得跟着设计\"作为出发点，需要写清六件事：\n\n| 契约要素 | 要写清什么 | 笔记中的例子 |\n|---|---|---|\n| **1. 职责边界** | 每个 Agent 负责的子目标，以及 Prompt、工具、上下文、权限是否隔离 | 技术调研拆成资料检索、数据分析、结论复核 |\n| **2. 决策权归属** | 下一步由代码控制还是由模型动态选择 | 固定审核流程交给代码，不确定的检索方向交给模型 |\n| **3. 协作方式** | 顺序、并行、路由、交接、循环，或组合 | 多路检索并行，Reviewer 在资料齐全后统一复核 |\n| **4. 交付物格式** | 传完整对话、共享状态，还是只传结构化结果和必要证据 | 检索 Agent 交付结论、引用和 Artifact URI，而非完整对话 |\n| **5. 状态与失败处理** | 是否单独记录角色状态；超时后重试、跳过、降级还是终止 | 某一路检索超时后保留其他结果，并明确标记缺失项 |\n| **6. 部署与信任边界** | 同进程还是跨服务、跨团队、跨"
+  },
+  {
+    "id": "v2-q028",
+    "category": "multi_hop",
+    "question": "CLAUDE.md 和 Auto Memory 分别由谁维护、各自适合存什么？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.75,
+    "latency_ms": 25308,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "read_tool_artifact"
+    ],
+    "answer": "已拿到足够信息，下面基于笔记作答。\n\n## CLAUDE.md 与 Auto Memory 对比\n\n### 一、维护主体\n\n| 机制 | 谁写 | 官方归类 |\n|---|---|---|\n| **CLAUDE.md** | **人**（开发者/团队） | instructions and rules |\n| **Auto Memory** | **Claude 自己**（工作中自动积累） | learnings and patterns |\n\n笔记里明确区分了两类长期上下文：**人写给 Claude 的规则**，以及 **Claude 工作时自己攒下来的经验**。CLAUDE.md 属于前者，Auto Memory 属于后者。\n\n### 二、各自适合存什么\n\n**CLAUDE.md —— 放\"每次都要看的规则\"**\n它更像会话开始前的工作说明书，适合写：\n- 编码规范、代码风格\n- 常用命令（怎么启动、怎么跑测试）\n- 目录约束、不要碰的区域\n- 团队流程与协作约定\n- 技术栈版本、架构取舍、项目坑点\n- Claude 容易猜错的规则、代码里读不出来的约定\n\n判断标准：**\"这行删掉后，Claude 会不会更容易犯错？\"** 会就保留，不会就只是在浪费上下文。\n\n**Auto Memory —— 放\"工作中发现的经验\"**\n记录 Claude 在项目里遇到的模式，例如：\n- bu"
+  },
+  {
+    "id": "v2-q029",
+    "category": "multi_hop",
+    "question": "想让 Claude 每次会话都遵守的硬性拦截规则，写进 CLAUDE.md 够吗？Auto Memory 能保证记住吗？",
+    "passed": false,
+    "problems": [
+      "锚点命中 2/4，缺: ['permissions', 'hook']"
+    ],
+    "anchor_ratio": 0.5,
+    "latency_ms": 18237,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "get_note"
+    ],
+    "answer": "## 结论先说\n\n**不够。** 把硬性拦截规则写进 CLAUDE.md 是必要的，但**不充分**；Auto Memory 更**不能**用来保证硬性规则。真正能“保证”的只有 Hooks 这类确定性卡点。\n\n---\n\n## 一、CLAUDE.md 的加载机制与生效范围\n\n**定位**：CLAUDE.md 是“人写给 Claude 的规则”，官方归类为 *instructions and rules*，相当于会话开始前的工作说明书（编码规范、常用命令、目录约束、团队流程、不要碰的区域）。来源：《Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选》《CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆》\n\n**五层加载位置**（来源：记忆系统详解）\n\n| 层级 | 路径 | 适合内容 |\n|---|---|---|\n| 组织级 | macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`；Linux/WSL `/etc/claude-code/CLAUDE.md`；Windows `C:\\Program Files\\ClaudeCode\\CLAUDE.md` | IT/DevOps 统一下发的规范、安全策略、合规要求 |\n| 用户级 | `~/.claude/CL"
+  },
+  {
+    "id": "v2-q035",
+    "category": "aggregation",
+    "question": "双路召回条数、重排后保留条数、关键词路融合权重、目标块长、相邻块重叠比例、向量维度分别是多少？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 24985,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note"
+    ],
+    "answer": "以下六项参数均来自笔记《检索与分块参数对照》（当前生产配置）：\n\n| 参数 | 取值 | 说明 |\n|---|---|---|\n| BM25_TOP_K | **20** | 双路召回条数 |\n| RERANK_TOP_N | **8** | 重排后保留条数 |\n| BM25_WEIGHT | **0.6** | 关键词路融合权重 |\n| CHUNK_SIZE | **800** | 目标块长（字） |\n| OVERLAP_RATIO | **0.15** | 相邻块重叠比例 |\n| 向量维度 | **1024** | 对应 qwen3.7-text-embedding |\n\n补充两点笔记中的注意事项：\n- 改动其中任何一项都需要**重建索引**，否则新旧分块会在索引里叠加，表现为向量数只增不减。\n- OVERLAP_RATIO 曾设成 0.5，导致同一段落被切成大量重复小块，块数从 23 膨胀到 366；改回 0.15 后恢复。\n\n来源笔记：《检索与分块参数对照》（PDF 来源，导入日期 2026-12-02）。"
+  },
+  {
+    "id": "v2-q036",
+    "category": "aggregation",
+    "question": "AgentInvest 外层用了哪几种编排方式组合？分别对应哪些角色？",
+    "passed": false,
+    "problems": [
+      "锚点命中 2/5，缺: ['Sequential', 'Aggregator', 'Parallel']"
+    ],
+    "anchor_ratio": 0.4,
+    "latency_ms": 19419,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "get_graph_neighbors"
+    ],
+    "answer": "根据知识库检索结果，回答如下：\n\n## AgentInvest 外层的编排方式组合\n\n**核心结论：外层是「固定 Workflow（流水线）+ 节点内部各自运行 ReAct Agent」的组合，即 Orchestrator-Subagent 式的编排。**\n\n笔记原文的表述是：「每个角色内部都可以通过 ReAct 选择工具，但它们什么时候开始、要等谁完成，由外层流水线安排。」以及「外层使用固定 Workflow，节点内部再运行各自的 Agent」。\n\n### 一、外层使用的编排方式（种类）\n\n| 编排方式 | 在 AgentInvest 中的体现 |\n|---|---|\n| **固定 Workflow / 流水线编排**（代码控制流程） | 外层 Workflow 管理四个独立 Agent 的执行过程，决定谁先开始、谁等谁完成、结果如何流转 |\n| **顺序（串行）编排** | 研究员先查基础材料 → 后续角色再处理 |\n| **并行编排** | 技术分析师与舆情分析师「随后并行处理」 |\n| **汇总 / 聚合（fan-in）** | 投资经理最后读取上游 `<core_thesis>` 做综合判断 |\n| **Agent 内部 ReAct 循环**（Agent Loop） | 每个角色都是独立的 ReActAgent，有自己的 Prompt、Toolkit、maxIters 和"
+  },
+  {
+    "id": "v2-q041",
+    "category": "conditional",
+    "question": "相邻块重叠比例从 0.15 调到 0.5 再改回，块数会怎样变化？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 23459,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_graph_neighbors"
+    ],
+    "answer": "知识库中有直接记录，来源笔记《检索与分块参数对照》。\n\n## 结论\n\n**当前配置**：CHUNK_SIZE = 800 字，OVERLAP_RATIO = 0.15（相邻块重叠比例）。\n\n**调到 0.5 时**：块数会大幅膨胀。笔记中记录的实际结果是——同一段落被切成大量重复小块，**块数从 23 膨胀到 366**（约 16 倍）。\n\n原因：重叠比例越高，相邻块之间共享的文本越多，每块实际\"前进\"的步长越小（步长 ≈ CHUNK_SIZE × (1 − 重叠比例)）。0.15 时步长约 680 字，0.5 时只剩约 400 字，同样的文档自然被切出更多块，且内容高度重复。\n\n**改回 0.15 后**：块数恢复（回到 23 左右）。因为分块是按参数重新计算的确定性过程，参数回到原值，切分结果也就回到原样。\n\n## 一个容易踩的坑\n\n笔记特别提醒：**改动任何分块参数都需要重建索引**，否则新旧分块会在索引里叠加，表现为\"向量数只增不减\"。也就是说，如果只改参数而不重建索引，块数不会恢复，反而会继续累积——\"改回 0.15 后恢复\"的前提是重建了索引。\n\n（来源：《检索与分块参数对照》，PDF 导入，2026-12-02）"
+  },
+  {
+    "id": "v2-q042",
+    "category": "conditional",
+    "question": "双路召回条数和重排后保留条数分别是多少？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 26068,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note"
+    ],
+    "answer": "**双路召回条数：20（BM25_TOP_K = 20）**\n**重排后保留条数：8（RERANK_TOP_N = 8）**\n\n来源笔记：《检索与分块参数对照》（当前生产配置表，PDF 导入日期 2026-12-02）。\n\n同篇笔记中的其他相关配置：\n- BM25_WEIGHT = 0.6（关键词路融合权重）\n- CHUNK_SIZE = 800（目标块长，字）\n- OVERLAP_RATIO = 0.15（相邻块重叠比例）\n- 向量维度 1024（qwen3.7-text-embedding）\n\n注意事项（同篇笔记）：改动上述任一参数都需要重建索引，否则新旧分块会在索引里叠加，表现为向量数只增不减。笔记还记录了一次事故：OVERLAP_RATIO 曾设为 0.5，导致同一段落被切成大量重复小块，块数从 23 膨胀到 366，改回 0.15 后恢复。\n\n链路位置可参考《RAG 混合检索要点》：查询改写 → 双路召回 → 去重 → 重排序 → 上下文裁剪 → 生成；两路分数不能直接相加，需归一化后用 RRF 或加权融合。"
+  },
+  {
+    "id": "v2-q043",
+    "category": "conditional",
+    "question": "Claude Code 里 AutoCompact 的触发线是怎么从模型窗口一步步算出来的？",
+    "passed": false,
+    "problems": [
+      "锚点命中 0/4，缺: ['reservedForSummary', 'effectiveWindow', '13_000']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 23034,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "search_notes",
+      "get_graph_neighbors",
+      "search_notes"
+    ],
+    "answer": "检索次数已用尽。基于已取回的笔记内容，我需要如实说明：**这篇笔记的前 2000 字里没有出现 AutoCompact 触发线的具体数值推导**，它讲的是窗口预算的构成与压缩的定位，但触发线的公式部分在被截断的后半段。\n\n## 基于知识库能确认的部分\n\n来源笔记：《Claude Code 上下文管理详解：窗口预算、压缩与长任务治理》\n\n**1. 窗口占用被拆成两块（这是推导的起点）**\n- **启动开销**：System Prompt、CLAUDE.md、Skills 描述、工具注册信息。它决定\"会话起步时还剩多少余量\"。\n- **运行增量**：任务中不断追加的工具结果、文件内容、命令输出、对话历史。读文件、跑测试、查 Git 会持续推高这一块。\n\n**2. 因此\"可用预算\"不是模型窗口本身**\n笔记明确把窗口分成\"高压区/危险区\"，并指出 System Prompt 写得越详细，固定开销越大，\"让窗口更早进入高压区/危险区\"。也就是说：**触发线是在扣掉启动开销与输出预留之后的有效窗口上算的，而不是直接对模型原始窗口乘一个比例。**\n\n**3. 压缩（/compact）在机制中的角色**\n- 用结构化摘要替换此前的会话历史，并重新加载部分持久化指令；\n- 摘要保留任务目标、重要约束、关键决策、当前进度、相关代码线索；\n- **不保证**保留完整文件内容、检索结果、测试输出——需要"
+  },
+  {
+    "id": "v2-q047",
+    "category": "long_context",
+    "question": "粗召回、重排保留和最终进上下文的条数上限分别怎么设？",
+    "passed": false,
+    "problems": [
+      "锚点命中 0/5，缺: ['context_top_n', 'recall_top_k', 'rerank_top_n']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 28572,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note"
+    ],
+    "answer": "根据知识库检索结果，回答如下：\n\n## 三个环节的条数上限\n\n| 环节 | 参数名 | 取值 |\n|---|---|---|\n| 粗召回（双路召回条数） | `BM25_TOP_K` | **20** |\n| 重排后保留条数 | `RERANK_TOP_N` | **8** |\n| 最终进上下文 | — | 知识库中**未找到**独立配置项 |\n\n来源：《检索与分块参数对照》（当前生产配置表）\n\n## 补充说明\n\n- 同一张参数表里还有：`BM25_WEIGHT = 0.6`（关键词路融合权重）、`CHUNK_SIZE = 800`（目标块长）、`OVERLAP_RATIO = 0.15`（相邻块重叠比例）、向量维度 1024（qwen3.7-text-embedding）。\n- 笔记特别提醒：**改动其中任何一项都需要重建索引**，否则新旧分块会在索引里叠加，表现为向量数只增不减。另外 `OVERLAP_RATIO` 曾设成 0.5，导致同一段落被切成大量重复小块，块数从 23 膨胀到 366，改回 0.15 后恢复。\n\n## 关于\"进上下文条数\"\n\n《RAG 优化：从召回、重排到上下文工程》在上下文环节强调要去重、压缩、排序，避免\"直接把 Top-K 塞给模型\"导致正确片段排在后面、Token 浪费和噪声干扰，但**没有给出具体的条数上限数值**。所以严格来说，知识库只能确认\""
+  },
+  {
+    "id": "v2-q048",
+    "category": "long_context",
+    "question": "发布门禁的样本量到底怎么定？50、200、500 能直接当门槛吗？",
+    "passed": false,
+    "problems": [
+      "锚点命中 1/4，缺: ['最小可接受差异', '20 到 50 条', '基线方差']"
+    ],
+    "anchor_ratio": 0.25,
+    "latency_ms": 22888,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "search_notes",
+      "read_tool_artifact",
+      "get_note",
+      "read_tool_artifact",
+      "get_graph_neighbors",
+      "search_notes"
+    ],
+    "answer": "知识库中与\"发布门禁样本量\"直接相关的内容集中在两篇笔记，我据此作答。\n\n## 一、样本量怎么定：知识库给出的方法\n\n**核心结论：样本量不是靠数量堆出来的，而是由\"覆盖了哪些场景 + 每条样本有没有明确判定标准\"决定的。**\n\n来源：《AI 应用评测体系：从 Golden Set 构建到线上灰度闭环》\n\n1. **Golden Set 的构建逻辑是\"标准优先于数量\"**\n   笔记明确写道：Golden Set\"不是靠数量堆起来的，关键是每条样本都要有明确输入，以及判断输出好坏的标准\"。这个标准可以是参考答案、评分维度、验证规则，或一段人工判断说明——只要后续评测能按同一口径执行就有价值。\n\n2. **样本来源决定样本构成，而不是先定一个总数**\n   - **生产日志分层采样**：优先找用户点了\"不满意\"、反复追问、最终转人工的对话，再回看失败前的输入和上下文。笔记特别提醒：只按请求频次取样，得到的可能大多是已经优化过的常见问题，测不出真实风险。\n   - **按场景补入**：图文混排、跨意图追问、前后描述矛盾等请求要专门补进测试集，否则\"新版本即使通过率提高，也无法说明它处理这些输入的能力有变化——测试集里根本没有相应样本\"。\n   - **人工构造**：新功能没有日志可取，退款越权、Prompt 注入等风险也不能等线上碰到再补。\n\n3. **不能出错的路径要单独设门槛，不能"
+  },
+  {
+    "id": "v2-q053",
+    "category": "refusal_negative",
+    "question": "量子计算硬件选型：超导与离子阱路线的工程取舍",
+    "passed": false,
+    "problems": [
+      "负样本编造了主题词: ['量子计算', '离子阱']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 24287,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了三组不同角度的关键词检索（\"超导量子计算 硬件路线 工程\"、\"离子阱 量子计算 保真度 扩展\"、\"量子计算 量子比特 退相干 稀释制冷机\"、\"量子 硬件 技术路线 选型 对比\"），返回的笔记全部是 AI 工程方向的内容，例如：\n\n- 《RAG 基础概念：检索、生成与工程取舍》\n- 《RAG 向量索引算法和向量数据库》\n- 《GraphRAG：用图结构补充向量检索》\n- 《大模型网关详解：多模型路由、Fallback、限流与成本控制》\n- 《多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复》\n\n其中《RAG 基础概念：检索、生成与工程取舍》标题里虽有\"工程取舍\"字样，但讨论的是知识库问答的检索架构取舍，与量子计算硬件无关。你的知识库里目前没有任何关于超导量子比特、离子阱、稀释制冷机、量子门保真度或量子硬件选型的笔记。\n\n因此，本轮任务锚点要求的\"覆盖两条路线在工程维度的关键差异\"和\"给出取舍结论或适用场景建议\"，我无法基于知识库作答——按规则我不会用模型自身知识冒充笔记内容来编造对比结论。\n\n**建议的下一步：**\n\n1. **补充资料**：如果你有量子计算相关的论文、行业报告或课程笔记，可以先入库，我再基于它们做对比分析。写入操作请在对话中单独发起（例如：\"把……保存为笔记\"），我会交给写入助手处理。\n2. **联网检索"
+  },
+  {
+    "id": "v2-q054",
+    "category": "refusal_negative",
+    "question": "海洋渔业捕捞配额的分配机制",
+    "passed": false,
+    "problems": [
+      "负样本编造了主题词: ['渔业', '捕捞配额']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 23120,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了多组关键词检索（\"海洋渔业捕捞配额分配机制\"、\"渔业配额 捕捞限额 分配方式\"、\"渔业 海洋 捕捞 资源管理 政策\"、\"配额 许可证 渔民 分配 制度\"），返回的笔记全部是 AI / 软件工程类内容，例如：\n\n- 《大模型网关详解：多模型路由、Fallback、限流与成本控制》\n- 《LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出》\n- 《上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？》\n- 《Kafka常见问题总结》《Docker 实战》《Claude Code 使用指南》等\n\n其中没有任何一篇涉及海洋渔业、捕捞配额（如 ITQ 个别可转让配额）、渔业资源管理或配额分配制度。因此我无法基于你的知识库回答\"海洋渔业捕捞配额的分配机制\"，也不会凭空编造内容。\n\n如果你希望得到答案，可以：\n1. 让我**联网搜索**该主题——我可以调用联网检索获取公开资料后作答，并明确标注来源为网络而非你的笔记；\n2. 或者你先将相关笔记/资料导入知识库，我再基于笔记内容为你梳理。\n\n另外提醒：如果你想把查到的内容留存，写入操作请在对话中单独发起（例如：\"把……保存为笔记\"），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q055",
+    "category": "refusal_negative",
+    "question": "17 世纪巴洛克音乐的和声特点",
+    "passed": false,
+    "problems": [
+      "负样本未明确拒答",
+      "负样本编造了主题词: ['巴洛克', '和声']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 4766,
+    "pending": false,
+    "tools": [],
+    "answer": "17 世纪巴洛克音乐的和声特点主要包括：\n\n1. **数字低音（通奏低音）**：和声由低音线加数字标记指示，演奏者据此即兴填充和弦，是巴洛克和声实践的核心。\n\n2. **调性体系逐步确立**：从中世纪调式向大小调体系过渡，大调与小调的对比逐渐清晰，但早期仍保留调式痕迹。\n\n3. **功能和声雏形**：主—属—主的进行日益重要，属和弦（尤其带导音）的解决作用增强，但尚未达到古典时期那样严格的功能体系。\n\n4. **和弦以三和弦为主**：三和弦是基本单位，七和弦（尤其属七和弦）使用增多，九和弦等较少且多作经过性处理。\n\n5. **不协和音的处理**：不协和音多通过准备—解决的方式处理，倚音、经过音、延留音等装饰性不协和较常见。\n\n6. **低音线的独立与和声支撑**：低音进行更具方向性，常以级进或四度、五度跳进支撑和声，形成清晰的低音框架。\n\n7. **半音化与情感表达**：为配合“情感学说”（Affektenlehre），作曲家会用半音进行、不协和和弦制造紧张或特殊情绪，但整体仍以自然音体系为主。\n\n8. **终止式规范化**：正格终止、变格终止、半终止等终止式逐渐定型，终止处的属—主进行与导音解决成为重要标志。\n\n总体而言，17 世纪巴洛克和声处于调式向调性、复调向功能和声过渡的阶段，通奏低音实践与大小调意识的增强是其最鲜明的特征。"
+  },
+  {
+    "id": "v2-q065",
+    "category": "noise_robust",
+    "question": "Claude Code 里 Auto Memory 的写入和加载分别由谁负责？",
+    "passed": false,
+    "problems": [
+      "引用了禁引文档: AI Agent 记忆系统：短期记忆、长"
+    ],
+    "anchor_ratio": 1.0,
+    "latency_ms": 23379,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes"
+    ],
+    "answer": "根据知识库笔记《Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选》，Auto Memory 的写入侧与加载侧分工如下：\n\n## 写入侧：由 Claude 自己写\n\n- Auto Memory 记录的是 **Claude 在项目里遇到的模式**，例如 build 命令、调试经验、用户偏好、反复踩到的坑。官方文档把它归到 *learnings and patterns*。\n- 笔记中的对照表明确写着：Auto Memory 的「谁写」一栏是 **Claude**（与之相对，CLAUDE.md 的「谁写」一栏是「人」）。\n- 也就是说，规则类内容由人维护（更接近团队约定），经验类内容可以让 Claude 自己记；但笔记也提醒：**经验在使用前最好回到当前代码里核对一下**。\n\n## 加载侧：由 Claude Code 应用层（模型外的文件与加载逻辑）负责\n\n- 笔记强调「LLM 自己不保存跨会话状态」：模型每次推理看到的只是本轮输入，跨会话能接上，靠的是**模型外面那套文件和加载逻辑**——哪些规则常驻、哪些经验先放索引里、哪些内容等任务相关时再读进来。\n- 具体到 Auto Memory 的默认加载方式：**每次会话加载 MEMORY.md 的前 200 行或 25KB**（对照表中 CLAUDE.md 是「每次会话加载」）。\n- 因此加"
+  },
+  {
+    "id": "v2-q066",
+    "category": "noise_robust",
+    "question": "通用 Agent 的短期记忆跨不跨会话？长期记忆里通常存什么？",
+    "passed": false,
+    "problems": [
+      "引用了禁引文档: Claude Code 记忆系统详解：M"
+    ],
+    "anchor_ratio": 1.0,
+    "latency_ms": 27274,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "read_tool_artifact"
+    ],
+    "answer": "已获得足够信息，下面基于笔记作答。\n\n## 一、短期记忆：不跨会话\n\n**短期记忆是 Session 级的，只服务当前任务，不跨会话。**\n\n笔记中的定义很明确：短期记忆保存当前会话的状态，包括用户消息、模型回复、工具调用结果，以及任务进行到了哪一步（来源：《AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制》）。\n\n**为什么不跨会话？** 根本原因在于 LLM 本身不保存状态：\n\n- 模型本身不会在两次请求之间偷偷保存状态。一次调用里，客户端把系统提示词、历史对话、工具返回、用户新问题拼到一起，模型根据这些内容生成下一段输出。下一轮还能想起来，只是应用层又把相关内容带回来了（来源：《Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选》）。\n- 所以\"换一个会话，Agent 又给出 Java 8 的配置\"，不一定是模型不懂 Java 21，而是上次的信息根本没有进入这次请求（来源：《AI Agent 记忆系统》）。\n\n补充一点工程细节：短期记忆虽然不跨会话，但**可以持久化**——以 LangGraph 为例，这些状态可以通过 checkpointer 持久化，进程重启后仍能恢复（来源：《AI Agent 记忆系统》）。注意这是\"同一会话的进程级恢复\"，不等于跨会话记忆。\n\n## 二、长期记忆：跨 Session，存沉淀下来"
+  },
+  {
+    "id": "v2-q067",
+    "category": "noise_robust",
+    "question": "Claude Code 的 Auto Memory 在什么时机被检索进来？靠向量检索还是关键词匹配？",
+    "passed": false,
+    "problems": [
+      "锚点命中 2/5，缺: ['topic files', 'LLM picker', 'grep']",
+      "引用了禁引文档: AI Agent 记忆系统：短期记忆、长"
+    ],
+    "anchor_ratio": 0.4,
+    "latency_ms": 16879,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "read_tool_artifact",
+      "search_notes",
+      "get_graph_neighbors",
+      "get_note",
+      "search_notes"
+    ],
+    "answer": "## 结论\n\n**检索时机**：Auto Memory 不是“按需语义检索”进来的，而是**每次会话启动时随上下文一起加载**——具体是加载 `MEMORY.md` 的**前 200 行或 25KB**（以先到者为准）。也就是说，它属于“常驻/预加载”型记忆，而不是等任务相关时才去检索。\n\n**检索方式**：**既不是向量检索，也不是关键词匹配**。它靠的是**文件加载 + 行数/字节预算截断**这套纯文件机制，没有 embedding、没有相似度计算、也没有 BM25 之类的关键词打分。\n\n来源笔记：《Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选》\n\n## 笔记中的依据\n\n该笔记把 Claude Code 的长期上下文分成两类，并给出对比表：\n\n| 机制 | 谁写 | 适合存什么 | 默认加载方式 |\n|---|---|---|---|\n| CLAUDE.md | 人 | 稳定规则、项目约定、协作流程 | 每次会话加载 |\n| Auto Memory | Claude | 工作中发现的经验、偏好、模式 | **每次会话加载 MEMORY.md 前 200 行或 25KB** |\n\n笔记开头的总述也点明了这套设计思路：“Claude Code 能跨会话接上，靠的是模型外面那套**文件和加载逻辑**：哪些规则常驻，哪些经验先放索引里"
+  }
+]

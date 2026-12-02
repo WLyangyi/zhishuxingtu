@@ -1030,91 +1030,86 @@
   {
     "id": "v2-q065",
     "category": "noise_robust",
-    "question": "Claude Code 的 CLAUDE.md 和 Auto Memory 在写入者和加载方式上有什么不同？",
+    "question": "Claude Code 里 Auto Memory 的写入和加载分别由谁负责？",
     "top": [
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
       "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
     ],
     "gold": [
-      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
-      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
     "recall": true,
     "full_cite": true,
     "gold_rank": 0,
-    "distractor_rank": null,
+    "distractor_rank": 1,
     "distractor_outranked": true
   },
   {
     "id": "v2-q066",
     "category": "noise_robust",
-    "question": "Agent 的短期记忆和长期记忆在作用范围与生命周期上有什么区别？",
+    "question": "通用 Agent 的短期记忆跨不跨会话？长期记忆里通常存什么？",
     "top": [
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
       "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
     "gold": [
-      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
-      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "recall": true,
     "full_cite": true,
     "gold_rank": 0,
-    "distractor_rank": null,
+    "distractor_rank": 2,
     "distractor_outranked": true
   },
   {
     "id": "v2-q067",
     "category": "noise_robust",
-    "question": "Claude Code 的 Auto Memory 和通用 Agent 的长期记忆在检索触发方式上有什么不同？",
+    "question": "Claude Code 的 Auto Memory 在什么时机被检索进来？靠向量检索还是关键词匹配？",
     "top": [
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
       "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "gold": [
-      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
-      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
     "recall": true,
     "full_cite": true,
     "gold_rank": 0,
-    "distractor_rank": null,
+    "distractor_rank": 2,
     "distractor_outranked": true
   },
   {
     "id": "v2-q068",
     "category": "noise_robust",
-    "question": "DeepSeek 的缓存命中输入价和缓存未命中输入价差多少？Prompt Caching 为什么能省钱？",
+    "question": "DeepSeek 的缓存命中输入价和未命中输入价分别是多少？差几倍？",
     "top": [
-      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
       "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
       "大模型网关详解：多模型路由、Fallback、限流与成本控制"
     ],
     "gold": [
-      "DeepSeek 模型与计费说明",
-      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+      "DeepSeek 模型与计费说明"
     ],
     "recall": true,
     "full_cite": true,
     "gold_rank": 0,
-    "distractor_rank": null,
+    "distractor_rank": 1,
     "distractor_outranked": true
   },
   {
     "id": "v2-q069",
     "category": "noise_robust",
-    "question": "MySQL 的 B+ 树索引和向量检索的 HNSW 索引，在查询时分别怎么减少磁盘或计算开销？",
+    "question": "MySQL 的 B+ 树索引在查询时怎么减少磁盘 IO？",
     "top": [
-      "RAG 向量索引算法和向量数据库",
       "MySQL索引详解",
-      "MySQL索引失效场景总结"
+      "MySQL索引失效场景总结",
+      "缓存基础常见面试题总结"
     ],
     "gold": [
-      "MySQL索引详解",
-      "RAG 向量索引算法和向量数据库"
+      "MySQL索引详解"
     ],
     "recall": true,
     "full_cite": true,
@@ -1125,15 +1120,14 @@
   {
     "id": "v2-q070",
     "category": "noise_robust",
-    "question": "MySQL 的聚簇索引和 pgvector 的 HNSW 索引，在数据存储方式上有什么不同？",
+    "question": "InnoDB 的聚簇索引把完整数据行存在哪里？",
     "top": [
-      "RAG 向量索引算法和向量数据库",
       "MySQL索引详解",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "gold": [
-      "MySQL索引详解",
-      "RAG 向量索引算法和向量数据库"
+      "MySQL索引详解"
     ],
     "recall": true,
     "full_cite": true,
@@ -1144,37 +1138,35 @@
   {
     "id": "v2-q071",
     "category": "noise_robust",
-    "question": "MySQL 索引和向量检索的 ANN 索引，各自在什么情况下可能不提升甚至拖慢查询？",
+    "question": "向量检索里 ANN 索引在什么情况下反而不如全表扫描？",
     "top": [
       "RAG 向量索引算法和向量数据库",
       "MySQL索引详解",
-      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      "MySQL索引失效场景总结"
     ],
     "gold": [
-      "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
     ],
     "recall": true,
     "full_cite": true,
     "gold_rank": 0,
-    "distractor_rank": null,
+    "distractor_rank": 1,
     "distractor_outranked": true
   },
   {
     "id": "v2-q072",
     "category": "noise_robust",
-    "question": "DeepSeek 思考模式返回的 reasoning_content 在下一轮对话中要不要回传？这和推理 Token 占用生成预算是什么关系？",
+    "question": "Redis 多级缓存里 L1 未命中、L2 命中时，回填顺序是什么？",
     "top": [
-      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+      "缓存基础常见面试题总结",
       "大模型网关详解：多模型路由、Fallback、限流与成本控制",
-      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "gold": [
-      "DeepSeek 模型与计费说明",
-      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+      "缓存基础常见面试题总结"
     ],
     "recall": true,
-    "full_cite": false,
+    "full_cite": true,
     "gold_rank": 0,
     "distractor_rank": null,
     "distractor_outranked": true
