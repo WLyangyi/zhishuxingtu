@@ -7,8 +7,16 @@
 `baseline-index.json` 是「哪份是当前基线」的唯一声明，两个门禁都优先读它，不按文件修改时间猜。
 
 - **当前基线**：`2026-10-27-comparison.json`（50 条主集，GLM 完整裁判，7 项指标齐全）
+- **基线已过期（2026-12-02 记录）**：10-27 之后的 M7 多 Agent、联网 Search/Fetch 重写、来源卡片、PDF OCR、审批改造都没被这份基线验证过。门禁绿只代表「没跌破一个月前的数字」，不代表当前代码达标。换基线需要重跑全量，见 `docs/agentic-rag-upgrade/待做清单.md` 第一节。
 - **门禁**：`python eval/eval_gate.py`（阈值判定）、`python eval/eval_route_gate.py`（路由边界）
 - 更新基线时：改 `baseline-index.json` 的 `baseline` 字段 + 本文件这一行 + README 对应数字，三处同步。
+
+## 题集与语料
+
+- **题集**：`eval/eval_set_v1.json`（50 条主集）为主线，另有 `eval_set_web_v1.json`（联网 5 条）、`eval_set_similar_docs.json`、`multi_turn_set.json`、`intent_boundary_set.json`（14 条）、`behavior_eval_set.json`（10 条）未进门禁。
+- **引用写法**：题目只写 `relevant_docs: [{title, source_url}]`，运行时解析成当前库 note id；解析不到会中止评测。改完题先跑 `python scripts/migrate_eval_doc_refs.py` 干跑校验。
+- **语料**：`eval/corpus_sources.json` 是语料来源清单（36 条公开技术文档），`python scripts/import_corpus.py --apply` 抓取入库并建索引、`--reindex-all` 全库重建；导入后当前库为 55 篇 / 约 43 万字 / 587 chunk。换机器想复现同一套语料就重跑这个脚本，不要手工找文档。
+- **已知缺口**：题集尚未配套新语料（golden set v2 待出）；PDF 扫描件、表格类语料 0 条，OCR 与表格问答零评测。
 
 ## 目录结构
 

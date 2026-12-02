@@ -6,7 +6,7 @@
 [![Vue 3.4+](https://img.shields.io/badge/Vue-3.4%2B-brightgreen)](https://vuejs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-blue)](https://fastapi.tiangolo.com/)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-green)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-540%20passed-brightgreen)](backend/tests/)
+[![Tests](https://img.shields.io/badge/tests-643%20passed-brightgreen)](backend/tests/)
 
 ## ✨ 核心亮点：多 Agent Agentic RAG
 
@@ -38,7 +38,7 @@ flowchart TD
 - **✍️ 写入人工审批（HITL）** - 笔记写入走 LangGraph interrupt，SSE 审批卡 + POST resume，中断状态可恢复（409 防串扰），工具调用全量审计；**审批即可编辑**——批准前可改标题、正文并选择保存目录（含根目录），改动经 `overrides` 覆盖工具参数后才落库；写入成功立即收敛为确认消息，不再重复检索误报失败
 - **🧠 双层记忆** - 短期 checkpoint（会话内多轮）+ 长期 store（跨会话用户偏好），LangGraph 官方标准模型
 - **👁️ 双源可观测** - Langfuse 云端优先 + 本地审计自动降级，前端实时展示 Thought / Action / Observation / Check 推理时间线
-- **🔬 差异化方案先验证再上线** - GraphRAG-lite（双向链接 1 跳邻居 + RRF，落在工具层、一键回退）与 Contextual Retrieval（LLM 生成定位前缀后重索引，独立对照索引）都已实现并各自配了消融/对照实验；在本机语料（18 篇笔记、0 条双向链接、9 条向量）上两者对 recall 均**无可测增益**（top-5 命中集不变），故不切换生产索引、只保留可复现实验——"做了但不上线"同样是结论
+- **🔬 差异化方案先验证再上线** - GraphRAG-lite（双向链接 1 跳邻居 + RRF，落在工具层、一键回退）与 Contextual Retrieval（LLM 生成定位前缀后重索引，独立对照索引）都已实现并各自配了消融/对照实验；在当时的本机语料（18 篇笔记、0 条双向链接、9 条向量）上两者对 recall 均**无可测增益**（top-5 命中集不变），故不切换生产索引、只保留可复现实验——"做了但不上线"同样是结论
 - **🧪 消融实验给出"该开/该关"的答案** - 6 组单轮 + 多轮记忆消融（去精排 / 去 BM25 / 去三查 / 强制路由 / 零重叠 / 去记忆）+ 带裁判配对复核：本机语料上 recall 全部触顶 0.983（逐条差 0.000），图谱扩展因 0 条双向链接在构造上就是空操作、故不跑该组冒充结论；唯一测得出的是**三查的成本**——faithfulness 配对差 +0.009（剔 1 条路由抖动后 −0.012，n=36，均在 ±0.02 噪声内），而 token −11.5%、延迟 −34%。结论按实测写"这套题测不出三查的质量收益、只测得出成本"，不拿噪声当涨点
 
 ### 📈 评测结果（50 条六类离线评测集，报告可复现）
@@ -66,6 +66,8 @@ flowchart TD
 > 口径说明：主表 = 2026-10-27 冻结的全量基线（裁判 GLM-5.3-Flash，5 指标 + pass/路由/成本，报告 `backend/eval/reports/2026-10-27-comparison.md`）；跨裁判分数不可直接比较，旧裁判时代的分数只保留双图同裁判对比（M7 表）。相对旧基线，本轮 recall 持平、faithfulness +0.013、路由 98%→100%、token/延迟双降；pass 率 90%（5 条未通过：q017 答非所问、q019/q050 幻觉、q039 少召回一篇、q034 证据不足）；其中只有 q034 是新增的 context_recall / answer_coverage 才抓出来的——它在旧口径的 recall / faithfulness / relevancy 上全部达标，这正是补指标的意义。（q050 的题面已于 2026-12-02 改写为量子计算负样本：原题依赖一篇编码损坏的笔记，该笔记一旦删除题目即失效；此处的失败项对应旧题面。）
 >
 > 门禁：`python eval/eval_gate.py` 读最新摘要按 7 项阈值判定，exit 0/1 直接用于 CI 阻断；本地已验证「放行达标」与「拦住人为回退」两条路径。
+>
+> **该基线已过期**：10-27 之后落地的 M7 多 Agent、联网 Search/Fetch 重写、来源卡片、PDF OCR、写入审批都没有被这份基线验证过，门禁绿只说明「没跌破一个月前的数字」。语料已于 2026-12-02 从 20 篇扩到 55 篇（约 43 万字 / 587 chunk），换基线需先出新 golden set 并重跑全量，见 `docs/agentic-rag-upgrade/待做清单.md` 第一节。
 
 ### 2026-11-28 联网来源卡片与 PDF OCR 验收
 
@@ -112,7 +114,7 @@ flowchart TD
 | AI 编排 | LangGraph 0.2.x（编排器 + 4 专职子 Agent / ReAct / 三查 / HITL / checkpoint / 双图回退开关）· LangChain |
 | 模型 | DeepSeek-V4-flash（Agent 推理，显式关思考）· qwen3.7-text-embedding（向量化）· GLM-5.3-Flash（独立评估裁判，JSON mode + 坏输出容错） |
 | 数据 | FAISS（向量索引 + 混合检索）· SQLite |
-| 生态 | FastMCP 3.x（MCP Server）· DeepSeek Search/Fetch（联网主通道，Tavily 可回滚）· Langfuse（可观测）· pytest（后端 540 用例）· Vitest（前端 258 用例） |
+| 生态 | FastMCP 3.x（MCP Server）· DeepSeek Search/Fetch（联网主通道，Tavily 可回滚）· Langfuse（可观测）· pytest（后端 643 用例）· Vitest（前端 286 用例） |
 
 ## 🚀 快速开始
 
@@ -212,6 +214,7 @@ python scripts/verify_web_search.py           # 联网 provider 与降级链路 
 python scripts/verify_multi_agent_skeleton.py # 多 Agent 骨架真实链路（SSE 契约 + 跨轮隔离）
 python scripts/verify_m73_specialists.py      # 专职子 Agent 全流程（联网路由 + 写入审批/拒绝）
 python scripts/probe_intent_boundary.py       # 意图边界用例集路由准确率（14 条 × N 轮）
+python scripts/import_corpus.py --dry-run     # 评测语料：抓 eval/corpus_sources.json 的公开技术文档（不加 --apply 只报告不写库）
 python eval/run_eval.py                       # 50 条评测集新旧对比（recall/裁判/延迟/token）
 python eval/eval_gate.py                      # 回归门禁：校验最新基线摘要是否达标（CI 同款，exit 0/1）
 python eval/ablation_runner.py                # 7 组消融（默认 --skip-judge，只比 recall/路由/延迟/token）

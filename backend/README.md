@@ -60,7 +60,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 .venv\Scripts\python.exe scripts/migrate_note_links.py
 ```
 
-当前后端测试基线：**540 passed**（2026-11-28）。
+当前后端测试基线：**643 passed**（2026-12-02）。
 
 `/api/agent/chat/stream` 在 `final_answer` 后按需发送 `sources`（联网来源）与 `visual_evidence`（视觉原图）SSE 事件；历史助手消息返回相同数组。来源保存端点不重新抓取网页，重复请求由 `agent:{session_id}:source:{source_id}` 幂等键返回同一篇笔记。
 
