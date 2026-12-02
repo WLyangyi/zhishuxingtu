@@ -41,7 +41,6 @@
     "id": "v2-q002",
     "category": "set_enum",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -74,7 +73,8 @@
     "seed_docs": [
       "大模型网关详解：多模型路由、Fallback、限流与成本控制"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "枚举完整性三次跑出 100%/40%/20%，属翻转题，按政策归 full 层看均值"
   },
   {
     "id": "v2-q003",

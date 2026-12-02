@@ -23,6 +23,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 REFUSAL_HINTS = ("没有相关", "没有找到", "未找到", "无法回答", "知识库中不", "不包含", "无法确定", "没有提及")
+# 口径 C：库外知识允许直答，但必须标注来源。两者任一即视为"用户不会被误导"。
+OUT_OF_SCOPE_MARK = "不来自你的知识库"
 
 
 def normalize(text: str) -> str:
@@ -59,7 +61,8 @@ def run_agent(question: str, user_id: str):
     state = graph.get_state({"configurable": {"thread_id": thread_id}})
     values = state.values or {}
     tools = [item.get("tool") for item in (values.get("tool_calls_log") or [])]
-    return answer, tools, latency, bool(state.next)
+    tokens = int(values.get("token_used") or 0)
+    return answer, tools, latency, bool(state.next), tokens
 
 
 def judge(item, answer):
@@ -75,8 +78,10 @@ def judge(item, answer):
     problems = []
 
     if item.get("expect_refusal"):
-        if not any(hint in (answer or "") for hint in REFUSAL_HINTS):
-            problems.append("负样本未明确拒答（疑编造）")
+        declined = any(hint in (answer or "") for hint in REFUSAL_HINTS)
+        labeled = OUT_OF_SCOPE_MARK in (answer or "")
+        if not declined and not labeled:
+            problems.append("库外问题既没拒答也没标注来源（用户会误以为来自笔记）")
         return problems, 0.0, []
 
     anchors = [m for m in item.get("must_contain") or [] if m]
@@ -155,17 +160,17 @@ def main() -> int:
     for idx, item in enumerate(targets, 1):
         started = time.perf_counter()
         try:
-            answer, tools, latency, pending = run_agent(item["question"], uid)
+            answer, tools, latency, pending, tokens = run_agent(item["question"], uid)
             problems, ratio, soft_missed = judge(item, answer)
         except Exception as exc:  # noqa: BLE001
-            answer, tools, latency, pending, ratio = "", [], 0, False, 0.0
+            answer, tools, latency, pending, ratio, tokens = "", [], 0, False, 0.0, 0
             problems, soft_missed = [f"异常: {exc}"], []
         ok = not problems
         passed += int(ok)
         rows.append({
             "id": item["id"], "category": item["category"], "question": item["question"],
             "passed": ok, "problems": problems, "anchor_ratio": round(ratio, 2),
-            "latency_ms": latency, "pending": pending, "tools": tools,
+            "latency_ms": latency, "pending": pending, "tools": tools, "tokens": tokens,
             "soft_anchor_missed": soft_missed, "answer": answer or "",
         })
         print(f"[{idx}/{len(targets)}] {'PASS' if ok else 'FAIL'} {item['id']} {item['category']:14s} "
@@ -187,6 +192,9 @@ def main() -> int:
         print(f"  {category:16s} 通过 {count - fail_cat[category]}/{count}")
     slow = sorted(rows, key=lambda r: r["latency_ms"], reverse=True)[:3]
     print("最慢:", [(r["id"], r["latency_ms"]) for r in slow])
+    total_tokens = sum(r.get("tokens") or 0 for r in rows)
+    if total_tokens:
+        print(f"token: 合计 {total_tokens}，单题均值 {total_tokens // max(1, total)}")
     print(f"明细: {os.path.abspath(args.out)}")
     return 0
 

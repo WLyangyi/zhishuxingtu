@@ -1,0 +1,97 @@
+[
+  {
+    "id": "v2-q056",
+    "category": "refusal_negative",
+    "question": "MySQL 的 undo log 版本链是怎么回收的？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 28552,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "tokens": 43633,
+    "soft_anchor_missed": [],
+    "answer": "知识库中未找到相关信息。\n\n我做了三轮检索（关键词分别覆盖「undo log 版本链 回收 purge」「Read View 活跃事务 MVCC 可见性」「undo log 回滚日志 事务 MVCC 快照读」「InnoDB 事务隔离级别 事务原理」），命中的笔记主要是：\n\n- 《MySQL索引详解》《MySQL索引失效场景总结》——只涉及索引结构与失效场景，没有 undo log / MVCC 内容\n- 其余命中均为 AI Agent、Claude Code、MCP、Docker 等无关主题\n\n也就是说，你的知识库里目前没有关于 **undo log 版本链回收机制**（purge 线程、Read View 与活跃事务对回收的约束）的笔记，我无法基于笔记给出带来源的答案，也不会凭空编造。\n\n如果你希望这个问题有据可查，可以：\n1. 让我用联网搜索获取 MySQL 官方文档/权威资料中的说明（需要你确认）；\n2. 或者把相关内容整理成笔记后再来提问——写入操作请在对话中单独发起（例如：\"把……保存为笔记\"），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q057",
+    "category": "refusal_negative",
+    "question": "Java 的 ZGC 停顿目标该怎么设？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 22623,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "tokens": 47369,
+    "soft_anchor_missed": [],
+    "answer": "知识库中未找到相关信息。\n\n我用了多组关键词检索（“ZGC 停顿目标 MaxGCPauseMillis 设置”“Java 垃圾回收器 ZGC 参数调优”“ZGC 分代 低延迟 垃圾回收器”“JVM 调优 GC 停顿时间 堆内存”），返回的笔记都是 AI/Agent、RAG、缓存、Kafka 等主题，没有一篇涉及 ZGC 或 JVM GC 调优。唯一沾边的是《Agent Skills 是什么？和 Prompt、MCP 到底差在哪？》里出现过 `jvm-runtime-diagnosis` 这个 skill 示例（含“频繁 Full GC”“服务 OOM 了怎么排查”等触发语），但它只是示例配置，不含任何 ZGC 参数或停顿目标设置的内容。\n\n因此，关于“ZGC 停顿目标该怎么设”，我无法基于你的知识库给出有来源的答案，也不会凭空编造。\n\n如果你需要，可以：\n1. 让我用联网搜索查 ZGC 停顿目标（`-XX:MaxGCPauseMillis`）的官方建议与适用场景；\n2. 或者你先在知识库中补充 JVM/GC 相关笔记，我再基于笔记作答。\n\n另外提醒：如果你想把这次的结论沉淀下来，写入操作请在对话中单独发起（例如：“把……保存为笔记”），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q058",
+    "category": "refusal_negative",
+    "question": "Go 的 pprof 火焰图怎么看内存分配？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 20956,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "tokens": 44799,
+    "soft_anchor_missed": [],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了三组关键词检索（\"Go pprof 火焰图 内存分配\"、\"pprof alloc_space inuse_space 内存 profile\"、\"Go 性能分析 火焰图 内存泄漏 排查\"、\"go tool pprof 采样 heap goroutine 调优\"），返回的笔记全部是 AI/LLM 相关主题（Agent 记忆系统、上下文工程、Agent Skills、GraphRAG、可观测性 Trace 等）以及一篇 Docker 实战笔记，没有任何一篇涉及 Go 的 pprof、火焰图或内存分配分析。\n\n因此，关于你问的\"Go pprof 火焰图怎么看内存分配\"，我无法基于知识库作答，也不会凭空编造内容。\n\n如果你希望得到答案，有两个选择：\n1. 我可以联网搜索最新的 Go 官方文档与社区实践，为你整理 alloc_space / alloc_objects / inuse_space / inuse_objects 的区别、`go tool pprof -http` 获取方式，以及火焰图读图要点（宽度=占比、自顶向下找热点、区分 flat/cum 等）。\n2. 如果你手头有相关笔记但没被检索到，可以告诉我笔记标题或关键词，我再定向检索一次。\n\n需要我联网查吗？"
+  },
+  {
+    "id": "v2-q059",
+    "category": "refusal_negative",
+    "question": "Istio 的流量镜像怎么做灰度发布？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 21452,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "tokens": 48004,
+    "soft_anchor_missed": [],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了三组关键词检索（“Istio 流量镜像 mirror 灰度发布”“VirtualService mirrorPercentage 配置”“Istio 服务网格 流量治理 金丝雀发布”“Kubernetes 网关 路由 权重 灰度 流量切分”），命中的笔记都是 AI/大模型、RAG、Kafka、Docker、Claude Code 等主题，没有任何一篇涉及 Istio、VirtualService、流量镜像或服务网格灰度发布。\n\n与“灰度”沾边的只有两篇，但都不是 Istio 流量镜像：\n- 《大模型网关详解：多模型路由、Fallback、限流与成本控制》——提到“新模型上线后效果漂移 → 灰度、A/B、固定评测集回归”，属于模型侧的灰度策略，不涉及 Istio。\n- 《AI 应用评测体系：从 Golden Set 构建到线上灰度闭环》——讲的是 AI 应用放量前的评测闭环，同样与 Istio 无关。\n\n因此，关于 Istio 流量镜像的配置要点（VirtualService 的 `mirror` / `mirrorPercentage`）以及它与灰度发布结合的流程与注意事项，我无法基于你的知识库作答，也不会凭空编造。\n\n如果你需要，我可以：\n1. 联网搜索 Istio 官方文档中流量镜像（Traffic Mirroring / Shadowing）的最新配置说明，再据此回答；\n2. 或者你先在知识库中补充相关笔记，我再基于笔记做检索与关联分析。\n\n另外提醒：如果你想把这次讨论整理成笔记，写入操作请在对话中单独发起（例如：“把 Istio 流量镜像灰度发布要点保存为笔记”），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q060",
+    "category": "refusal_negative",
+    "question": "Terraform 的状态锁怎么避免并发修改？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 22703,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "tokens": 43832,
+    "soft_anchor_missed": [],
+    "answer": "知识库中未找到相关信息。\n\n我检索了「Terraform 状态锁 / 并发修改」「Terraform state lock 远程后端 DynamoDB」「Terraform 基础设施即代码 状态文件」「分布式锁 乐观锁 并发控制」等关键词，返回的笔记都是 AI Agent、Claude Code、缓存、Kafka、RAG 等主题，没有任何一篇涉及 Terraform、state 文件或状态锁机制。\n\n因此，关于「Terraform 状态锁如何避免并发修改」的机制原理与实践做法，我无法基于你的知识库作答，也不会凭空编造。\n\n可选做法：\n1. 如果你希望我给出通用技术解释（不引用笔记），可以明确说「不用查知识库，直接讲」，我再基于公开知识回答；\n2. 如果你需要权威、最新的说明，我可以联网搜索 HashiCorp 官方文档（state locking / backend 配置）后作答；\n3. 如果你手上有相关笔记但可能标题不含「Terraform」，可以告诉我大致标题或标签，我再定向检索。\n\n另外提醒：如果你想把这次查到的内容整理成笔记，写入操作请在对话中单独发起（例如：「把 Terraform 状态锁机制保存为笔记」），我会交给写入助手处理。"
+  }
+]
