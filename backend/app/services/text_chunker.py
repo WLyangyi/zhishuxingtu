@@ -196,3 +196,22 @@ class RecursiveChunker:
             c.total_chunks = total
 
         return result_chunks
+
+
+def build_chunker() -> "RecursiveChunker":
+    """按当前配置构造分块器。
+
+    工具侧（search_notes 取命中片段）与写入侧（embed_chunks）必须用同一套参数，
+    否则"命中的块"和"展示的块"对不上——这正是长文答案取不到的原因之一。
+    """
+    from app.core.config import settings
+
+    return RecursiveChunker(
+        max_chunk_size=getattr(settings, "MAX_CHUNK_SIZE", 800),
+        overlap_ratio=getattr(settings, "OVERLAP_RATIO", 0.5),
+        min_chunk_size=getattr(settings, "MIN_CHUNK_SIZE", 50),
+        chunk_by_divider=getattr(settings, "CHUNK_BY_DIVIDER", True),
+        chunk_by_heading=getattr(settings, "CHUNK_BY_HEADING", True),
+        chunk_by_paragraph=getattr(settings, "CHUNK_BY_PARAGRAPH", True),
+        chunk_by_sentence=getattr(settings, "CHUNK_BY_SENTENCE", True),
+    )

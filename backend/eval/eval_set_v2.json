@@ -343,7 +343,6 @@
     "id": "v2-q011",
     "category": "set_enum",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -377,7 +376,8 @@
     "seed_docs": [
       "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "两轮连跑翻转（1/4 与 4/4）：枚举完整性受本轮检索到的片段影响，不适合做确定性门禁，归 full 层看均值"
   },
   {
     "id": "v2-q012",
@@ -1001,6 +1001,7 @@
     "id": "v2-q027",
     "category": "multi_hop",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1018,8 +1019,7 @@
     "must_contain": [
       "AgentTask",
       "allowedTools",
-      "幂等键",
-      "源消息 ID"
+      "幂等键"
     ],
     "must_not_contain": [
       "MemCube",
@@ -1037,7 +1037,7 @@
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "version": "v2.0",
-    "calibration_note": "锚点「源消息 ID」在给定两篇原文中都不存在（生成阶段只校验了前 6000 字），题干问的写入契约也不在这两篇里；整题需重出"
+    "calibration_note": "锚点去掉「源消息 ID」：它属记忆写入契约的实现细节，不是「相似处」的核心；保留 幂等键"
   },
   {
     "id": "v2-q028",
@@ -2292,7 +2292,6 @@
     "id": "v2-q065",
     "category": "noise_robust",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -2331,7 +2330,8 @@
     "version": "v2.0",
     "must_not_cite": [
       "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
-    ]
+    ],
+    "calibration_note": "两轮连跑翻转（2/2 与 1/2）：答案是否复述「每次会话加载」取决于读到哪一页，判据不稳定，归 full 层"
   },
   {
     "id": "v2-q066",

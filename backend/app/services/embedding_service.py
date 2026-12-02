@@ -4,7 +4,7 @@ import requests
 import numpy as np
 from typing import List, Optional, Tuple
 from app.core.config import settings
-from app.services.text_chunker import RecursiveChunker, TextChunk
+from app.services.text_chunker import RecursiveChunker, TextChunk, build_chunker
 
 
 class EmbeddingService:
@@ -21,15 +21,8 @@ class EmbeddingService:
         if not self._available:
             self._check_api()
 
-        self.chunker = RecursiveChunker(
-            max_chunk_size=getattr(settings, 'MAX_CHUNK_SIZE', 800),
-            overlap_ratio=getattr(settings, 'OVERLAP_RATIO', 0.5),
-            min_chunk_size=getattr(settings, 'MIN_CHUNK_SIZE', 50),
-            chunk_by_divider=getattr(settings, 'CHUNK_BY_DIVIDER', True),
-            chunk_by_heading=getattr(settings, 'CHUNK_BY_HEADING', True),
-            chunk_by_paragraph=getattr(settings, 'CHUNK_BY_PARAGRAPH', True),
-            chunk_by_sentence=getattr(settings, 'CHUNK_BY_SENTENCE', True)
-        )
+        # 统一走 build_chunker：工具侧取"命中片段"用同一套参数，否则两边分块对不上
+        self.chunker = build_chunker()
     
     def _check_api(self):
         api_key = getattr(settings, 'DASHSCOPE_API_KEY', '')

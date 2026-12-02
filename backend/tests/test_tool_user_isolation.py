@@ -162,3 +162,24 @@ def test_get_note_clamps_bad_offset(db, as_user):
 
     payload = json.loads(search_tools.get_note.func(note_id="n5", offset="不是数字"))
     assert payload["offset"] == 0
+
+
+def test_search_notes_returns_matched_chunk_not_doc_head(db, monkeypatch, as_user):
+    """答案在长文第 4000 字附近时，snippet 必须给到那一段，而不是永远给开头。
+
+    向量在 chunk 上检索、笔记却只能给前 300 字，是长文题答不出来的直接原因
+    （评测里 q043 的答案在 4130 字处，模型只看到无关开头）。
+    """
+    # 用带换行的真实段落：无分隔符的超长单段会触发分块器的另一种边角行为
+    filler = "\n\n".join(f"第 {i} 段：无关的背景说明，讲的是别的东西。" for i in range(200))
+    answer = "AutoCompact 的触发线是有效窗口的百分之九十二。"
+    body = filler + answer + "后续内容。"
+    db.add(Note(id="n6", title="长文上下文", content=body, user_id="u1"))
+    db.commit()
+    _patch_search(monkeypatch, [db.get(Note, "n6")])
+    as_user("u1")
+
+    payload = json.loads(search_tools.search_notes.func(query="AutoCompact 触发线是多少", top_k=1))
+
+    assert "百分之九十二" in payload[0]["snippet"]
+    assert payload[0]["chunk_index"] is not None

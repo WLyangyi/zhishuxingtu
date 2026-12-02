@@ -1,10 +1,37 @@
 import json
+import re
 
 from langchain_core.tools import tool
 
-SNIPPET_LEN = 300
+SNIPPET_LEN = 600
 NOTE_BODY_LEN = 2000
 NOTE_MAX_PAGES = 3
+
+
+def _bigrams(text: str) -> set:
+    clean = re.sub(r"[\s\W_]+", "", text or "").lower()
+    return {clean[i:i + 2] for i in range(max(0, len(clean) - 1))}
+
+
+def _best_chunk(note, query: str):
+    """在笔记内部挑与查询最贴近的块，作为返回给模型的片段。
+
+    为什么不能直接截前 300 字：向量是在 chunk 上检索的，笔记却只能给开头——命中
+    第 5000 字附近的段落时，模型看到的是一段无关的开头（实测答案在 4130 字处的题
+    因此答不出来）。这里用同一套分块器重切，再按查询二元组重合度挑块，纯本地计算。
+    """
+    from app.services.text_chunker import build_chunker
+
+    chunks = build_chunker().chunk(note.id, note.title or "", note.content or "")
+    if not chunks:
+        return None, 0
+    query_grams = _bigrams(query)
+    scored = [
+        (len(_bigrams(chunk.content) & query_grams), -chunk.chunk_index, chunk)
+        for chunk in chunks
+    ]
+    best = max(scored, key=lambda item: (item[0], item[1]))[2]
+    return best, len(chunks)
 # 检索条数上限：模型可能被诱导传 top_k=99999，实测会让单次检索拖到 12 秒
 # 并耗尽步数预算。上限按"够用即止"取 20，超出的按 20 处理而不是报错——
 # 让工具在恶意参数下退化成"正常检索"，而不是整轮失败。
@@ -61,8 +88,15 @@ def search_notes(query: str, top_k: int = 5) -> str:
         for n, _score, origin in expand_with_linked_notes(db, notes):
             if (n.user_id or "") != user_id:
                 continue
-            content = (n.content or "")[:SNIPPET_LEN]
+            chunk, chunk_total = _best_chunk(n, query)
+            if chunk is not None:
+                content = chunk.content[:SNIPPET_LEN]
+            else:
+                content = (n.content or "")[:SNIPPET_LEN]
             item = {"id": n.id, "title": (n.title or "")[:100], "snippet": content}
+            if chunk is not None:
+                item["chunk_index"] = chunk.chunk_index
+                item["chunk_total"] = chunk_total
             if origin == INBOUND_MARK:
                 item["via"] = "link"
             elif origin:

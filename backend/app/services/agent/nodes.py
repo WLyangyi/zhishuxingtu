@@ -27,6 +27,7 @@ from app.services.agent.config import (
     CORE_INTENT_ENABLED,
     MAX_HISTORY_MESSAGES,
     MAX_ITERATIONS,
+    MAX_NOTE_READS_PER_TURN,
     MAX_SEARCHES_PER_TURN,
     MAX_TOOL_FAILURES,
     TOKEN_BUDGET,
@@ -629,6 +630,15 @@ def execute_tool(state: AgentState) -> Dict[str, Any]:
                         f"本轮检索次数已达上限({MAX_SEARCHES_PER_TURN} 次),"
                         "请基于已有结果作答;需要细节时用 get_note 按 id 取全文。"
                     )
+                # 分页读取会诱发"一直翻到底"：实测一道跨两篇长文的题读了 6 页仍未作答、
+                # 步数耗尽。读取同样要设上限，超限后逼模型用已有材料成稿。
+                if not dup_reason and name == "get_note":
+                    reads = sum(1 for lg in tool_log if lg.get("tool") == "get_note")
+                    if reads >= MAX_NOTE_READS_PER_TURN:
+                        dup_reason = (
+                            f"本轮读取次数已达上限({MAX_NOTE_READS_PER_TURN} 次),"
+                            "请立即基于已读内容作答,不要再翻页;缺的细节可在答案里注明未覆盖。"
+                        )
                 if dup_reason:
                     result = json.dumps({"error": dup_reason}, ensure_ascii=False)
                     status = "error"
