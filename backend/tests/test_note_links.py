@@ -266,3 +266,60 @@ def test_note_detail_and_list_read_links_from_table(api):
 
     items = client.get("/api/notes").json()["data"]["items"]
     assert next(item for item in items if item["id"] == source_id)["linked_note_ids"] == ["target"]
+
+
+def test_delete_note_removes_only_its_own_chunks(api, monkeypatch):
+    """删一篇笔记只能删它自己的分块，不能清库。
+
+    历史 bug：delete_note 先调 remove_vector(note_id)（reverse_map 的键是
+    `{note_id}_chunk_N`，匹配不到、等于空转），再调 adapter.clear()（原生分支
+    重建空索引）——删一篇笔记清空整个向量库。
+    """
+    client, db = api
+    note_id = client.post("/api/notes", json={"title": "待删", "content": "正文"}).json()["data"]["id"]
+
+    calls = []
+
+    class FakeAdapter:
+        def remove_note_chunks(self, nid):
+            calls.append(("chunks", nid))
+            return 2
+
+        def clear(self):
+            raise AssertionError("delete_note 不应调用 clear()：会重建空索引")
+
+    class FakeStore:
+        def remove_vector(self, nid):
+            raise AssertionError("remove_vector 只认整篇 id，删不掉分块")
+
+        def remove_note_vectors(self, nid):
+            calls.append(("vectors", nid))
+            return 2
+
+    monkeypatch.setattr("app.api.routes.notes.get_vector_store", lambda: FakeStore())
+    monkeypatch.setattr("app.api.routes.notes.get_vector_store_adapter", lambda: FakeAdapter())
+
+    assert client.delete(f"/api/notes/{note_id}").status_code == 200
+    assert calls == [("chunks", note_id)]
+
+
+def test_delete_note_falls_back_to_prefix_removal(api, monkeypatch):
+    """没有 adapter 时退到 store 的前缀删除，而不是整库清空。"""
+    client, db = api
+    note_id = client.post("/api/notes", json={"title": "待删2", "content": "正文"}).json()["data"]["id"]
+
+    calls = []
+
+    class FakeStore:
+        def remove_note_vectors(self, nid):
+            calls.append(("vectors", nid))
+            return 1
+
+        def clear(self):
+            raise AssertionError("不应调用 clear()")
+
+    monkeypatch.setattr("app.api.routes.notes.get_vector_store", lambda: FakeStore())
+    monkeypatch.setattr("app.api.routes.notes.get_vector_store_adapter", lambda: None)
+
+    assert client.delete(f"/api/notes/{note_id}").status_code == 200
+    assert calls == [("vectors", note_id)]

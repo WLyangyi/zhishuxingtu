@@ -253,8 +253,15 @@ async def delete_note(
     vector_store_adapter = get_vector_store_adapter()
     if vector_store:
         try:
-            vector_store.remove_vector(note_id)
-            vector_store_adapter.clear()
+            # 只删这篇笔记的分块。不能调 adapter.clear()：原生分支会重建空索引，
+            # 等于删一篇笔记清空整个向量库；remove_vector(note_id) 也删不掉任何东西，
+            # 因为 reverse_map 的键是 `{note_id}_chunk_N`。
+            if vector_store_adapter:
+                removed = vector_store_adapter.remove_note_chunks(note_id)
+            else:
+                removed = vector_store.remove_note_vectors(note_id)
+            if removed:
+                print(f"Removed {removed} chunks for note {note_id}")
         except Exception as e:
             print(f"Failed to remove vector for note {note_id}: {e}")
     
