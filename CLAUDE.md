@@ -89,7 +89,7 @@ npm run test:run
 - **MCP Server**: `backend/app/services/mcp_server.py` - 知识库 MCP 化（`/mcp` 端点，API Key 认证，与 agent 共享只读/写入工具；`web_fetch` 仅 Agent 可用，不暴露 MCP）
 - **AI 问答**: `backend/app/services/rag_chain.py` - RAG 检索 + 流式输出（agent 降级 fallback）
 - **向量检索**: `backend/app/services/vector_store.py` - FAISS 向量索引 + 混合检索
-- **评估体系**: `backend/eval/` + `services/llm/judge_metrics.py` - 50 条主 eval set（含 `expected_intent` 标注）+ 14 条意图边界用例 + 独立 5 条联网专项；默认 GLM 独立裁判（qwen 可回退、坏输出容错）+ 延迟/token/路由准确率口径（`run_eval.py` 新旧对比，报告在 `eval/reports/`）。题集用 `relevant_docs`（title + source_url）稳定引用，语料由 `eval/corpus_sources.json` + `scripts/import_corpus.py` 重建（当前 55 篇 / 587 chunk），`eval_runs.judge_status` 区分裁判失败与不适用；门禁基线 `2026-10-27` 已过期，换基线须重跑全量
+- **评估体系**: `backend/eval/` + `services/llm/judge_metrics.py` - 两代题库并存：v1 50 条主集（含 `expected_intent`）+ v2 72 题/10 类（`eval_set_v2.json`）+ 14 条意图边界 + 独立 5 条联网专项；默认 GLM 独立裁判（qwen 可回退、坏输出容错）+ 延迟/token/路由准确率口径。题集用 `relevant_docs`（title + source_url）稳定引用，语料由 `eval/corpus_sources.json` + `scripts/import_corpus.py` 重建（当前 56 篇 / 588 chunk，另有 4 份自造 PDF 语料覆盖 OCR 与表格），`eval_runs.judge_status` 区分裁判失败与不适用。**质量门禁已切到 v2 三层**（retrieval / core / adversarial，`eval_gate_v2.py` + `baseline-index-v2.json`），v1 的 `2026-10-27` 基线已标 legacy，仅作历史对照
 - **智能导入 ASR**: `douyin_service.py` 解析抖音口令/短链（无头 Edge 拦截 `aweme/detail` API 拿无水印地址，yt-dlp cookie 兜底）+ `asr_service.py` 统一门面（DeepSeek 切片主用 / SenseVoice 静音分段兜底）；`POST /import/douyin` 复用 SSE 任务链路
 - **Prompt 系统**: PromptLab + Skill Chain + Few-Shot 学习
 
