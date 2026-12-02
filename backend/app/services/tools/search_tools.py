@@ -4,6 +4,7 @@ from langchain_core.tools import tool
 
 SNIPPET_LEN = 300
 NOTE_BODY_LEN = 2000
+NOTE_MAX_PAGES = 3
 # 检索条数上限：模型可能被诱导传 top_k=99999，实测会让单次检索拖到 12 秒
 # 并耗尽步数预算。上限按"够用即止"取 20，超出的按 20 处理而不是报错——
 # 让工具在恶意参数下退化成"正常检索"，而不是整轮失败。
@@ -73,10 +74,12 @@ def search_notes(query: str, top_k: int = 5) -> str:
 
 
 @tool
-def get_note(note_id: str) -> str:
-    """按 id 获取单篇笔记的完整内容(前 2000 字,超长标注'已截断')。
+def get_note(note_id: str, offset: int = 0) -> str:
+    """按 id 读取笔记正文的分页窗口（单次最多 2000 字）。
 
     note_id 通常来自 search_notes 返回的 id 字段。
+    长文只看开头会漏掉后段的答案：返回体里的 next_offset 字段指示下一段的起点，
+    需要继续读时带上 offset 再调用一次；next_offset 为 null 表示已到文末。
     """
     from app.db.session import SessionLocal
     from app.models.note import Note
@@ -95,8 +98,31 @@ def get_note(note_id: str) -> str:
         if not n:
             return json.dumps({"error": "未找到该笔记"}, ensure_ascii=False)
         content = n.content or ""
-        truncated = len(content) > NOTE_BODY_LEN
-        body = content[:NOTE_BODY_LEN] + ("\n[已截断,可追问摘要]" if truncated else "")
-        return json.dumps({"id": n.id, "title": n.title, "content": body}, ensure_ascii=False)
+        total = len(content)
+        try:
+            start = max(0, int(offset))
+        except (TypeError, ValueError):
+            start = 0
+        end = min(total, start + NOTE_BODY_LEN)
+        body = content[start:end]
+        next_offset = end if end < total else None
+        suffix = ""
+        if next_offset is not None:
+            suffix = f"\n[本段 {start}-{end} 字，全文 {total} 字；用 offset={next_offset} 续读]"
+        # 长文分页容易被"一直往下读"拖死：实测一条题连读 7 页仍未作答、步数耗尽。
+        # 读到第 3 页就给个明确出口，把决定权交回模型（先答已读部分，或换更准的检索词）。
+        if start >= NOTE_BODY_LEN * NOTE_MAX_PAGES:
+            suffix += "\n[已连读 3 页：请现在基于已读内容作答，或改用更精确的检索词，不要再续读]"
+        return json.dumps(
+            {
+                "id": n.id,
+                "title": n.title,
+                "content": body + suffix,
+                "offset": start,
+                "total": total,
+                "next_offset": next_offset,
+            },
+            ensure_ascii=False,
+        )
     finally:
         db.close()

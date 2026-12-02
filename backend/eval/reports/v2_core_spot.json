@@ -1,0 +1,51 @@
+[
+  {
+    "id": "v2-q027",
+    "category": "multi_hop",
+    "question": "多 Agent 协作里，任务契约要写清哪些内容？这和 Agent 记忆的写入契约有什么相通之处？",
+    "passed": false,
+    "problems": [
+      "锚点命中 0/2，缺: ['源消息 ID', '幂等键']"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 18805,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "get_note",
+      "get_note",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "get_note",
+      "get_note"
+    ],
+    "soft_anchor_missed": [
+      "AgentTask",
+      "allowedTools"
+    ],
+    "answer": "检索到以下相关笔记,但未能在限定步数内整理出完整答案:\n- AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册\n- 多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复\n- AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计\n- Claude Code 使用指南：配置、工作流与进阶技巧\n- Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+  },
+  {
+    "id": "v2-q043",
+    "category": "conditional",
+    "question": "Claude Code 里 AutoCompact 的触发线是怎么从模型窗口一步步算出来的？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 1.0,
+    "latency_ms": 19767,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "get_note",
+      "get_note",
+      "get_note"
+    ],
+    "soft_anchor_missed": [],
+    "answer": "已找到完整推导链，来源笔记《Claude Code 上下文管理详解：窗口预算、压缩与长任务治理》。\n\n## 从模型窗口到 AutoCompact 触发线的逐步推导\n\n**第 1 步：确定模型窗口容量 `modelWindow`**\n即模型本身的上下文窗口（例如 200K）。\n\n**第 2 步：扣除摘要输出预留，得到有效窗口**\n```\nreservedForSummary = min(maxOutputTokens, 20_000)\neffectiveWindow = modelWindow - reservedForSummary\n```\n- 摘要输出预留取 `maxOutputTokens` 与 20,000 的较小值；源码注释提到摘要 p99.99 约 17.3K，所以 20K 上限能覆盖这类极端输出。\n- 注意：`getEffectiveContextWindowSize()` **只**扣除摘要输出预留；System Prompt、规则、消息历史、工具结果已经包含在实际 Token 使用量里，不在这个函数里逐项扣除。\n\n**第 3 步：在有效窗口上再留 13K 缓冲带，得到 AutoCompact 触发线**\n```\nautoCompactThreshold = effectiveWindow - 13_000\n```\n`AUTOCOMPACT_BUFFER_TOKENS = 13,000` 的作用是让压缩在仍有余量时提前启动，而不是等到窗口真的塞满。\n\n**第 4 步：由 AutoCompact 线继续下推预警线与错误线**\n```\nwarningThreshold = autoCompactThreshold - 20_000\nerrorThreshold   = autoCompactThreshold - 20_000\nblockingLimit    = effectiveWindow - 3_000\n```\n- `WARNING_THRESHOLD_BUFFER_TOKENS = 20,000`（请求前预警，提示可手动 `/compact`）\n- `ERROR_THRESHOLD_BUFFER_TOKENS = 20,000`（标记进入危险区；观察到的版本中两者阈值相同，Token 触发点一致，不代表两个独立区间）\n- `MANUAL_COMPACT_BUFFER_TOKENS = 3,000`（手动压缩的最小安全余量，对应阻塞线）\n\n**第 5 步：请求发出前按顺序比较当前占用**\n```\nif currentUsageEstimate >= warningThreshold:    → 给出上下文预警\nif currentUsageEstimate >= autoCompactThreshold: → 触发 AutoCompact\nif currentUsageEstimate >= blockingLimit:        → 阻止新请求，要求手动 compact 或重置\n```\n（该链路默认按 AutoCompact 开启理解；若 AutoCompact 关闭，warning / error 会退回以有效窗口为基准。）\n\n## 代入 200K 窗口的数值示例\n- 有效窗口 = 200K − 20K = **180K**\n- AutoCompact 触发线 = 180K − 13K = **167K**\n- 预警线 / 错误线 = 167K − 20K = **147K**\n- 阻塞线 = 180K − 3K = **177K**\n\n## 两个容易混淆的数字\n- `reservedForSummary = min(maxOutputTokens, 20000)`：负责**预留摘要输出空间**（对应摘要 p99.99 ≈ 17.3K）。\n- `AUTOCOMPACT_BUFFER_TOKENS = 13K`：只是 AutoCompact 的**提前触发缓冲带**，不承担摘要输出预算。\n\n这样设计的好处是可预测：模型窗口从 200K 扩到 500K 时，摘要侧输出预算不会跟着等比例膨胀。\n\n⚠️ 笔记特别说明：这些阈值来自 Claude Code 2.1.x 附近的非公开源码材料与社区整理（社区提取的源码镜像），**不属于官方稳定接口**，后续版本可能调整。\n\n来源笔记：《Claude Code 上下文管理详解：窗口预算、压缩与长任务治理》"
+  }
+]

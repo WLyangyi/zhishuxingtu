@@ -113,6 +113,7 @@ def main() -> int:
     ap.add_argument("--set", default="eval/eval_set_v2.json")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--category", default="", help="只跑指定类目，逗号分隔（校准时用）")
+    ap.add_argument("--id", default="", help="只跑指定题号，逗号分隔（spot check 用）")
     ap.add_argument("--user-id", default="")
     ap.add_argument("--out", default="eval/reports/v2_core_check.json")
     args = ap.parse_args()
@@ -143,6 +144,9 @@ def main() -> int:
     wanted = {c.strip() for c in args.category.split(",") if c.strip()}
     if wanted:
         targets = [item for item in targets if item.get("category") in wanted]
+    wanted_ids = {i.strip() for i in args.id.split(",") if i.strip()}
+    if wanted_ids:
+        targets = [item for item in targets if item["id"] in wanted_ids]
     if args.limit:
         targets = targets[: args.limit]
 

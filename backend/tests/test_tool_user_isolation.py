@@ -125,3 +125,40 @@ def test_graph_neighbors_checks_ownership(db, as_user):
     payload = json.loads(graph_tools.get_graph_neighbors.func(note_id="n2"))
     assert "error" in payload
     assert payload["neighbors"] == []
+
+
+def test_get_note_pages_long_body(db, as_user):
+    """长文必须能按 offset 续读：2000 字截断会让 4 万字的笔记后半段永远读不到。"""
+    body = "开头" * 1200 + "关键结论在这里" + "结尾" * 1200
+    db.add(Note(id="n3", title="长文", content=body, user_id="u1"))
+    db.commit()
+    as_user("u1")
+
+    first = json.loads(search_tools.get_note.func(note_id="n3"))
+    assert first["offset"] == 0
+    assert first["total"] == len(body)
+    assert first["next_offset"] == search_tools.NOTE_BODY_LEN
+    assert "关键结论在这里" not in first["content"]
+
+    second = json.loads(search_tools.get_note.func(note_id="n3", offset=first["next_offset"]))
+    assert "关键结论在这里" in second["content"]
+    assert second["offset"] == search_tools.NOTE_BODY_LEN
+
+
+def test_get_note_last_page_has_no_next_offset(db, as_user):
+    db.add(Note(id="n4", title="短文", content="只有一点点内容", user_id="u1"))
+    db.commit()
+    as_user("u1")
+
+    payload = json.loads(search_tools.get_note.func(note_id="n4"))
+    assert payload["next_offset"] is None
+    assert "续读" not in payload["content"]
+
+
+def test_get_note_clamps_bad_offset(db, as_user):
+    db.add(Note(id="n5", title="短", content="abc", user_id="u1"))
+    db.commit()
+    as_user("u1")
+
+    payload = json.loads(search_tools.get_note.func(note_id="n5", offset="不是数字"))
+    assert payload["offset"] == 0
