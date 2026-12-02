@@ -3,6 +3,7 @@
     "id": "v2-q001",
     "category": "simple_fact",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -33,7 +34,8 @@
       "大模型网关详解：多模型路由、Fallback、限流与成本控制"
     ],
     "version": "v2.0",
-    "calibration_note": "题干问\"开销来自哪些操作\"，锚点却是\"同机房/日志写入\"这类具体表述，答案用同义说法覆盖不到"
+    "calibration_note": "题干问\"开销来自哪些操作\"，锚点却是\"同机房/日志写入\"这类具体表述，答案用同义说法覆盖不到",
+    "core_added_reason": "simple_fact 自身开销环节：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q002",
@@ -214,6 +216,7 @@
     "id": "v2-q007",
     "category": "simple_fact",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -225,8 +228,7 @@
       }
     ],
     "must_contain": [
-      "2元",
-      "百万tokens输入"
+      "2元"
     ],
     "must_not_contain": [
       "1元",
@@ -241,7 +243,9 @@
     "seed_docs": [
       "DeepSeek 模型与计费说明"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "simple_fact 价格数字：硬锚点≥2，断言可稳定判定",
+    "calibration_note": "去掉「百万tokens输入」：语序依赖强（答案常写「输入 2 元/百万 tokens」），留 2元 这个稳定锚点"
   },
   {
     "id": "v2-q008",
@@ -529,6 +533,7 @@
     "id": "v2-q016",
     "category": "set_enum",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -557,7 +562,8 @@
     "seed_docs": [
       "Kafka常见问题总结"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "set_enum ZooKeeper 职责：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q017",
@@ -701,6 +707,7 @@
     "id": "v2-q020",
     "category": "comparison",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -739,12 +746,14 @@
       "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "comparison CLAUDE.md vs rules 加载：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q021",
     "category": "comparison",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -782,12 +791,14 @@
       "大模型网关详解：多模型路由、Fallback、限流与成本控制",
       "DeepSeek 模型与计费说明"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "comparison 固定规则 vs 学习型路由：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q022",
     "category": "comparison",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -826,12 +837,14 @@
       "OSI 七层模型与 TCP/IP 四层模型详解",
       "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "comparison OSI vs TCP/IP 分层：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q023",
     "category": "comparison",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -869,7 +882,8 @@
       "大模型网关详解：多模型路由、Fallback、限流与成本控制",
       "DeepSeek 模型与计费说明"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "comparison 两个模型规格数字：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q024",
@@ -1166,6 +1180,7 @@
     "id": "v2-q031",
     "category": "multi_hop",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1199,12 +1214,14 @@
       "扫描件-索引维护事故复盘",
       "检索与分块参数对照"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "multi_hop 事故处置 vs 重叠比例：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q032",
     "category": "multi_hop",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1238,7 +1255,8 @@
       "扫描件-索引维护事故复盘",
       "检索与分块参数对照"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "multi_hop 停后端与重建索引：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q033",
@@ -1447,6 +1465,7 @@
     "id": "v2-q038",
     "category": "aggregation",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1476,12 +1495,14 @@
     "seed_docs": [
       "检索与分块参数对照"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "aggregation 块数变化数字：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q039",
     "category": "aggregation",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1511,7 +1532,8 @@
     "seed_docs": [
       "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "aggregation 角色数量：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q040",
@@ -1698,6 +1720,7 @@
     "id": "v2-q045",
     "category": "conditional",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1728,7 +1751,8 @@
     "seed_docs": [
       "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "conditional Prompt Caching：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q046",
@@ -1884,6 +1908,7 @@
     "id": "v2-q050",
     "category": "long_context",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1914,12 +1939,14 @@
     "seed_docs": [
       "RAG 优化：从召回、重排到上下文工程"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "long_context 重排选型：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q051",
     "category": "long_context",
     "sets": [
+      "core",
       "full",
       "retrieval"
     ],
@@ -1947,7 +1974,8 @@
     "seed_docs": [
       "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "core_added_reason": "long_context 评测集审核：硬锚点≥2，断言可稳定判定"
   },
   {
     "id": "v2-q052",
