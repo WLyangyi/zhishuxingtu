@@ -182,6 +182,16 @@ def main() -> int:
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(rows, fh, ensure_ascii=False, indent=2)
 
+    # 同时落一份记录信封给门禁比：原始 rows 留档，envelope 供 eval_gate_v2 读
+    try:
+        from eval.run_record import build_record, save_record
+
+        record = build_record("core", args.set, rows, set_version="v2.0")
+        rec_path = args.out.replace(".json", ".record.json")
+        print(f"记录: {save_record(record, rec_path)}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[警告] 记录信封生成失败（不影响本次结果）: {str(exc)[:80]}")
+
     total = len(rows)
     print(f"\ncore 层：{passed}/{total} 通过 = {passed / total:.1%}" if total else "无题")
     from collections import Counter

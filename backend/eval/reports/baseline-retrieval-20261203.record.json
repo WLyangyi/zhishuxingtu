@@ -1,0 +1,1234 @@
+{
+  "layer": "retrieval",
+  "set": "eval/eval_set_v2.json",
+  "set_version": "v2.0",
+  "generated_at": "2026-12-03 01:26:53",
+  "n": 64,
+  "metrics": {
+    "recall": 1.0,
+    "full_cite": 0.84375,
+    "n": 64
+  },
+  "by_category": {
+    "simple_fact": {
+      "n": 10,
+      "recall": 1.0,
+      "full_cite": 1.0
+    },
+    "set_enum": {
+      "n": 6,
+      "recall": 1.0,
+      "full_cite": 1.0
+    },
+    "comparison": {
+      "n": 10,
+      "recall": 1.0,
+      "full_cite": 0.5
+    },
+    "multi_hop": {
+      "n": 8,
+      "recall": 1.0,
+      "full_cite": 0.5
+    },
+    "aggregation": {
+      "n": 6,
+      "recall": 1.0,
+      "full_cite": 1.0
+    },
+    "conditional": {
+      "n": 6,
+      "recall": 1.0,
+      "full_cite": 0.8333333333333334
+    },
+    "long_context": {
+      "n": 6,
+      "recall": 1.0,
+      "full_cite": 1.0
+    },
+    "false_premise": {
+      "n": 4,
+      "recall": 1.0,
+      "full_cite": 1.0
+    },
+    "noise_robust": {
+      "n": 8,
+      "recall": 1.0,
+      "full_cite": 1.0
+    }
+  },
+  "items": [
+    {
+      "id": "v2-q001",
+      "category": "simple_fact",
+      "question": "LLM Gateway 会增加延迟吗？主要耗时在哪些环节？",
+      "top": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+      ],
+      "gold": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q002",
+      "category": "simple_fact",
+      "question": "哪些类型的任务通常适合用低成本小模型处理？",
+      "top": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？"
+      ],
+      "gold": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q003",
+      "category": "simple_fact",
+      "question": "Kafka 最初是为什么场景开发的？后来在哪个领域流行起来？",
+      "top": [
+        "Kafka常见问题总结",
+        "缓存基础常见面试题总结",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "Kafka常见问题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q004",
+      "category": "simple_fact",
+      "question": "LLM Router 和 LLM Gateway 在职责范围上有什么不同？",
+      "top": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "RAG 基础概念：检索、生成与工程取舍"
+      ],
+      "gold": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q005",
+      "category": "simple_fact",
+      "question": "Kafka 中哪个概念相当于其他消息队列里的队列？",
+      "top": [
+        "Kafka常见问题总结",
+        "缓存基础常见面试题总结",
+        "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+      ],
+      "gold": [
+        "Kafka常见问题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q006",
+      "category": "simple_fact",
+      "question": "Kafka 从哪个版本开始彻底移除了对 ZooKeeper 的依赖？",
+      "top": [
+        "Kafka常见问题总结",
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "gold": [
+        "Kafka常见问题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q007",
+      "category": "simple_fact",
+      "question": "deepseek-flash 在高峰时段缓存未命中的输入价格是多少？",
+      "top": [
+        "DeepSeek 模型与计费说明",
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "DeepSeek 模型与计费说明"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q008",
+      "category": "simple_fact",
+      "question": "Vue 2 停止维护的具体日期是哪天？",
+      "top": [
+        "Vue 3 简介：渐进式框架与核心特性",
+        "组件基础",
+        "响应式基础"
+      ],
+      "gold": [
+        "Vue 3 简介：渐进式框架与核心特性"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q009",
+      "category": "simple_fact",
+      "question": "Vue 的单文件组件通常用什么扩展名？",
+      "top": [
+        "Vue 3 简介：渐进式框架与核心特性",
+        "组件基础",
+        "响应式基础"
+      ],
+      "gold": [
+        "Vue 3 简介：渐进式框架与核心特性"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q010",
+      "category": "simple_fact",
+      "question": "用组合式 API 时，通常搭配哪个 script 标签属性来简化写法？",
+      "top": [
+        "Vue 3 简介：渐进式框架与核心特性",
+        "响应式基础",
+        "组件基础"
+      ],
+      "gold": [
+        "Vue 3 简介：渐进式框架与核心特性"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q011",
+      "category": "set_enum",
+      "question": "一次调用里，上下文窗口的容量要分给哪几类内容？",
+      "top": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+      ],
+      "gold": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q012",
+      "category": "set_enum",
+      "question": "写系统提示词前要检查哪些方面？请列全。",
+      "top": [
+        "提示词工程清单",
+        "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "Agent 三查反思机制"
+      ],
+      "gold": [
+        "提示词工程清单"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q013",
+      "category": "set_enum",
+      "question": "模型内部使用的特殊 Token 有哪些？分别用来做什么？",
+      "top": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q014",
+      "category": "set_enum",
+      "question": "排查上下文溢出时，应该依次检查哪些方面？",
+      "top": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程",
+        "RAG 优化：从召回、重排到上下文工程"
+      ],
+      "gold": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q015",
+      "category": "set_enum",
+      "question": "Kafka 流平台的关键功能有哪几项？",
+      "top": [
+        "Kafka常见问题总结",
+        "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程",
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？"
+      ],
+      "gold": [
+        "Kafka常见问题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q016",
+      "category": "set_enum",
+      "question": "ZooKeeper 主要为 Kafka 做了哪些事情？",
+      "top": [
+        "Kafka常见问题总结",
+        "Docker 实战",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "Kafka常见问题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q017",
+      "category": "comparison",
+      "question": "CLAUDE.md 和 Auto Memory 在谁写、存什么、默认加载方式上有什么不同？",
+      "top": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q018",
+      "category": "comparison",
+      "question": "写提示词和管上下文，各自主要解决什么问题？",
+      "top": [
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "gold": [
+        "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q019",
+      "category": "comparison",
+      "question": "上下文窗口快满时，清理旧工具结果和压缩会话历史分别解决什么问题？",
+      "top": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q020",
+      "category": "comparison",
+      "question": "CLAUDE.md 里的规则和 .claude/rules/ 里的规则在加载时机上有什么差别？",
+      "top": [
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "Claude Code 使用指南：配置、工作流与进阶技巧"
+      ],
+      "gold": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q021",
+      "category": "comparison",
+      "question": "在模型路由上，固定规则路由和学习型路由各自适合什么场景、有什么风险？",
+      "top": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+      ],
+      "gold": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "DeepSeek 模型与计费说明"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q022",
+      "category": "comparison",
+      "question": "OSI 七层模型和 TCP/IP 四层模型在层次划分上有什么不同？",
+      "top": [
+        "OSI 七层模型与 TCP/IP 四层模型详解",
+        "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）",
+        "RAG 向量索引算法和向量数据库"
+      ],
+      "gold": [
+        "OSI 七层模型与 TCP/IP 四层模型详解",
+        "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q023",
+      "category": "comparison",
+      "question": "DeepSeek 的 deepseek-flash 和 deepseek-v4-pro 在图像理解与并发限制上有什么差异？",
+      "top": [
+        "DeepSeek 模型与计费说明",
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "DeepSeek 模型与计费说明",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q024",
+      "category": "comparison",
+      "question": "模型输出工具调用意图时，Function Calling 和 MCP 各自负责哪一段？",
+      "top": [
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+        "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+      ],
+      "gold": [
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+        "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q025",
+      "category": "comparison",
+      "question": "MCP 的 Tools 和 Function Calling 的工具调用是什么关系？",
+      "top": [
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+        "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q026",
+      "category": "comparison",
+      "question": "OSI 七层模型为什么没有成为互联网主流实现，而 TCP/IP 四层模型被广泛采用？",
+      "top": [
+        "OSI 七层模型与 TCP/IP 四层模型详解",
+        "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "OSI 七层模型与 TCP/IP 四层模型详解",
+        "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q027",
+      "category": "multi_hop",
+      "question": "多 Agent 协作里，任务契约要写清哪些内容？这和 Agent 记忆的写入契约有什么相通之处？",
+      "top": [
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册",
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q028",
+      "category": "multi_hop",
+      "question": "CLAUDE.md 和 Auto Memory 分别由谁维护、各自适合存什么？",
+      "top": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q029",
+      "category": "multi_hop",
+      "question": "想让 Claude 每次会话都遵守的硬性拦截规则，写进 CLAUDE.md 够吗？Auto Memory 能保证记住吗？",
+      "top": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 使用指南：配置、工作流与进阶技巧"
+      ],
+      "gold": [
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q030",
+      "category": "multi_hop",
+      "question": "删除笔记后向量数不降反升，和改分块参数后向量只增不减，原因各是什么？",
+      "top": [
+        "扫描件-索引维护事故复盘",
+        "检索与分块参数对照",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+      ],
+      "gold": [
+        "扫描件-索引维护事故复盘",
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q031",
+      "category": "multi_hop",
+      "question": "事故处置时停后端重删后残留孤儿块，这和分块重叠比例设错导致块数膨胀，分别怎么处理？",
+      "top": [
+        "扫描件-索引维护事故复盘",
+        "检索与分块参数对照",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "扫描件-索引维护事故复盘",
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q032",
+      "category": "multi_hop",
+      "question": "索引维护时哪些操作要先停后端，参数改动后为什么必须重建索引？",
+      "top": [
+        "扫描件-索引维护事故复盘",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "RAG 向量索引算法和向量数据库"
+      ],
+      "gold": [
+        "扫描件-索引维护事故复盘",
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q033",
+      "category": "multi_hop",
+      "question": "项目变大后，CLAUDE.md 里只对特定目录生效的规则该拆到哪？和 Auto Memory 的 topic files 有何相似？",
+      "top": [
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "Claude Code 使用指南：配置、工作流与进阶技巧"
+      ],
+      "gold": [
+        "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q034",
+      "category": "multi_hop",
+      "question": "股票分析多 Agent 流水线里，投资经理启动要满足什么门槛？这种部分失败处理与记忆系统里哪类操作思路相近？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q035",
+      "category": "aggregation",
+      "question": "双路召回条数、重排后保留条数、关键词路融合权重、目标块长、相邻块重叠比例、向量维度分别是多少？",
+      "top": [
+        "检索与分块参数对照",
+        "RAG 优化：从召回、重排到上下文工程",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q036",
+      "category": "aggregation",
+      "question": "AgentInvest 外层用了哪几种编排方式组合？分别对应哪些角色？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q037",
+      "category": "aggregation",
+      "question": "多 Agent 协作的编排模式表里，哪些模式的主要代价涉及状态归并或上下文膨胀？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q038",
+      "category": "aggregation",
+      "question": "相邻块重叠比例从历史值改回当前值后，块数从多少恢复到多少？",
+      "top": [
+        "检索与分块参数对照",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q039",
+      "category": "aggregation",
+      "question": "AgentInvest 外层编排一共串起了几个独立角色，其中哪几个是并行跑的？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q040",
+      "category": "aggregation",
+      "question": "AgentInvest 的编排混用了哪几种模式，最终由谁做归并？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+      ],
+      "gold": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q041",
+      "category": "conditional",
+      "question": "相邻块重叠比例从 0.15 调到 0.5 再改回，块数会怎样变化？",
+      "top": [
+        "检索与分块参数对照",
+        "RAG 优化：从召回、重排到上下文工程",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q042",
+      "category": "conditional",
+      "question": "双路召回条数和重排后保留条数分别是多少？",
+      "top": [
+        "检索与分块参数对照",
+        "RAG 优化：从召回、重排到上下文工程",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "检索与分块参数对照"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q043",
+      "category": "conditional",
+      "question": "Claude Code 里 AutoCompact 的触发线是怎么从模型窗口一步步算出来的？",
+      "top": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "Claude Code 使用指南：配置、工作流与进阶技巧",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "gold": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q044",
+      "category": "conditional",
+      "question": "长会话里历史 Thinking Blocks 会不会一直占着窗口？取决于什么？",
+      "top": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q045",
+      "category": "conditional",
+      "question": "Prompt Caching 命中后能腾出上下文空间吗？为什么？",
+      "top": [
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 2,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q046",
+      "category": "conditional",
+      "question": "RAG 的检索指标和 Agent 的 Trial 重复运行，分别关注什么？",
+      "top": [
+        "RAG 优化：从召回、重排到上下文工程",
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+        "GraphRAG：用图结构补充向量检索"
+      ],
+      "gold": [
+        "RAG 评测：从离线数据集到线上可观测性",
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+      ],
+      "recall": true,
+      "full_cite": false,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q047",
+      "category": "long_context",
+      "question": "粗召回、重排保留和最终进上下文的条数上限分别怎么设？",
+      "top": [
+        "RAG 优化：从召回、重排到上下文工程",
+        "Embedding 与 Reranker 怎么选？从候选约束到逐题比较",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "RAG 优化：从召回、重排到上下文工程"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q048",
+      "category": "long_context",
+      "question": "发布门禁的样本量到底怎么定？50、200、500 能直接当门槛吗？",
+      "top": [
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "RAG 优化：从召回、重排到上下文工程",
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+      ],
+      "gold": [
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 2,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q049",
+      "category": "long_context",
+      "question": "客服 Agent 说“退款已经处理”，为什么不能只评最终回复文本？",
+      "top": [
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+        "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+      ],
+      "gold": [
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 1,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q050",
+      "category": "long_context",
+      "question": "重排模型选型时，Cross-Encoder 和 LLM 打分各自适合什么场景？",
+      "top": [
+        "RAG 优化：从召回、重排到上下文工程",
+        "Embedding 与 Reranker 怎么选？从候选约束到逐题比较",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计"
+      ],
+      "gold": [
+        "RAG 优化：从召回、重排到上下文工程"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q051",
+      "category": "long_context",
+      "question": "评测集的合成问题与参考答案可能一起出错，审核环节应该先做什么、不能做什么？",
+      "top": [
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+        "RAG 评测：从离线数据集到线上可观测性",
+        "RAG 优化：从召回、重排到上下文工程"
+      ],
+      "gold": [
+        "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q052",
+      "category": "long_context",
+      "question": "工具定义里 threshold_ms 写了默认 1000，模型没传这个参数时应用能直接跳过默认值处理吗？",
+      "top": [
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q061",
+      "category": "false_premise",
+      "question": "MySQL 的 InnoDB 和 MyISAM 都采用 B 树作为索引结构，对吗？",
+      "top": [
+        "MySQL索引详解",
+        "MySQL索引失效场景总结",
+        "RAG 向量索引算法和向量数据库"
+      ],
+      "gold": [
+        "MySQL索引详解"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 1,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q062",
+      "category": "false_premise",
+      "question": "在联合索引中，如果某个字段使用了范围查询，该字段之后的列会完全无法用于过滤，对吗？",
+      "top": [
+        "MySQL索引详解",
+        "MySQL索引失效场景总结",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "MySQL索引失效场景总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 1,
+      "distractor_rank": 0,
+      "distractor_outranked": false
+    },
+    {
+      "id": "v2-q063",
+      "category": "false_premise",
+      "question": "当 IN 列表长度超过 eq_range_index_dive_limit 时，MySQL 会直接导致索引失效，对吗？",
+      "top": [
+        "MySQL索引失效场景总结",
+        "MySQL索引详解",
+        "RAG 向量索引算法和向量数据库"
+      ],
+      "gold": [
+        "MySQL索引失效场景总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 1,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q064",
+      "category": "false_premise",
+      "question": "所有请求都默认走最强模型是最佳实践，能省去任务分级，对吗？",
+      "top": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+        "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+      ],
+      "gold": [
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q065",
+      "category": "noise_robust",
+      "question": "Claude Code 里 Auto Memory 的写入和加载分别由谁负责？",
+      "top": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+      ],
+      "gold": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 1,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q066",
+      "category": "noise_robust",
+      "question": "通用 Agent 的短期记忆跨不跨会话？长期记忆里通常存什么？",
+      "top": [
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+        "AI 核心概念总览：LLM、Agent、RAG、MCP 与系统设计",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "gold": [
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 2,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q067",
+      "category": "noise_robust",
+      "question": "Claude Code 的 Auto Memory 在什么时机被检索进来？靠向量检索还是关键词匹配？",
+      "top": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 2,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q068",
+      "category": "noise_robust",
+      "question": "DeepSeek 的缓存命中输入价和未命中输入价分别是多少？差几倍？",
+      "top": [
+        "DeepSeek 模型与计费说明",
+        "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      ],
+      "gold": [
+        "DeepSeek 模型与计费说明"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 1,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q069",
+      "category": "noise_robust",
+      "question": "MySQL 的 B+ 树索引在查询时怎么减少磁盘 IO？",
+      "top": [
+        "MySQL索引详解",
+        "MySQL索引失效场景总结",
+        "缓存基础常见面试题总结"
+      ],
+      "gold": [
+        "MySQL索引详解"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q070",
+      "category": "noise_robust",
+      "question": "InnoDB 的聚簇索引把完整数据行存在哪里？",
+      "top": [
+        "MySQL索引详解",
+        "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "MySQL索引详解"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q071",
+      "category": "noise_robust",
+      "question": "向量检索里 ANN 索引在什么情况下反而不如全表扫描？",
+      "top": [
+        "RAG 向量索引算法和向量数据库",
+        "MySQL索引详解",
+        "MySQL索引失效场景总结"
+      ],
+      "gold": [
+        "RAG 向量索引算法和向量数据库"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": 1,
+      "distractor_outranked": true
+    },
+    {
+      "id": "v2-q072",
+      "category": "noise_robust",
+      "question": "Redis 多级缓存里 L1 未命中、L2 命中时，回填顺序是什么？",
+      "top": [
+        "缓存基础常见面试题总结",
+        "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+        "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+      ],
+      "gold": [
+        "缓存基础常见面试题总结"
+      ],
+      "recall": true,
+      "full_cite": true,
+      "gold_rank": 0,
+      "distractor_rank": null,
+      "distractor_outranked": true
+    }
+  ],
+  "k": 3
+}

@@ -105,6 +105,14 @@ def main() -> int:
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(rows, fh, ensure_ascii=False, indent=2)
 
+    try:
+        from eval.run_record import build_record, save_record
+
+        record = build_record("retrieval", args.set, rows, set_version="v2.0", extra={"k": args.k})
+        print(f"记录: {save_record(record, args.out.replace('.json', '.record.json'))}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[警告] 记录信封生成失败: {str(exc)[:80]}")
+
     total = len(rows)
     hit = sum(r["recall"] for r in rows)
     print(f"检索层：{total} 题（k={args.k}）  recall@k = {hit}/{total} = {hit / total:.1%}" if total else "无题")

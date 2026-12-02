@@ -1,0 +1,8 @@
+{
+  "layers": {
+    "core": "baseline-core-20261203.record.json",
+    "retrieval": "baseline-retrieval-20261203.record.json"
+  },
+  "updated_at": "2026-12-03",
+  "reason": "v2 题库首版基线：core 29/31、retrieval recall 64/64 且 full_cite 54/64（k=3）"
+}
