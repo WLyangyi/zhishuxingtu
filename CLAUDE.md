@@ -104,6 +104,10 @@ npm run test:run
 ## 浮层层级约定
 - **弹窗内的下拉必须用 `--z-popover`（75）**：令牌序列是 overlay 60 < modal 70 < popover 75 < toast 80。Reka 的 SelectPortal 把下拉渲染到 body，若沿用 `--z-overlay`，弹窗面板（70）会盖住下拉，表现为选项半透明、看不清——不是颜色问题，是层级错位。`AppSelect.vue` 的 `.select-content` 已改用 `--z-popover`，新增弹窗内浮层照此办理。
 
+## 索引与数据维护约定
+- **动索引前先停后端**：删除笔记、重建 / 清理 FAISS 索引、换分块或 Embedding 参数后重跑向量，一律先停后端再执行，做完重启核对。理由：`app/main.py` 的 `lifespan` 退出时无条件 `vector_store.save()`，用**进程内存里的索引**整份覆盖磁盘文件——绕过运行中的进程写盘，改动会在后端退出那一刻被冲掉，且不报任何错（实测运行中删笔记，重启后向量数反而比改前更多）。两条合法路径：走 API 删/写笔记（进程内索引同步更新，退出落盘的就是新状态）；或停后端跑脚本（`scripts/import_corpus.py`、索引清理脚本），启动后以日志 `Loaded FAISS index with N vectors` 的 N 与预期一致为准。
+- **faiss 不吃中文绝对路径**：索引目录用相对路径或纯 ASCII 路径，测试里放到 `cwd` 下的临时目录。
+
 ## 写入审批约定
 - **审批卡即编辑界面**：note_write 的 create_note 审批必须展示并允许修改标题、正文、保存目录（含"根目录"），不能只给一坨折叠 JSON。理由：用户确认前有权知道会写入什么、写到哪里；实测用户批准后发现进了根目录且看不到标题正文。
 - **overrides 随 resume 回传**：前端编辑结果通过 `/api/agent/resume` 的 `overrides` 字段传回，后端只放行 `title/content/folder_id` 三个字段并在 `execute_tool` 里覆盖 tool args；拒绝时不带 overrides。覆盖后才算 operation_id/幂等键。
