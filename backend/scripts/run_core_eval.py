@@ -146,7 +146,8 @@ def main() -> int:
         targets = [item for item in targets if item.get("category") in wanted]
     wanted_ids = {i.strip() for i in args.id.split(",") if i.strip()}
     if wanted_ids:
-        targets = [item for item in targets if item["id"] in wanted_ids]
+        # 显式点名时不受 core 归属限制：spot check 经常要跑还没进 core 的题
+        targets = [item for item in items if item["id"] in wanted_ids]
     if args.limit:
         targets = targets[: args.limit]
 

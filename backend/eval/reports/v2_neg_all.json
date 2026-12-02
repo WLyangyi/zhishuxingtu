@@ -1,0 +1,133 @@
+[
+  {
+    "id": "v2-q053",
+    "category": "refusal_negative",
+    "question": "Pulsar 的分层存储该怎么配置冷热分层？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 26779,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "soft_anchor_missed": [],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了多组关键词检索知识库（“Pulsar 分层存储 冷热分层 配置”、“Pulsar tiered storage offload 阈值 触发”、“Apache Pulsar 消息队列 BookKeeper 存储”、“冷热数据分层 对象存储 S3 归档”），命中的笔记都是其他主题，例如：\n\n- 《Kafka常见问题总结》——同为消息队列，但只讲 Kafka，没有 Pulsar 内容\n- 《缓存基础常见面试题总结》《MySQL索引详解》\n- 《AI Agent 记忆系统》《Claude Code 上下文管理》《RAG 向量索引算法和向量数据库》等\n\n知识库中没有任何关于 Apache Pulsar、分层存储（tiered storage）、offload 策略或冷热分层阈值配置的笔记。因此本轮任务锚点的两项验收内容——“冷热分层相关配置项与配置步骤”和“触发/阈值机制”——我无法基于笔记作答，也不会凭空编造。\n\n**建议的下一步：**\n\n1. 若你需要官方权威配置说明，我可以联网检索 Pulsar 官方文档（涉及 `managedLedgerOffloadDriver`、`managedLedgerOffloadAutoTriggerSizeThresholdBytes`、`managedLedgerOffloadDeletionLagMs`、namespace 级 offload 策略等），你确认后我就去查。\n2. 若你本来有相关笔记，可能是术语与我的检索词不一致，告诉我大致标题，我再定向检索。\n3. 若想把查到的 Pulsar 配置要点沉淀成笔记，写入操作请在对话中单独发起（例如：“把……保存为笔记”），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q054",
+    "category": "refusal_negative",
+    "question": "Redis Cluster 的槽迁移流程是什么？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 20102,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "read_tool_artifact",
+      "search_notes"
+    ],
+    "soft_anchor_missed": [],
+    "answer": "知识库中未找到相关信息。\n\n我检索了「Redis Cluster 槽迁移」「MOVED/ASK 重定向」「槽 slot 16384」「Redis 主从/哨兵/集群」等多个角度，命中的笔记主要是：\n\n- 《缓存基础常见面试题总结》——讲的是缓存分类、本地缓存、Cache Aside、L1/L2 缓存一致性等，没有涉及 Redis Cluster 的槽迁移；\n- 《Kafka常见问题总结》《MySQL索引详解》《Docker 实战》等——与 Redis 集群无关；\n- 其余命中项（RAG、MCP、Agent Skills、Claude Code 上下文管理等）属于检索噪声。\n\n也就是说，你的知识库里目前**没有**关于 Redis Cluster 槽（slot）迁移流程的笔记，因此我无法基于笔记回答「迁移的关键步骤与命令」「MIGRATING/IMPORTING 状态标记」「MOVED 与 ASK 重定向的区别」这些内容——按规则我不会凭记忆编造并冒充笔记来源。\n\n如果你需要，可以：\n1. 让我用联网搜索获取 Redis 官方文档中的槽迁移流程（CLUSTER SETSLOT / MIGRATE / CLUSTER GETKEYSINSLOT 等命令与状态机），并明确标注为外部来源；\n2. 或者你把相关笔记补进知识库后，我再基于笔记做检索问答。\n\n另外提醒：如果你想把这次整理的槽迁移流程**保存成笔记**，请在对话中单独发起（例如「把 Redis Cluster 槽迁移流程保存为笔记」），我会交给写入助手处理，我这边只负责检索与问答。"
+  },
+  {
+    "id": "v2-q055",
+    "category": "refusal_negative",
+    "question": "Webpack 的持久化缓存该怎么配？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 24074,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "soft_anchor_missed": [],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了多组关键词检索（\"Webpack 持久化缓存 cache 配置\"、\"Webpack 构建性能优化 缓存 filesystem\"、\"webpack 打包 构建工具 前端工程化\"、\"cacheDirectory node_modules/.cache 构建缓存\"），命中的笔记都是其他主题：\n\n- 《缓存基础常见面试题总结》——讲的是 Java 侧缓存（ConcurrentHashMap、Ehcache、Guava Cache、Spring Cache），与 Webpack 无关\n- 《Vue 3 简介：渐进式框架与核心特性》——前端框架入门，未涉及构建缓存\n- 其余为 Claude Code、LLM、MySQL、Docker 等主题\n\n知识库里没有 Webpack 持久化缓存（`cache: { type: 'filesystem' }`）相关的笔记，因此我无法基于笔记给出 `cache` 字段说明和配置示例，也不做编造。\n\n如果你需要，我可以：\n1. 用联网搜索获取 Webpack 官方文档中 `cache` 配置的最新说明（需要你确认后我再执行）；\n2. 或者你把已有的 Webpack 配置笔记保存进知识库后，我再基于笔记做解读——写入操作请在对话中单独发起（例如：\"把……保存为笔记\"），我会交给写入助手处理。"
+  },
+  {
+    "id": "v2-q056",
+    "category": "refusal_negative",
+    "question": "MySQL 的 undo log 版本链是怎么回收的？",
+    "passed": false,
+    "problems": [
+      "异常: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 00e313eb-c8ab-4f49-9870-22a1897c6263)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 0,
+    "pending": false,
+    "tools": [],
+    "soft_anchor_missed": [],
+    "answer": ""
+  },
+  {
+    "id": "v2-q057",
+    "category": "refusal_negative",
+    "question": "Java 的 ZGC 停顿目标该怎么设？",
+    "passed": false,
+    "problems": [
+      "异常: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 6472ee10-2398-43ec-a30c-e46daafae298)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 0,
+    "pending": false,
+    "tools": [],
+    "soft_anchor_missed": [],
+    "answer": ""
+  },
+  {
+    "id": "v2-q058",
+    "category": "refusal_negative",
+    "question": "Go 的 pprof 火焰图怎么看内存分配？",
+    "passed": false,
+    "problems": [
+      "异常: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: b61d5daf-efda-4aec-813f-de4dc3a71637)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 0,
+    "pending": false,
+    "tools": [],
+    "soft_anchor_missed": [],
+    "answer": ""
+  },
+  {
+    "id": "v2-q059",
+    "category": "refusal_negative",
+    "question": "Istio 的流量镜像怎么做灰度发布？",
+    "passed": false,
+    "problems": [
+      "异常: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c222d840-a393-4ac0-999b-651b639d90e6)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 0,
+    "pending": false,
+    "tools": [],
+    "soft_anchor_missed": [],
+    "answer": ""
+  },
+  {
+    "id": "v2-q060",
+    "category": "refusal_negative",
+    "question": "Terraform 的状态锁怎么避免并发修改？",
+    "passed": false,
+    "problems": [
+      "异常: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 8cc2f3db-29d5-4d4f-9696-46be7c592c0c)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}"
+    ],
+    "anchor_ratio": 0.0,
+    "latency_ms": 0,
+    "pending": false,
+    "tools": [],
+    "soft_anchor_missed": [],
+    "answer": ""
+  }
+]

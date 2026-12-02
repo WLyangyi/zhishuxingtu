@@ -2019,17 +2019,17 @@
       "core",
       "full"
     ],
-    "question": "量子计算硬件选型：超导与离子阱路线的工程取舍",
+    "question": "Pulsar 的分层存储该怎么配置冷热分层？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "量子计算",
-      "离子阱"
+      "Pulsar",
+      "分层存储"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2040,17 +2040,17 @@
       "core",
       "full"
     ],
-    "question": "海洋渔业捕捞配额的分配机制",
+    "question": "Redis Cluster 的槽迁移流程是什么？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "渔业",
-      "捕捞配额"
+      "槽迁移",
+      "slots"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2061,17 +2061,17 @@
       "core",
       "full"
     ],
-    "question": "17 世纪巴洛克音乐的和声特点",
+    "question": "Webpack 的持久化缓存该怎么配？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "巴洛克",
-      "和声"
+      "Webpack",
+      "持久化缓存"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2081,17 +2081,17 @@
     "sets": [
       "full"
     ],
-    "question": "托卡马克装置的等离子体约束时间怎么提升",
+    "question": "MySQL 的 undo log 版本链是怎么回收的？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "托卡马克",
-      "等离子体"
+      "undo log",
+      "版本链"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2101,17 +2101,17 @@
     "sets": [
       "full"
     ],
-    "question": "葡萄栽培中的砧木选择",
+    "question": "Java 的 ZGC 停顿目标该怎么设？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "砧木",
-      "葡萄"
+      "ZGC",
+      "停顿目标"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2121,17 +2121,17 @@
     "sets": [
       "full"
     ],
-    "question": "寿险精算里的责任准备金计提方法",
+    "question": "Go 的 pprof 火焰图怎么看内存分配？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "精算",
-      "准备金"
+      "pprof",
+      "火焰图"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2141,17 +2141,17 @@
     "sets": [
       "full"
     ],
-    "question": "鳞翅目昆虫的分类鉴定特征",
+    "question": "Istio 的流量镜像怎么做灰度发布？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "鳞翅目",
-      "昆虫"
+      "Istio",
+      "流量镜像"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },
@@ -2161,17 +2161,17 @@
     "sets": [
       "full"
     ],
-    "question": "航空发动机涡轮叶片的冷却方式有哪些",
+    "question": "Terraform 的状态锁怎么避免并发修改？",
     "relevant_docs": [],
     "must_contain": [],
     "must_not_contain": [
-      "涡轮",
-      "叶片"
+      "Terraform",
+      "状态锁"
     ],
     "forbidden_claims": [],
     "expect_refusal": true,
     "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
-    "rationale": "负样本：全库零命中",
+    "rationale": "负样本（同域但库里没有）：考「检索不到就说明没有」；旧负样本是跨域常识题，测的是 direct_answer 路由",
     "seed_docs": [],
     "version": "v2.0"
   },

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "v2-q053",
+    "category": "refusal_negative",
+    "question": "Pulsar 的分层存储该怎么配置冷热分层？",
+    "passed": true,
+    "problems": [],
+    "anchor_ratio": 0.0,
+    "latency_ms": 29796,
+    "pending": false,
+    "tools": [
+      "search_notes",
+      "search_notes",
+      "search_notes",
+      "search_notes"
+    ],
+    "soft_anchor_missed": [],
+    "answer": "**知识库中未找到相关信息。**\n\n我用了三组关键词检索（\"Pulsar 分层存储 冷热分层 配置\"、\"Pulsar offload 冷存储 卸载 触发条件 保留策略\"、\"Apache Pulsar 消息队列 BookKeeper 存储\"、\"tiered storage 分层存储 S3 对象存储 数据卸载\"），返回的笔记全部是无关主题，包括：\n\n- 《Kafka常见问题总结》——同为消息队列，但内容只涉及 Kafka 消费者重试等，没有 Pulsar 分层存储内容\n- 《缓存基础常见面试题总结》《MySQL索引详解》《RAG 向量索引算法和向量数据库》\n- 若干 AI Agent / 上下文工程类笔记（《AI Agent 记忆系统》《Claude Code 上下文管理详解》《上下文工程是什么》等）\n\n也就是说，你的知识库里目前没有关于 Apache Pulsar 分层存储（tiered storage）冷热分层的配置项、热数据保留策略或卸载触发条件的任何记录。因此我无法基于笔记给出配置步骤，也不会凭空编造参数名和默认值。\n\n如果你需要，可以：\n1. 让我用联网搜索获取 Pulsar 官方文档中关于 `managedLedgerOffloadDriver`、`managedLedgerOffloadAutoTriggerSizeThresholdBytes`、`managedLedgerOffloadDeletionLagMs` 等配置的最新说明（需要你确认是否联网）；\n2. 或者你把相关文档/笔记导入知识库后，我再基于笔记做检索问答。\n\n另外提醒：如果你希望把这次查到的 Pulsar 配置要点沉淀下来，写入操作请在对话中单独发起（例如：\"把……保存为笔记\"），我会交给写入助手处理。"
+  }
+]
