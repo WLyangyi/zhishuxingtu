@@ -25,6 +25,20 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REFUSAL_HINTS = ("没有相关", "没有找到", "未找到", "无法回答", "知识库中不", "不包含", "无法确定", "没有提及")
 
 
+def normalize(text: str) -> str:
+    """数字与代码标识符的写法差异不该判失败：13_000 / 13,000 / 13000 是同一个数。"""
+    return re.sub(r"[\s,_]", "", text or "").lower()
+
+
+def is_identifier(anchor: str) -> bool:
+    """ASCII 标识符（reservedForSummary / context_top_n）属"软锚点"。
+
+    好的答案会解释机制而不逐字复述变量名，拿它判红等于惩罚"讲清楚了但没抄代码"。
+    """
+    plain = normalize(anchor)
+    return bool(re.search(r"[a-z]", plain)) and not re.search(r"[\u4e00-\u9fff]", plain)
+
+
 def run_agent(question: str, user_id: str):
     from app.services.agent.graph import build_input, get_graph
     from app.services.observability.langfuse_trace import build_stream_config
@@ -57,25 +71,30 @@ def judge(item, answer):
     - 锚点只取最长的 5 个：模型给的锚点常到 10 个且互相覆盖，全量比对等于
       要求答案逐条复述文档，会把"答对但不逐字"判成失败。
     """
-    text = re.sub(r"\s+", "", answer or "")
+    text = normalize(answer)
     problems = []
 
     if item.get("expect_refusal"):
-        if not any(hint in text for hint in REFUSAL_HINTS):
+        if not any(hint in (answer or "") for hint in REFUSAL_HINTS):
             problems.append("负样本未明确拒答（疑编造）")
-        return problems, 0.0
+        return problems, 0.0, []
 
     anchors = [m for m in item.get("must_contain") or [] if m]
-    anchors = sorted(anchors, key=lambda m: len(re.sub(r"\s+", "", m)), reverse=True)[:5]
-    if anchors:
-        hits = [m for m in anchors if re.sub(r"\s+", "", m) in text]
-        ratio = len(hits) / len(anchors)
+    hard = [m for m in anchors if not is_identifier(m)]
+    soft = [m for m in anchors if is_identifier(m)]
+
+    # 硬锚点（中文实体、纯数字）按命中率判；代码标识符只记录不判红
+    use = sorted(hard, key=lambda m: len(normalize(m)), reverse=True)[:5] or anchors[:5]
+    if use:
+        hits = [m for m in use if normalize(m) in text]
+        ratio = len(hits) / len(use)
         if ratio < 0.6:
-            missed = [m for m in anchors if m not in hits]
-            problems.append(f"锚点命中 {len(hits)}/{len(anchors)}，缺: {missed[:3]}")
+            missed = [m for m in use if m not in hits]
+            problems.append(f"锚点命中 {len(hits)}/{len(use)}，缺: {missed[:3]}")
     else:
         ratio = 1.0
 
+    soft_missed = [m for m in soft if normalize(m) not in text]
     for title in item.get("must_not_cite") or []:
         if not title:
             continue
@@ -86,7 +105,7 @@ def judge(item, answer):
         )
         if cited_as_basis:
             problems.append(f"以禁引文档为依据: {title[:20]}")
-    return problems, ratio
+    return problems, ratio, soft_missed
 
 
 def main() -> int:
@@ -132,17 +151,17 @@ def main() -> int:
         started = time.perf_counter()
         try:
             answer, tools, latency, pending = run_agent(item["question"], uid)
-            problems, ratio = judge(item, answer)
+            problems, ratio, soft_missed = judge(item, answer)
         except Exception as exc:  # noqa: BLE001
             answer, tools, latency, pending, ratio = "", [], 0, False, 0.0
-            problems = [f"异常: {exc}"]
+            problems, soft_missed = [f"异常: {exc}"], []
         ok = not problems
         passed += int(ok)
         rows.append({
             "id": item["id"], "category": item["category"], "question": item["question"],
             "passed": ok, "problems": problems, "anchor_ratio": round(ratio, 2),
             "latency_ms": latency, "pending": pending, "tools": tools,
-            "answer": (answer or "")[:600],
+            "soft_anchor_missed": soft_missed, "answer": answer or "",
         })
         print(f"[{idx}/{len(targets)}] {'PASS' if ok else 'FAIL'} {item['id']} {item['category']:14s} "
               f"锚点{ratio:.0%} {latency}ms {item['question'][:34]}")

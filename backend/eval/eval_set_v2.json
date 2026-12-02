@@ -3,7 +3,6 @@
     "id": "v2-q001",
     "category": "simple_fact",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -33,7 +32,8 @@
     "seed_docs": [
       "大模型网关详解：多模型路由、Fallback、限流与成本控制"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "题干问\"开销来自哪些操作\"，锚点却是\"同机房/日志写入\"这类具体表述，答案用同义说法覆盖不到"
   },
   {
     "id": "v2-q002",
@@ -610,7 +610,6 @@
     "id": "v2-q018",
     "category": "comparison",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -650,13 +649,13 @@
       "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
       "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "锚点全是代码标识符，确定性断言判不了"
   },
   {
     "id": "v2-q019",
     "category": "comparison",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -695,7 +694,8 @@
       "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
       "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "题干只问\"分别解决什么问题\"，锚点里的 13,000/20,000 是另一节内容，与题干不匹配"
   },
   {
     "id": "v2-q020",
@@ -1774,7 +1774,6 @@
     "id": "v2-q047",
     "category": "long_context",
     "sets": [
-      "core",
       "full",
       "retrieval"
     ],
@@ -1807,7 +1806,8 @@
     "seed_docs": [
       "RAG 优化：从召回、重排到上下文工程"
     ],
-    "version": "v2.0"
+    "version": "v2.0",
+    "calibration_note": "锚点全是参数名/区间，确定性断言判不了"
   },
   {
     "id": "v2-q048",
