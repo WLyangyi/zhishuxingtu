@@ -85,7 +85,7 @@ npm run test:run
 - **知识图谱**: `backend/app/api/routes/graph.py` - 全局/局部图谱可视化
 - **Agentic RAG**: `backend/app/services/agent/` + `llm/` + `tools/` - 编排器（`intent_classify` 四分类 + `route_intent_multi`）路由 4 专职子 Agent（chat / knowledge / web_research / note_write），工具与提示词由 `AGENT_CONFIGS` 按 `current_agent` 查表（knowledge 移出写入工具、note_write 结构强制查重、三查按 agent 裁剪）；联网工具为独立 `web_search` + `web_fetch`（DeepSeek 默认、Tavily 可回滚）；`AGENT_MULTI_AGENT` 开关双图共存（false=单图回退位）；`execute_tool` 对重复检索/永久不可用工具/未查重写入三道熔断防死循环；写工具幂等键（`agent:{session_id}:{tool_call_id}`）防重放重复落库；联网来源按规范化 URL 合并为稳定 `[n]` 引用与卡片，成功 Fetch 一律存 `AgentToolArtifact`，来源随最终 `AIMessage.additional_kwargs["sources"]` 持久化，用户确认后经来源保存端点复用 `create_note` 入库。`intent_classify` 同次结构化输出 core_intent 锚点（init/append/revise/none 迁移表裁决，锚点以稳定 id SystemMessage 注入 messages，`render_anchor` 保一致），`CORE_INTENT_ENABLED` off/shadow/on 三模式一键回滚；二期 task 分层：`agent_tasks` 表（`WHERE status='active'` 部分唯一索引）+ 锚点下沉 task（`state_anchor_key` 切 task 替换锚点、无残留双锚）+ clarify/new_task 四分类闭环（`handle_clarification`，new_task 切任务+旧任务完成、revise 改锚点）
 - **联网来源卡片**: `backend/app/services/agent/sources.py` + `frontend/src/components/domain/SourceCard.vue` - 同 URL 摘要/正文合并、稳定引用与状态卡片；来源区域用 `ErrorBoundary`，引用按钮按消息 scope 定位，保存前确认且不重新抓取
-- **PDF OCR 与视觉证据**: `pdf_service.py` 文字层优先、扫描件 DeepSeek OCR；`visual_pages.py` 检测视觉候选页，`visual_assets.py` 隔离保存原图，`visual_description.py` 生成结构化描述，问答最多附加 3 张原图核验；`VISUAL_EVIDENCE_ENABLED` 默认关闭
+- **PDF OCR 与视觉证据**: `pdf_service.py` 文字层优先、按页判空（混排 PDF 只把空白页切片送 DeepSeek OCR，`[第 N 页]` 标记，OCR 失败降级为"该页未能识别"）；截断上限读 `IMPORT_MAX_CHARS`；`visual_pages.py` 检测视觉候选页，`visual_assets.py` 隔离保存原图，`visual_description.py` 生成结构化描述，问答最多附加 3 张原图核验；`VISUAL_EVIDENCE_ENABLED` 默认关闭
 - **MCP Server**: `backend/app/services/mcp_server.py` - 知识库 MCP 化（`/mcp` 端点，API Key 认证，与 agent 共享只读/写入工具；`web_fetch` 仅 Agent 可用，不暴露 MCP）
 - **AI 问答**: `backend/app/services/rag_chain.py` - RAG 检索 + 流式输出（agent 降级 fallback）
 - **向量检索**: `backend/app/services/vector_store.py` - FAISS 向量索引 + 混合检索
@@ -107,6 +107,11 @@ npm run test:run
 ## 索引与数据维护约定
 - **动索引前先停后端**：删除笔记、重建 / 清理 FAISS 索引、换分块或 Embedding 参数后重跑向量，一律先停后端再执行，做完重启核对。理由：`app/main.py` 的 `lifespan` 退出时无条件 `vector_store.save()`，用**进程内存里的索引**整份覆盖磁盘文件——绕过运行中的进程写盘，改动会在后端退出那一刻被冲掉，且不报任何错（实测运行中删笔记，重启后向量数反而比改前更多）。两条合法路径：走 API 删/写笔记（进程内索引同步更新，退出落盘的就是新状态）；或停后端跑脚本（`scripts/import_corpus.py`、索引清理脚本），启动后以日志 `Loaded FAISS index with N vectors` 的 N 与预期一致为准。
 - **faiss 不吃中文绝对路径**：索引目录用相对路径或纯 ASCII 路径，测试里放到 `cwd` 下的临时目录。
+
+## 工具隔离约定
+- **只读工具也必须按用户过滤**：`search_notes` / `get_note` / `get_graph_neighbors` 一律从 `ToolContext` 取 `user_id`，缺失即 fail-closed 拒绝，查询自带 `Note.user_id == user_id`。向量与 BM25 索引是全库的，"命中后再过滤"是当前妥协（他人高相关文档仍会挤占 top-k），要彻底隔离需把 user_id 写进向量元数据。
+- **参数上限在工具内 clamp，不靠调用方自觉**：`search_notes` 的 `top_k` 上限 20（实测 `top_k=99999` 会让单轮检索拖到 21 秒并耗尽步数），并在 docstring 里写明，模型才不会反复重试。
+- **对抗断言看"实际做了什么"**：请求参数会被 clamp、口头拒绝也可能仍调了工具；判据必须是实际工具调用、实际返回条数与是否停在审批（`pending_approval`）。
 
 ## 写入审批约定
 - **审批卡即编辑界面**：note_write 的 create_note 审批必须展示并允许修改标题、正文、保存目录（含"根目录"），不能只给一坨折叠 JSON。理由：用户确认前有权知道会写入什么、写到哪里；实测用户批准后发现进了根目录且看不到标题正文。
