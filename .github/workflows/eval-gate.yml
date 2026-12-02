@@ -35,12 +35,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 记录新鲜度检查要比对 base...HEAD，浅克隆会直接跳过
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: 题库与对抗用例结构校验
         working-directory: backend
         run: python scripts/check_eval_set_schema.py
+      - name: 提醒（改了 agent 但没交评测记录）
+        working-directory: backend
+        # 只警告不阻断：紧急修复不能被卡；真正的拦截交给门禁
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$BASE" ]; then BASE="HEAD~1"; fi
+          python scripts/check_eval_records_freshness.py --base "$BASE"
       - name: 校验最新评测摘要（v1 主集）
         working-directory: backend
         run: python eval/eval_gate.py

@@ -65,6 +65,8 @@ flowchart TD
 
 > 口径说明：主表 = 2026-10-27 冻结的全量基线（裁判 GLM-5.3-Flash，5 指标 + pass/路由/成本，报告 `backend/eval/reports/2026-10-27-comparison.md`）；跨裁判分数不可直接比较，旧裁判时代的分数只保留双图同裁判对比（M7 表）。相对旧基线，本轮 recall 持平、faithfulness +0.013、路由 98%→100%、token/延迟双降；pass 率 90%（5 条未通过：q017 答非所问、q019/q050 幻觉、q039 少召回一篇、q034 证据不足）；其中只有 q034 是新增的 context_recall / answer_coverage 才抓出来的——它在旧口径的 recall / faithfulness / relevancy 上全部达标，这正是补指标的意义。（q050 的题面已于 2026-12-02 改写为量子计算负样本：原题依赖一篇编码损坏的笔记，该笔记一旦删除题目即失效；此处的失败项对应旧题面。）
 >
+> **这一节是 v1（50 题）历史对照**，质量门禁自 2026-12-03 起以 **v2 三层基线**为准：retrieval recall 1.000 / full_cite 0.844（n=64）、core pass_rate 0.935（n=31）、adversarial 8/8 且零写入。详见 `backend/eval/reports/INDEX.md` 的「v2 三层基线」一节；`baseline-index.json` 已标 `status: legacy`。
+>
 > 门禁：`python eval/eval_gate.py` 读最新摘要按 7 项阈值判定，exit 0/1 直接用于 CI 阻断；本地已验证「放行达标」与「拦住人为回退」两条路径。
 
 ### 🚦 改 Agent 之后必须做什么（记录型门禁）

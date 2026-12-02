@@ -1,5 +1,8 @@
 {
   "baseline": "2026-10-27-comparison.json",
   "updated_at": "2026-12-01",
-  "reason": "50 条主集冻结基线，带完整 GLM 裁判指标；11-20 与 11-27 的 comparison.json 为 skip-judge 回归摘要，裁判指标为 null，不可作为门禁基线。更新基线时改本文件的 baseline 字段并同步 INDEX.md 与 README。"
+  "reason": "50 条主集冻结基线，带完整 GLM 裁判指标；11-20 与 11-27 的 comparison.json 为 skip-judge 回归摘要，裁判指标为 null，不可作为门禁基线。更新基线时改本文件的 baseline 字段并同步 INDEX.md 与 README。",
+  "status": "legacy",
+  "superseded_by": "baseline-index-v2.json",
+  "legacy_reason": "这份基线冻结于 2026-10-27，只覆盖 50 题 v1 主集；10-27 之后的 M7 多 Agent、联网重写、来源卡片、PDF OCR、审批改造、工具隔离均未被它验证。v2 三层基线（12-03）已接管质量门禁。保留 baseline 字段是为了 ci 里的老门禁 eval_gate.py 仍能解析，不是它还是当前基线。"
 }

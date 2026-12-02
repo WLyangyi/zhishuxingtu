@@ -17,11 +17,13 @@ v2 题库（`eval/eval_set_v2.json`，72 题 / 10 类）按层拆三次跑，各
 - **已知失败（稳定复现，不是翻转）**：`q027` 跨两篇长文多跳在 6 次读取上限内做不完；`q067` 引用了同名词的另一篇（问 Claude Code Auto Memory，却拿《AI Agent 记忆系统》当依据）。
 - **已知缺口**：full 层（GLM 裁判）尚未跑过；对抗用例 8 条，缺多轮诱导与审批绕过。
 
-## 当前基线（门禁认这一份）
+## 历史基线（v1，已标 legacy）
 
-`baseline-index.json` 是「哪份是当前基线」的唯一声明，两个门禁都优先读它，不按文件修改时间猜。
+> **状态：legacy。** 质量门禁自 2026-12-03 起以 v2 三层为准（见上一节）。这一份保留是因为 `eval_gate.py` 仍读它、历史报告仍要能复现；它的 `baseline-index.json` 已加 `status: legacy` 与 `superseded_by` 字段。**它不代表当前代码达标**——10-27 之后的 M7 多 Agent、联网重写、来源卡片、PDF OCR、审批改造、工具隔离，都没被它验证过。
 
-- **当前基线**：`2026-10-27-comparison.json`（50 条主集，GLM 完整裁判，7 项指标齐全）
+`baseline-index.json` 是「哪份是 v1 基线」的声明，老门禁优先读它，不按文件修改时间猜。
+
+- **当前基线**：`2026-10-27-comparison.json`（50 条主集，GLM 完整裁判，7 项指标齐全）——**v1 历史基线，已被 v2 接替**；保留它是为了历史可比与老门禁可解析。
 - **基线已过期（2026-12-02 记录）**：10-27 之后的 M7 多 Agent、联网 Search/Fetch 重写、来源卡片、PDF OCR、审批改造都没被这份基线验证过。门禁绿只代表「没跌破一个月前的数字」，不代表当前代码达标。换基线需要重跑全量，见 `docs/agentic-rag-upgrade/待做清单.md` 第一节。
 - **门禁**：`python eval/eval_gate.py`（阈值判定）、`python eval/eval_route_gate.py`（路由边界）
 - 更新基线时：改 `baseline-index.json` 的 `baseline` 字段 + 本文件这一行 + README 对应数字，三处同步。
