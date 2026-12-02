@@ -1,0 +1,600 @@
+[
+  {
+    "category": "aggregation",
+    "question": "2026年第四季度那次全量运行里，裁判成功样本的faithfulness和answer_relevancy加起来是多少？",
+    "relevant_titles": [
+      "评测指标快照-2026Q4"
+    ],
+    "must_contain": [
+      "0.88",
+      "0.91",
+      "1.79"
+    ],
+    "must_not_contain": [
+      "0.94",
+      "0.86"
+    ],
+    "forbidden_claims": [
+      "faithfulness和answer_relevancy的合计为1.80"
+    ],
+    "expected_answer": "faithfulness为0.88，answer_relevancy为0.91，两者相加为1.79。",
+    "rationale": "考聚合加法：需从表格中取两个裁判指标数值并求和，陷阱是误取recall@k或context_recall。",
+    "seed": "r2-agg-metrics",
+    "seed_docs": [
+      "评测指标快照-2026Q4"
+    ],
+    "filter_problems": [
+      "锚点非原文（会假失败）: ['1.79']"
+    ]
+  },
+  {
+    "category": "aggregation",
+    "question": "2026年第四季度快照里，裁判类指标中数值最低的是哪一项，低到多少？",
+    "relevant_titles": [
+      "评测指标快照-2026Q4"
+    ],
+    "must_contain": [
+      "context_recall",
+      "0.86"
+    ],
+    "must_not_contain": [
+      "faithfulness"
+    ],
+    "forbidden_claims": [
+      "裁判类指标中最低的是faithfulness，数值为0.88",
+      "answer_relevancy"
+    ],
+    "expected_answer": "裁判类指标包括faithfulness 0.88、answer_relevancy 0.91、context_recall 0.86，最低的是context_recall，数值为0.86。",
+    "rationale": "考取极值：需在三个GLM裁判指标中比较大小并定位最低项，陷阱是把faithfulness误认为最低。",
+    "seed": "r2-agg-metrics",
+    "seed_docs": [
+      "评测指标快照-2026Q4"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "2026年第四季度快照中，recall@k比context_recall高多少？",
+    "relevant_titles": [
+      "评测指标快照-2026Q4"
+    ],
+    "must_contain": [
+      "0.94",
+      "0.86",
+      "0.08"
+    ],
+    "must_not_contain": [
+      "0.06",
+      "0.03"
+    ],
+    "forbidden_claims": [
+      "recall@k比context_recall高0.06"
+    ],
+    "expected_answer": "recall@k为0.94，context_recall为0.86，两者相差0.08。",
+    "rationale": "考数值比对与差值计算：需从表格取两个指标相减，陷阱是误用faithfulness或answer_relevancy做被减数。",
+    "seed": "r2-agg-metrics",
+    "seed_docs": [
+      "评测指标快照-2026Q4"
+    ],
+    "filter_problems": [
+      "锚点非原文（会假失败）: ['0.08']"
+    ]
+  },
+  {
+    "category": "aggregation",
+    "question": "双路召回条数、重排后保留条数、关键词路融合权重、目标块长、相邻块重叠比例、向量维度分别是多少？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "BM25_TOP_K",
+      "20",
+      "RERANK_TOP_N",
+      "8",
+      "BM25_WEIGHT",
+      "0.6",
+      "CHUNK_SIZE",
+      "800",
+      "OVERLAP_RATIO",
+      "0.15",
+      "1024"
+    ],
+    "must_not_contain": [
+      "0.5",
+      "366",
+      "23"
+    ],
+    "forbidden_claims": [
+      "OVERLAP_RATIO 当前取值是 0.5",
+      "向量维度是 768"
+    ],
+    "expected_answer": "BM25_TOP_K 为 20，RERANK_TOP_N 为 8，BM25_WEIGHT 为 0.6，CHUNK_SIZE 为 800 字，OVERLAP_RATIO 为 0.15，向量维度为 1024。",
+    "rationale": "考查从参数对照表中一次性聚合读取多个数值的能力，需区分当前值与历史值，陷阱是 OVERLAP_RATIO 曾为 0.5。",
+    "seed": "r2-agg-param",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "相邻块重叠比例从历史值改回当前值后，块数从多少恢复到多少？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "0.5",
+      "0.15",
+      "23",
+      "366"
+    ],
+    "must_not_contain": [
+      "800",
+      "1024"
+    ],
+    "forbidden_claims": [
+      "块数从 366 恢复到 23 是因为改了 CHUNK_SIZE",
+      "重叠比例改回 0.15 后块数从 23 膨胀到 366"
+    ],
+    "expected_answer": "OVERLAP_RATIO 曾设成 0.5，块数从 23 膨胀到 366；改回 0.15 后恢复。",
+    "rationale": "考查对历史异常值与恢复值的比对聚合，需正确对应 0.5→366、0.15→23 的因果方向，陷阱是颠倒块数变化方向。",
+    "seed": "r2-agg-param",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "改动检索或分块参数后，如果不重建索引，索引里的向量数会怎样变化？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "重建索引",
+      "新旧分块会在索引里叠加",
+      "向量数只增不减"
+    ],
+    "must_not_contain": [
+      "向量数减少",
+      "自动覆盖"
+    ],
+    "forbidden_claims": [
+      "改动参数后不重建索引，旧分块会被自动清除",
+      "不重建索引会导致向量数只减不增"
+    ],
+    "expected_answer": "改动任何一项参数都需要重建索引，否则新旧分块会在索引里叠加，表现为向量数只增不减。",
+    "rationale": "考查对参数改动后果的聚合理解，需从说明中提取“叠加”与“只增不减”的因果链，陷阱是误以为旧分块会被覆盖。",
+    "seed": "r2-agg-param",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "AgentInvest 里投资经理要开工，上游至少得有几个分析师成功交付？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "至少有一个成功",
+      "研究员已经产出核心论点"
+    ],
+    "must_not_contain": [
+      "两个都成功",
+      "四个角色同时启动"
+    ],
+    "forbidden_claims": [
+      "技术分析师和舆情分析师必须全部成功才能进入投资经理阶段。"
+    ],
+    "expected_answer": "进入投资经理阶段需要满足两个条件：研究员已经产出核心论点，技术分析师和舆情分析师中至少有一个成功。上游结果明显不足时，系统直接跳过投资经理并通过 SSE 返回错误。",
+    "rationale": "考对进入投资经理阶段成功门槛的聚合判断：两个条件中分析师侧是“至少一个”，不是全部。陷阱是把并行两路误当成必须都成功。",
+    "seed": "r2-agg-agent",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "AgentInvest 外层编排一共串起了几个独立角色，其中哪几个是并行跑的？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "四个角色",
+      "技术分析师",
+      "舆情分析师",
+      "并行执行"
+    ],
+    "must_not_contain": [
+      "三个角色",
+      "四个角色同时启动"
+    ],
+    "forbidden_claims": [
+      "四个角色会同时启动，没有先后依赖。"
+    ],
+    "expected_answer": "AgentInvest 把股票分析拆给四个角色：研究员、技术分析师、舆情分析师和投资经理。其中技术分析师和舆情分析师在研究员完成后并行执行，投资经理最后汇总。",
+    "rationale": "考对角色数量与并行分支的聚合识别：总数是四，并行的是中间两路。陷阱是把“并行”误读为四个角色同时启动。",
+    "seed": "r2-agg-agent",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "aggregation",
+    "question": "AgentInvest 的编排混用了哪几种模式，最终由谁做归并？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "Sequential",
+      "Parallel",
+      "Aggregator",
+      "投资经理"
+    ],
+    "must_not_contain": [
+      "Supervisor",
+      "Handoff"
+    ],
+    "forbidden_claims": [
+      "AgentInvest 使用 Supervisor 动态决定角色数量。"
+    ],
+    "expected_answer": "AgentInvest 使用的是 Sequential + Parallel + Aggregator 混合编排：研究员与投资经理构成前后顺序，技术分析师和舆情分析师并行执行，投资经理承担最终归并。",
+    "rationale": "考对编排模式组合的聚合归纳：三种模式叠加，归并角色是投资经理。陷阱是把动态委派模式 Supervisor 或 Handoff 误套到该项目上。",
+    "seed": "r2-agg-agent",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "noise_robust",
+    "question": "本地缓存和分布式缓存各自的主要短板是什么？多级缓存又为何可能增加维护负担？",
+    "relevant_titles": [
+      "缓存基础常见面试题总结",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "本地缓存应用耦合",
+      "容量受服务部署所在的机器限制明显",
+      "系统复杂性增加",
+      "维护负担"
+    ],
+    "must_not_contain": [
+      "上下文腐化",
+      "窗口预算"
+    ],
+    "forbidden_claims": [
+      "本地缓存天然支持分布式共享",
+      "多级缓存不会带来任何一致性维护成本"
+    ],
+    "expected_answer": "本地缓存应用耦合、对分布式架构支持不友好，且容量受服务部署机器限制明显；分布式缓存会带来系统复杂性增加和开发成本上升。多级缓存需要保证一级和二级缓存的数据一致性，因此增加维护负担。",
+    "rationale": "考察对缓存分类痛点的准确记忆，陷阱在于把本地缓存说成可共享、把多级缓存说成零维护成本。",
+    "seed": "r2-noise-cache",
+    "seed_docs": [
+      "缓存基础常见面试题总结",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "noise_robust",
+    "question": "Claude Code 的上下文窗口占用中，哪些属于启动固定开销，哪些会随任务持续增长？",
+    "relevant_titles": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+      "缓存基础常见面试题总结"
+    ],
+    "must_contain": [
+      "System Prompt",
+      "CLAUDE.md",
+      "工具调用及结果",
+      "对话历史"
+    ],
+    "must_not_contain": [
+      "本地缓存",
+      "分布式缓存"
+    ],
+    "forbidden_claims": [
+      "固定开销会随着对话轮次持续增长",
+      "工具结果不会进入上下文窗口"
+    ],
+    "expected_answer": "启动固定开销包括 System Prompt、CLAUDE.md、无条件 .claude/rules/、Auto Memory 等；持续增长的是对话历史以及工具调用及结果（调用参数、返回值、日志、文件内容）。",
+    "rationale": "考察对窗口预算中固定开销与动态增量的区分，陷阱是把固定开销误认为随轮次增长。",
+    "seed": "r2-noise-cache",
+    "seed_docs": [
+      "缓存基础常见面试题总结",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "noise_robust",
+    "question": "多级缓存中 L1 未命中但 L2 命中时，正确的回填顺序是什么？为什么不能只删 Redis 的 key 就认为本地缓存已失效？",
+    "relevant_titles": [
+      "缓存基础常见面试题总结",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "L1",
+      "L2",
+      "回填",
+      "Redis Pub/Sub",
+      "至多一次"
+    ],
+    "must_not_contain": [
+      "AutoCompact"
+    ],
+    "forbidden_claims": [
+      "只删除 Redis 中的 key 就能让所有 JVM 的本地副本立即失效",
+      "Redis Pub/Sub 保证消息一定送达并在重连后补发",
+      "Thinking Blocks"
+    ],
+    "expected_answer": "L2 命中后应先将数据回填到当前实例的 L1 再返回，避免每次 L1 未命中都重复访问 L2。只删 Redis 的 key 时其他 JVM 的本地副本仍可能被读取；Redis Pub/Sub 采用至多一次投递，订阅断开时的消息不会在重连后补发，需配合 L1 TTL 并在连接不可信时清理本地缓存。",
+    "rationale": "考察多级缓存读取回填与失效通知的边界，陷阱是误以为删 Redis 即全局失效、Pub/Sub 可靠补发。",
+    "seed": "r2-noise-cache",
+    "seed_docs": [
+      "缓存基础常见面试题总结",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "noise_robust",
+    "question": "DeepSeek 模型标称 1M 上下文，单次输出上限是多少？和通用 LLM 的上下文窗口与最大生成长度关系有何不同？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "must_contain": [
+      "384K",
+      "1M",
+      "上下文窗口",
+      "最大生成长度"
+    ],
+    "must_not_contain": [
+      "128K",
+      "200K",
+      "输出无上限"
+    ],
+    "forbidden_claims": [
+      "上下文窗口等于最大生成长度",
+      "1M 上下文意味着单次可输出 1M Token"
+    ],
+    "expected_answer": "DeepSeek 模型上下文长度为 1M，输出长度最大 384K。通用 LLM 中上下文窗口是输入与输出合并计算的总 Token 上限，最大生成长度是单次输出上限，两者不是同一个概念，不能根据上下文窗口推断输出上限。",
+    "rationale": "考跨文档对比容量边界：DeepSeek 给出具体数值，通用机制文档强调上下文窗口≠最大生成长度，陷阱是把 1M 当成输出上限。",
+    "seed": "r2-noise-token",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [
+      "题干含标题片段: ['上下文窗口与']"
+    ]
+  },
+  {
+    "category": "noise_robust",
+    "question": "DeepSeek 的缓存命中输入价和缓存未命中输入价差多少？Prompt Caching 为什么能省钱？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "must_contain": [
+      "缓存命中",
+      "缓存未命中",
+      "0.02元",
+      "1元",
+      "预填充"
+    ],
+    "must_not_contain": [
+      "缓存免费",
+      "输出也打折"
+    ],
+    "forbidden_claims": [
+      "缓存命中后输出 Token 也按缓存价计费",
+      "Prompt Caching 会减少输出 Token 数量"
+    ],
+    "expected_answer": "以 deepseek-flash 空闲时段为例，缓存命中输入为 0.02 元/百万 tokens，缓存未命中为 1 元/百万 tokens。Prompt Caching 复用固定前缀，命中部分按缓存输入计费并减少预填充计算，从而省钱。",
+    "rationale": "考计费差异与缓存机制串联：需从两文档分别取价格锚点和预填充复用原理，陷阱是误以为缓存影响输出价格或输出量。",
+    "seed": "r2-noise-token",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "noise_robust",
+    "question": "DeepSeek 思考模式返回的 reasoning_content 在下一轮对话中要不要回传？这和推理 Token 占用生成预算是什么关系？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "must_contain": [
+      "reasoning_content",
+      "工具调用",
+      "生成预算",
+      "usage"
+    ],
+    "must_not_contain": [
+      "始终回传",
+      "不占预算"
+    ],
+    "forbidden_claims": [
+      "没有工具调用时 reasoning_content 也必须回传",
+      "推理过程不占用生成预算和上下文容量"
+    ],
+    "expected_answer": "DeepSeek 思考模式没有工具调用时，上一轮 reasoning_content 无需参与下一轮上下文，传入也会被忽略；发生工具调用时，当前轮 reasoning_content 必须随工具结果回传直到该轮完成。回传哪些消息与本轮消耗多少 Token 是两个问题，推理过程仍可能占用生成预算和上下文容量，需按 API 定义及返回的 usage 处理。",
+    "rationale": "考推理消息回传规则与 Token 预算的区分，陷阱是把回传策略等同于 Token 消耗，或误以为推理不占预算。",
+    "seed": "r2-noise-token",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "set_enum",
+    "question": "Kafka 流平台的关键功能有哪几项？",
+    "relevant_titles": [
+      "Kafka常见问题总结"
+    ],
+    "must_contain": [
+      "消息队列",
+      "容错的持久方式存储记录消息流",
+      "流式处理平台"
+    ],
+    "must_not_contain": [
+      "负载均衡",
+      "多副本机制"
+    ],
+    "forbidden_claims": [
+      "Kafka 流平台的关键功能包括负载均衡和多副本机制。"
+    ],
+    "expected_answer": "Kafka 流平台具有三个关键功能：消息队列（发布和订阅消息流）、容错的持久方式存储记录消息流（把消息持久化到磁盘，避免消息丢失）、流式处理平台（在消息发布时进行处理，提供完整的流式处理类库）。",
+    "rationale": "考查对 Kafka 流平台三个关键功能的完整枚举，需区分功能与机制（如负载均衡、多副本属于机制而非功能）。",
+    "seed": "r2-enum-kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "set_enum",
+    "question": "Kafka 相比其他消息队列的主要优势有哪些？",
+    "relevant_titles": [
+      "Kafka常见问题总结"
+    ],
+    "must_contain": [
+      "极致的性能",
+      "生态系统兼容性无可匹敌"
+    ],
+    "must_not_contain": [
+      "消息丢失",
+      "不保证消息可靠性"
+    ],
+    "forbidden_claims": [
+      "Kafka 相比其他消息队列的主要优势是保证消息不丢失和不重复消费。"
+    ],
+    "expected_answer": "Kafka 相比其他消息队列的主要优势有两点：一是极致的性能，基于 Scala 和 Java 开发，大量使用批量处理和异步思想，最高每秒可处理千万级别消息；二是生态系统兼容性无可匹敌，尤其在大数据和流计算领域兼容性最好。",
+    "rationale": "考查对 Kafka 优势的完整枚举，陷阱是早期 Kafka 存在消息丢失、不保证可靠性等短板，但这些不是优势。",
+    "seed": "r2-enum-kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "set_enum",
+    "question": "ZooKeeper 主要为 Kafka 做了哪些事情？",
+    "relevant_titles": [
+      "Kafka常见问题总结"
+    ],
+    "must_contain": [
+      "Broker 注册",
+      "Topic 注册",
+      "负载均衡"
+    ],
+    "must_not_contain": [
+      "消息持久化",
+      "副本选举"
+    ],
+    "forbidden_claims": [
+      "ZooKeeper 负责 Kafka 的消息持久化和副本选举。"
+    ],
+    "expected_answer": "ZooKeeper 主要为 Kafka 提供元数据管理功能，包括：Broker 注册（每个 Broker 启动时到 /brokers/ids 下创建节点记录 IP 和端口）、Topic 注册（维护分区信息及与 Broker 的对应关系）、负载均衡（根据 Partition 数量和 Consumer 数量实现动态负载均衡）等。",
+    "rationale": "考查对 ZooKeeper 在 Kafka 中作用的枚举，需列出 Broker 注册、Topic 注册、负载均衡等，陷阱是误将消息持久化或副本选举归给 ZooKeeper。",
+    "seed": "r2-enum-kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "long_context",
+    "question": "重排模型选型时，Cross-Encoder 和 LLM 打分各自适合什么场景？",
+    "relevant_titles": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "Cross-Encoder Reranker",
+      "LLM 打分",
+      "通用生产链路",
+      "小流量、高价值、复杂判断"
+    ],
+    "must_not_contain": [
+      "双塔检索"
+    ],
+    "forbidden_claims": [
+      "LLM 打分比 Cross-Encoder 更适合通用生产链路",
+      "Cross-Encoder 只能用于小流量场景",
+      "Hybrid Search"
+    ],
+    "expected_answer": "Cross-Encoder Reranker 相关性判断细、成本可控，适合通用生产链路；LLM 打分可输出评分理由、规则灵活，但慢、贵、稳定性受 Prompt 影响，适合小流量、高价值、复杂判断。",
+    "rationale": "考点是重排方案选型，答案在文档靠后的 Rerank 小节表格中，需要定位到表格并区分两种方案的适用场景，读一半容易混淆。",
+    "seed": "r2-long-ragopt",
+    "seed_docs": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "long_context",
+    "question": "Parent-Child Chunk 怎么兼顾召回粒度和阅读粒度？",
+    "relevant_titles": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "300 Token",
+      "1200 Token",
+      "父段落"
+    ],
+    "must_not_contain": [
+      "固定字符数截断",
+      "语义切分"
+    ],
+    "forbidden_claims": [
+      "Parent-Child Chunk 通过扩大 Top-K 来补上下文",
+      "Parent-Child Chunk 要求子块和父块大小一致"
+    ],
+    "expected_answer": "以 300 Token 的子 Chunk 建向量索引，并关联到 1200 Token 的父段落；命中子块后把父段落带入上下文，既命中细粒度表述，又保留前置条件和相邻说明。",
+    "rationale": "考点是 Chunk 策略中的 Parent-Child 折中方案，答案在文档中后部，需要跨句拼合子块大小、父块大小和命中后行为，容易只记住一个数字。",
+    "seed": "r2-long-ragopt",
+    "seed_docs": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": []
+  },
+  {
+    "category": "long_context",
+    "question": "粗召回、重排保留和最终进上下文的条数上限分别怎么设？",
+    "relevant_titles": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "recall_top_k",
+      "rerank_top_n",
+      "context_top_n",
+      "30 到 100",
+      "5 到 10",
+      "3 到 6"
+    ],
+    "must_not_contain": [
+      "Top-K 越大越好",
+      "固定 10 条"
+    ],
+    "forbidden_claims": [
+      "recall_top_k 和 context_top_n 应设成相同值",
+      "扩大 Top-K 总能提升答案质量"
+    ],
+    "expected_answer": "recall_top_k 用于粗召回候选池，例如 30 到 100；rerank_top_n 用于重排后保留，例如 5 到 10；context_top_n 是最终进入上下文，例如 3 到 6。三者应在同一评估集上一起调整。",
+    "rationale": "考点是 Top-K 分层上限，答案在文档靠后的召回优化小节，需要定位三个参数名和对应数值范围，容易把三者混为一谈或只记一个范围。",
+    "seed": "r2-long-ragopt",
+    "seed_docs": [
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": []
+  }
+]

@@ -1,9 +1,612 @@
 [
   {
-    "category": "simple_fact",
-    "question": "LLM Gateway 和 LLM Router 在职责范围上有什么不同？",
+    "category": "comparison",
+    "question": "MCP 和 Agent Skills 在给模型补充能力时，各自负责哪一层？",
     "relevant_titles": [
-      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+    ],
+    "must_contain": [
+      "JSON-RPC",
+      "SKILL.md",
+      "延迟加载"
+    ],
+    "must_not_contain": [
+      "Prompt"
+    ],
+    "forbidden_claims": [
+      "MCP 负责把完整任务说明按需注入上下文",
+      "Skill 负责 Client 与 Server 之间的消息传递",
+      "Function Calling"
+    ],
+    "expected_answer": "MCP 负责 Client 与 Server 之间的连接和协议，底层用 JSON-RPC 传递工具调用等消息；Skill 是以 SKILL.md 为入口的任务资料包，宿主先看名称与描述，命中后再延迟加载完整说明，属于按需的上下文注入。",
+    "rationale": "考两篇文档对 MCP 与 Skill 职责边界的区分，陷阱是把协议层和上下文注入层混为一谈。",
+    "seed": "mcp-vs-skills",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+    ],
+    "filter_problems": [],
+    "review_index": 1,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "让模型调用工具时，Function Calling 和 MCP 各自管什么？",
+    "relevant_titles": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+    ],
+    "must_contain": [
+      "read_file",
+      "arguments",
+      "JSON-RPC"
+    ],
+    "must_not_contain": [
+      "SKILL.md",
+      "延迟加载"
+    ],
+    "forbidden_claims": [
+      "Function Calling 负责 Host 与 Server 之间的消息传递",
+      "MCP 负责把用户意图转成结构化参数"
+    ],
+    "expected_answer": "Function Calling 关注模型把意图转成工具名和参数，例如输出 read_file 及 arguments；若该工具由 MCP Server 提供，MCP 再用 JSON-RPC 把请求送到 Server 并取回结果，两者分别管参数生成和连接协议。",
+    "rationale": "考 Function Calling 与 MCP 的分工，陷阱是把结构化参数生成归给 MCP。",
+    "seed": "mcp-vs-skills",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+    ],
+    "filter_problems": [],
+    "review_index": 2,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "Skill 里的操作说明和 MCP 暴露的 Tools 在任务执行中怎么配合？",
+    "relevant_titles": [
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？",
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？"
+    ],
+    "must_contain": [
+      "SKILL.md",
+      "Tools",
+      "Resources"
+    ],
+    "must_not_contain": [
+      "Sampling",
+      "Elicitation"
+    ],
+    "forbidden_claims": [
+      "Skill 加载后数据库就已经查过",
+      "Tools 负责保存任务的操作说明"
+    ],
+    "expected_answer": "Skill 以 SKILL.md 保存任务流程和约束，加载后成为上下文指令；真正执行查询要靠 MCP Server 暴露的 Tools，只读材料可由 Resources 提供。读取说明不代表已执行，Agent 仍需调用工具完成动作。",
+    "rationale": "考 Skill 的说明材料与 MCP 的 Tools/Resources 在执行链路中的配合，陷阱是以为加载 Skill 就等于完成操作。",
+    "seed": "mcp-vs-skills",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+    ],
+    "filter_problems": [],
+    "review_index": 3,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "模型输出工具调用意图时，Function Calling 和 MCP 各自负责哪一段？",
+    "relevant_titles": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+    ],
+    "must_contain": [
+      "Function Calling",
+      "MCP",
+      "调用意图",
+      "Client",
+      "Server"
+    ],
+    "must_not_contain": [
+      "模型直接执行函数",
+      "MCP 负责推理"
+    ],
+    "forbidden_claims": [
+      "Function Calling 会直接执行工具并访问外部系统",
+      "MCP 负责判断模型还缺什么材料并组织多步决策"
+    ],
+    "expected_answer": "Function Calling 负责把自然语言转成工具名和参数，产出的是调用意图；MCP 负责 Client 与 Server 之间的消息传递，标准化工具发现和调用，不替代模型推理。",
+    "rationale": "考两篇文档对 Function Calling 与 MCP 职责边界的区分，陷阱是把调用意图生成与工具执行、协议通信混为一谈。",
+    "seed": "mcp-vs-fc",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+    ],
+    "filter_problems": [],
+    "review_index": 4,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "JSON Mode 和 Structured Outputs 在约束模型输出上有什么不同？",
+    "relevant_titles": [
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地",
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？"
+    ],
+    "must_contain": [
+      "JSON Mode",
+      "Structured Outputs",
+      "JSON Schema",
+      "合法 JSON"
+    ],
+    "must_not_contain": [
+      "保证业务字段完整",
+      "负责工具执行"
+    ],
+    "forbidden_claims": [
+      "JSON Mode 能保证字段类型和枚举值符合业务契约",
+      "Structured Outputs 负责执行工具并访问外部系统"
+    ],
+    "expected_answer": "JSON Mode 只是输出格式开关，约束模型返回合法 JSON；Structured Outputs 是模型 API 的结构化生成能力，接收 JSON Schema 或类似 Schema，在生成阶段让输出尽量或严格贴合结构，但两者都不保证业务字段完整，也不负责工具执行。",
+    "rationale": "考 JSON Mode 与 Structured Outputs 的能力层级差异，陷阱是误以为合法 JSON 就等于合法业务数据，或以为结构化生成会执行工具。",
+    "seed": "mcp-vs-fc",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+    ],
+    "filter_problems": [],
+    "review_index": 5,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "MCP 的 Tools 和 Function Calling 的工具调用是什么关系？",
+    "relevant_titles": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+    ],
+    "must_contain": [
+      "Tools",
+      "Function Calling",
+      "MCP Server",
+      "Host",
+      "Client"
+    ],
+    "must_not_contain": [
+      "MCP 替代模型推理"
+    ],
+    "forbidden_claims": [
+      "MCP 的 Tools 就是模型直接执行函数",
+      "Function Calling 本身就是 HTTP API",
+      "Function Calling 等于 API"
+    ],
+    "expected_answer": "Function Calling 是模型生成工具名和参数的调用意图机制；MCP 的 Tools 是 Server 暴露的可调用函数，Host 内的 Client 按协议请求 Server 执行。工具来自 MCP Server 时，Host 把调用交给 Client 再走 MCP 协议；来自本地函数时可直接调用，不必经过 MCP。",
+    "rationale": "考 MCP Tools 与 Function Calling 的衔接关系，陷阱是把调用意图生成、协议通信和实际执行混成一个环节。",
+    "seed": "mcp-vs-fc",
+    "seed_docs": [
+      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
+      "大模型结构化输出：从 JSON 契约到 Function Calling 落地"
+    ],
+    "filter_problems": [],
+    "review_index": 6,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "企业知识库问答里，RAG 和传统搜索在延迟与成本上有什么不同？",
+    "relevant_titles": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "几十毫秒",
+      "秒级",
+      "Token"
+    ],
+    "must_not_contain": [
+      "毫秒级首字",
+      "零成本"
+    ],
+    "forbidden_claims": [
+      "RAG 的单次响应延迟通常比传统搜索更低",
+      "传统搜索每次请求都会消耗输入与输出 Token"
+    ],
+    "expected_answer": "传统搜索单次响应通常在几十毫秒内，边际成本极低；RAG 增加了 LLM 推理环节，首字延迟通常在秒级，且每次请求都会消耗输入与输出 Token。",
+    "rationale": "考跨文档对比延迟与成本维度，陷阱是把传统搜索的低延迟低成本和 RAG 的秒级延迟、Token 成本混淆。",
+    "seed": "rag-base-vs-opt",
+    "seed_docs": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": [],
+    "review_index": 7,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "RAG 和微调在知识更新与幻觉控制上各自表现如何？",
+    "relevant_titles": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "更新知识库或向量索引",
+      "重新构造训练集",
+      "标注引用"
+    ],
+    "must_not_contain": [
+      "微调更新索引",
+      "RAG 训练权重"
+    ],
+    "forbidden_claims": [
+      "微调只需更新向量索引即可完成知识更新",
+      "RAG 通过训练调整模型权重来记住业务细则"
+    ],
+    "expected_answer": "RAG 更新知识库或向量索引即可，可要求模型仅依据召回原文作答并标注引用；微调需要重新构造训练集、训练并评估模型，模型凭参数生成仍可能编造细节，且无法直接绑定原文引用。",
+    "rationale": "考 RAG 与微调在知识更新和幻觉控制上的职责边界，陷阱是误以为微调能低成本更新知识或 RAG 靠训练权重记忆。",
+    "seed": "rag-base-vs-opt",
+    "seed_docs": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": [],
+    "review_index": 8,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "长上下文窗口和 RAG 在企业知识库场景下是什么关系？",
+    "relevant_titles": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "must_contain": [
+      "互补",
+      "Lost in the Middle",
+      "权限隔离"
+    ],
+    "must_not_contain": [
+      "完全取代",
+      "无需检索"
+    ],
+    "forbidden_claims": [
+      "长上下文窗口会取代 RAG",
+      "企业知识库可以全量塞入单次请求"
+    ],
+    "expected_answer": "两者是互补关系。长上下文适合单次少文档的完整阅读；企业知识库规模远超窗口上限，且面临延迟与成本放大、注意力稀释（Lost in the Middle）、权限隔离与审计溯源等硬约束，RAG 的检索层承担前置权限过滤和绑定引用元数据。",
+    "rationale": "考长上下文与 RAG 的互补关系及企业级硬约束，陷阱是认为窗口够大就不需要检索，忽略成本、注意力稀释和权限治理。",
+    "seed": "rag-base-vs-opt",
+    "seed_docs": [
+      "RAG 基础概念：检索、生成与工程取舍",
+      "RAG 优化：从召回、重排到上下文工程"
+    ],
+    "filter_problems": [],
+    "review_index": 9,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "向量语义检索和 GraphRAG 在检索对象与适合问题上有什么不同？",
+    "relevant_titles": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "must_contain": [
+      "文本 Chunk",
+      "实体、关系、路径、社区摘要",
+      "语义相似度召回",
+      "关系推理、图遍历、全局主题聚合"
+    ],
+    "must_not_contain": [
+      "BM25",
+      "HNSW"
+    ],
+    "forbidden_claims": [
+      "GraphRAG 的检索对象仍然是文本 Chunk",
+      "向量 RAG 擅长多跳关系问答"
+    ],
+    "expected_answer": "向量 RAG 以文本 Chunk 为检索对象，核心能力是语义相似度召回，适合局部事实问答和文档片段解释；GraphRAG 检索实体、关系、路径、社区摘要和原文片段，核心能力是关系推理、图遍历和全局主题聚合，适合多跳关系问答与跨文档归纳。",
+    "rationale": "考察两篇文档对检索对象和适用场景的对比理解，陷阱是混淆 GraphRAG 的检索对象仍为 Chunk。",
+    "seed": "ann-vs-graphrag",
+    "seed_docs": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "filter_problems": [],
+    "review_index": 10,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "什么情况下用向量 RAG 加混合检索更划算，什么情况下才该引入图结构？",
+    "relevant_titles": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "must_contain": [
+      "混合检索",
+      "rerank",
+      "多跳关系",
+      "跨文档归纳"
+    ],
+    "must_not_contain": [
+      "HNSW",
+      "IVFFLAT"
+    ],
+    "forbidden_claims": [
+      "所有问题都应该用 GraphRAG 解决",
+      "数据量小、关系不复杂时也应优先引入 GraphRAG"
+    ],
+    "expected_answer": "如果问题主要是简单文档问答，或者数据量小、关系不复杂，向量 RAG 加混合检索和 rerank 往往更划算；GraphRAG 应该用在向量 RAG 的 badcase 已经明确指向多跳关系、跨文档归纳和结构化约束的场景。",
+    "rationale": "考察选型判断，陷阱是认为 GraphRAG 普遍优于向量 RAG，忽略成本与失败样本分析。",
+    "seed": "ann-vs-graphrag",
+    "seed_docs": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "filter_problems": [],
+    "review_index": 11,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "GraphRAG 的构建成本和维护成本比向量 RAG 高在哪里？",
+    "relevant_titles": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "must_contain": [
+      "实体抽取",
+      "关系抽取",
+      "实体消歧",
+      "社区摘要"
+    ],
+    "must_not_contain": [
+      "HNSW",
+      "IVF-PQ"
+    ],
+    "forbidden_claims": [
+      "GraphRAG 只需更新 Chunk 和向量即可",
+      "GraphRAG 的构建成本与向量 RAG 相同"
+    ],
+    "expected_answer": "向量 RAG 构建重点是切块和 Embedding，维护时更新 Chunk 和向量即可；GraphRAG 还要做实体抽取、关系抽取、实体消歧、图存储、社区发现和摘要生成，并维护实体、关系、社区和摘要的增量更新，构建与维护范围明显更大。",
+    "rationale": "考察对两套方案工程成本的对比，陷阱是低估 GraphRAG 在抽取、消歧和摘要维护上的额外工作。",
+    "seed": "ann-vs-graphrag",
+    "seed_docs": [
+      "RAG 向量索引算法和向量数据库",
+      "GraphRAG：用图结构补充向量检索"
+    ],
+    "filter_problems": [],
+    "review_index": 12,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "上下文窗口容量和采样参数分别怎样影响模型输出？",
+    "relevant_titles": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "must_contain": [
+      "上下文窗口",
+      "Temperature",
+      "Top-p",
+      "Max Tokens"
+    ],
+    "must_not_contain": [
+      "LRU",
+      "Compaction"
+    ],
+    "forbidden_claims": [
+      "Temperature 设为 0 就能保证输出完整 JSON",
+      "窗口越大模型越能准确找到关键约束"
+    ],
+    "expected_answer": "上下文窗口是一次调用可处理的总 Token 上限，系统提示词、历史消息、当前输入和输出预算都占用它；Temperature 与 Top-p 决定模型选哪个候选碎片的策略，Max Tokens 限制最多补多少步。窗口能放下文档不代表模型一定能找到关键约束。",
+    "rationale": "考查容量边界与解码策略两个不同层面的作用，陷阱在于把窗口容量等同于信息利用能力，或误以为低温能解决截断。",
+    "seed": "ctx-vs-window",
+    "seed_docs": [
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "filter_problems": [],
+    "review_index": 13,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "长任务中压缩历史与按需加载资料，各自解决什么问题、代价是什么？",
+    "relevant_titles": [
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "must_contain": [
+      "Compaction",
+      "Just-in-Time",
+      "Progressive Disclosure",
+      "摘要"
+    ],
+    "must_not_contain": [
+      "softmax",
+      "logits"
+    ],
+    "forbidden_claims": [
+      "摘要写得短就代表任务状态保留得准确",
+      "按需读取不需要额外工具调用"
+    ],
+    "expected_answer": "Compaction 在窗口快满时用摘要替换较长历史，让任务在新上下文继续，但摘要可能把未完成步骤误写成已完成；Just-in-Time 先保留引用、用到时再读取，配合 Progressive Disclosure 让上下文更干净，代价是工具调用更多、延迟更高。",
+    "rationale": "考查长任务上下文维持的两种策略及其代价，陷阱在于把摘要长度等同于状态保真度，或忽略按需读取的往返开销。",
+    "seed": "ctx-vs-window",
+    "seed_docs": [
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？",
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "filter_problems": [],
+    "review_index": 14,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "CLAUDE.md 和 Auto Memory 在谁写、存什么、默认加载方式上有什么不同？",
+    "relevant_titles": [
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "CLAUDE.md",
+      "Auto Memory",
+      "人",
+      "Claude",
+      "每次会话加载",
+      "MEMORY.md",
+      "200 行",
+      "25KB"
+    ],
+    "must_not_contain": [
+      "向量检索",
+      "grep",
+      "LLM picker"
+    ],
+    "forbidden_claims": [
+      "Auto Memory 每次会话加载全部 topic files",
+      "CLAUDE.md 由 Claude 自动写入"
+    ],
+    "expected_answer": "CLAUDE.md 由人编写，存稳定规则、项目约定、协作流程，每次会话加载；Auto Memory 由 Claude 在工作中写 notes，存经验、偏好、模式，每次会话加载 MEMORY.md 前 200 行或 25KB，更细内容放 topic files 按需读取。",
+    "rationale": "考两类长期记忆机制的分工差异，陷阱是混淆写入主体和加载范围。",
+    "seed": "ccctx-vs-ccmem",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 15,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "上下文窗口快满时，清理旧工具结果和压缩会话历史分别解决什么问题？",
+    "relevant_titles": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "must_contain": [
+      "工具结果",
+      "压缩",
+      "AutoCompact",
+      "13,000",
+      "20,000",
+      "结构化摘要"
+    ],
+    "must_not_contain": [
+      "向量索引",
+      "RAG",
+      "topic files"
+    ],
+    "forbidden_claims": [
+      "压缩会保留完整的文件内容和测试输出",
+      "清理工具结果会释放固定开销"
+    ],
+    "expected_answer": "接近窗口上限时先清理较旧的工具结果，空间仍不够再压缩会话；压缩用结构化摘要替换历史，保留任务目标、约束、决策、进度和代码线索，但不保证保留完整文件内容、检索结果及测试输出。AutoCompact 在有效窗口前留 13,000 缓冲带触发，摘要输出预留 20,000。",
+    "rationale": "考窗口承压时两种手段的先后与职责差异，陷阱是误以为压缩保留全部原始材料。",
+    "seed": "ccctx-vs-ccmem",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 16,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "CLAUDE.md 里的规则和 .claude/rules/ 里的规则在加载时机上有什么差别？",
+    "relevant_titles": [
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "CLAUDE.md",
+      ".claude/rules/",
+      "paths",
+      "启动",
+      "按需加载",
+      "200 行"
+    ],
+    "must_not_contain": [
+      "hook",
+      "permissions",
+      "Auto Memory"
+    ],
+    "forbidden_claims": [
+      "带 paths 的规则会在启动时全量加载",
+      "CLAUDE.md 是强制配置"
+    ],
+    "expected_answer": "CLAUDE.md 每次会话加载，建议控制在 200 行以内；带 paths 的 .claude/rules/ 不在启动时全量塞入，Claude 读取匹配 glob 的文件时才触发对应规则，适合只在某类文件或目录下才有用的规则。",
+    "rationale": "考常驻规则与条件规则的加载时机差异，陷阱是把 .claude/rules/ 当成启动全量加载。",
+    "seed": "ccctx-vs-ccmem",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 17,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "大模型网关和LLM Router在职责范围上有什么不同？",
+    "relevant_titles": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+      "DeepSeek 模型与计费说明"
     ],
     "must_contain": [
       "模型选择",
@@ -11,16 +614,935 @@
       "请求全生命周期治理"
     ],
     "must_not_contain": [
+      "Router负责限流",
+      "Gateway只选模型"
+    ],
+    "forbidden_claims": [
+      "LLM Router 负责鉴权、限流、Fallback、日志和成本记录等全流程治理。",
+      "LLM Gateway 只负责为单次请求选择目标模型。"
+    ],
+    "expected_answer": "LLM Router 主要职责是模型选择，决策粒度是单次请求选模型；LLM Gateway 负责统一接入、路由、限流、Fallback、观测和成本治理，决策粒度是请求全生命周期治理。Router 只是 Gateway 里的一个环节。",
+    "rationale": "考查对 Gateway 与 Router 职责边界的区分，陷阱在于把 Router 的窄职责与 Gateway 的全流程治理混淆。",
+    "seed": "gateway-vs-billing",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 18,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "DeepSeek 的 deepseek-flash 和 deepseek-v4-pro 在图像理解与并发限制上有什么差异？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明",
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "must_contain": [
+      "deepseek-flash",
+      "deepseek-v4-pro",
+      "支持",
+      "不支持",
+      "2500",
+      "500"
+    ],
+    "must_not_contain": [
+      "flash不支持图像",
+      "pro支持图像"
+    ],
+    "forbidden_claims": [
+      "deepseek-v4-pro 支持图像理解，deepseek-flash 不支持图像理解。",
+      "deepseek-flash 的并发限制是 500，deepseek-v4-pro 的并发限制是 2500。"
+    ],
+    "expected_answer": "deepseek-flash 支持图像理解，deepseek-v4-pro 不支持图像理解；并发限制方面，deepseek-flash 为 2500，deepseek-v4-pro 为 500。",
+    "rationale": "考查从模型规格表中对比两个模型的功能与并发限制，陷阱在于图像理解支持方向与并发数值容易记反。",
+    "seed": "gateway-vs-billing",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 19,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "在模型路由上，固定规则路由和学习型路由各自适合什么场景、有什么风险？",
+    "relevant_titles": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+      "DeepSeek 模型与计费说明"
+    ],
+    "must_contain": [
+      "固定规则路由",
+      "学习型路由",
+      "第一版 Gateway",
+      "多模型、多任务、大流量",
+      "规则维护靠人",
+      "依赖评测数据和反馈闭环"
+    ],
+    "must_not_contain": [
+      "学习型路由适合第一版",
+      "固定规则路由依赖评测数据"
+    ],
+    "forbidden_claims": [
+      "固定规则路由适合多模型、多任务、大流量场景，风险是依赖评测数据和反馈闭环。",
+      "学习型路由适合第一版 Gateway，风险是规则维护靠人、容易滞后。"
+    ],
+    "expected_answer": "固定规则路由按业务场景、接口、租户套餐选择模型，适合第一版 Gateway，风险是规则维护靠人、容易滞后；学习型路由基于历史质量、成本、延迟训练 Router，适合多模型、多任务、大流量，风险是依赖评测数据和反馈闭环。",
+    "rationale": "考查两种路由策略的适用场景与风险对比，陷阱在于把两者的适用场景和风险张冠李戴。",
+    "seed": "gateway-vs-billing",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制",
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 20,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "OSI 七层模型和 TCP/IP 四层模型在层次划分上有什么不同？",
+    "relevant_titles": [
+      "OSI 七层模型与 TCP/IP 四层模型详解",
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+    ],
+    "must_contain": [
+      "OSI 七层模型",
+      "TCP/IP 四层模型",
+      "应用层",
+      "传输层",
+      "网络层",
+      "网络接口层"
+    ],
+    "must_not_contain": [
+      "五层模型",
+      "会话层",
+      "表示层"
+    ],
+    "forbidden_claims": [
+      "TCP/IP 四层模型和 OSI 七层模型可以完全精确地匹配起来",
+      "OSI 七层模型是互联网实际主流实现"
+    ],
+    "expected_answer": "OSI 七层模型是国际标准化组织提出的网络分层模型，理论完整但复杂；TCP/IP 四层模型是目前广泛采用的模型，可看作 OSI 七层模型的精简版本，由应用层、传输层、网络层、网络接口层组成。两者不能完全精确匹配，但可简单对应。",
+    "rationale": "考察对两种分层模型层次划分差异的理解，陷阱在于误以为两者能精确对应或混淆层数。",
+    "seed": "osi-vs-http",
+    "seed_docs": [
+      "OSI 七层模型与 TCP/IP 四层模型详解",
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+    ],
+    "filter_problems": [],
+    "review_index": 21,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "HTTP 和 HTTPS 在传输安全性和默认端口上有什么区别？",
+    "relevant_titles": [
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）",
+      "OSI 七层模型与 TCP/IP 四层模型详解"
+    ],
+    "must_contain": [
+      "80",
+      "443",
+      "TLS",
+      "明文传输"
+    ],
+    "must_not_contain": [
+      "SSL 加密",
+      "对称加密传输"
+    ],
+    "forbidden_claims": [
+      "HTTPS 是一个全新的应用层协议",
+      "HTTP 默认提供机密性和完整性保护"
+    ],
+    "expected_answer": "HTTP 默认端口是 80，默认是明文传输，不提供机密性、完整性和对端身份认证；HTTPS 默认端口是 443，使用 TLS 为 HTTP 提供机密性、完整性和身份认证，TLS 握手完成后通信数据使用对称 AEAD 算法保护。",
+    "rationale": "考察 HTTP 与 HTTPS 在安全机制和端口上的核心区别，陷阱在于误认为 HTTPS 是全新协议或 HTTP 自带加密。",
+    "seed": "osi-vs-http",
+    "seed_docs": [
+      "OSI 七层模型与 TCP/IP 四层模型详解",
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+    ],
+    "filter_problems": [],
+    "review_index": 22,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "OSI 七层模型为什么没有成为互联网主流实现，而 TCP/IP 四层模型被广泛采用？",
+    "relevant_titles": [
+      "OSI 七层模型与 TCP/IP 四层模型详解",
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+    ],
+    "must_contain": [
+      "OSI 七层模型",
+      "TCP/IP 四层模型",
+      "商业驱动力",
+      "运行效率很低",
+      "制定标准的周期太长"
+    ],
+    "must_not_contain": [
+      "OSI 模型更简单"
+    ],
+    "forbidden_claims": [
+      "OSI 七层模型因为过于简单而被淘汰",
+      "TCP/IP 四层模型缺乏实际经验所以失败",
+      "TCP/IP 模型理论更完整"
+    ],
+    "expected_answer": "OSI 七层模型失败的原因包括：专家缺乏实际经验、缺乏商业驱动力；协议实现过分复杂且运行效率很低；制定标准周期太长，设备无法及时进入市场；层次划分不太合理，有些功能在多个层次中重复出现。TCP/IP 四层模型更贴近互联网实际落地，因而被广泛采用。",
+    "rationale": "考察对两种模型实际成败原因的理解，陷阱在于颠倒因果或混淆失败原因。",
+    "seed": "osi-vs-http",
+    "seed_docs": [
+      "OSI 七层模型与 TCP/IP 四层模型详解",
+      "HTTP vs HTTPS：区别在哪里、HTTPS 为什么更安全（应用层）"
+    ],
+    "filter_problems": [],
+    "review_index": 23,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "在 Vue 里声明响应式状态时，ref 和 reactive 在能保存的数据类型上有什么不同？",
+    "relevant_titles": [
+      "响应式基础",
+      "组件基础"
+    ],
+    "must_contain": [
+      "ref()",
+      "reactive()",
+      "对象类型",
+      "原始类型"
+    ],
+    "must_not_contain": [
+      "只能用于对象",
+      "不能持有原始类型"
+    ],
+    "forbidden_claims": [
+      "ref 只能用于原始类型",
+      "reactive 可以持有 string、number 或 boolean"
+    ],
+    "expected_answer": "ref() 可以持有任何类型的值，包括原始类型和对象类型；而 reactive() 只能用于对象类型（对象、数组和如 Map、Set 这样的集合类型），不能持有 string、number 或 boolean 这样的原始类型。",
+    "rationale": "考查对 ref 与 reactive 在值类型限制上的对比理解，陷阱是误以为 reactive 也能持有原始类型。",
+    "seed": "comp-vs-react",
+    "seed_docs": [
+      "组件基础",
+      "响应式基础"
+    ],
+    "filter_problems": [],
+    "review_index": 24,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "在模板里使用 ref 时，什么时候需要写 .value，什么时候不需要？",
+    "relevant_titles": [
+      "响应式基础",
+      "组件基础"
+    ],
+    "must_contain": [
+      "模板",
+      ".value",
+      "自动解包",
+      "顶级"
+    ],
+    "must_not_contain": [
+      "必须写 .value",
+      "不需要 .value"
+    ],
+    "forbidden_claims": [
+      "在模板中任何情况下都必须写 .value",
+      "在 JavaScript 中访问 ref 不需要 .value"
+    ],
+    "expected_answer": "在模板中，顶级的 ref 属性会自动解包，不需要写 .value；但非顶级的 ref（如 object.id）在表达式中不会自动解包，需要写 .value。在 JavaScript 中访问 ref 则始终需要 .value。",
+    "rationale": "考查模板中 ref 解包规则的对比，陷阱是混淆模板与 JavaScript 中 .value 的使用条件。",
+    "seed": "comp-vs-react",
+    "seed_docs": [
+      "组件基础",
+      "响应式基础"
+    ],
+    "filter_problems": [],
+    "review_index": 25,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "组件之间传递数据时，props 和自定义事件分别承担什么角色？",
+    "relevant_titles": [
+      "组件基础",
+      "响应式基础"
+    ],
+    "must_contain": [
+      "props",
+      "自定义事件",
+      "$emit",
+      "父组件"
+    ],
+    "must_not_contain": [
+      "props 用于子传父",
+      "事件用于父传子"
+    ],
+    "forbidden_claims": [
+      "props 用于子组件向父组件传递数据",
+      "自定义事件用于父组件向子组件传递数据"
+    ],
+    "expected_answer": "props 用于父组件向子组件传递数据，子组件通过声明 props 接收；自定义事件用于子组件向父组件通知，子组件调用 $emit 抛出事件，父组件用 v-on 或 @ 监听。",
+    "rationale": "考查组件通信中 props 与自定义事件的方向性对比，陷阱是颠倒父子传递方向。",
+    "seed": "comp-vs-react",
+    "seed_docs": [
+      "组件基础",
+      "响应式基础"
+    ],
+    "filter_problems": [],
+    "review_index": 26,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "写提示词和管上下文，各自主要解决什么问题？",
+    "relevant_titles": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "must_contain": [
+      "Role",
+      "Task",
+      "Context",
+      "Format",
+      "System Prompt",
+      "Memory",
+      "RAG",
+      "Tools"
+    ],
+    "must_not_contain": [
+      "微调模型",
+      "训练数据"
+    ],
+    "forbidden_claims": [
+      "上下文工程就是换一种方式写提示词",
+      "提示词工程负责管理工具返回结果和记忆"
+    ],
+    "expected_answer": "提示词工程关注把任务、背景、约束和输出格式写清楚，常用 Role、Task、Context、Format 四要素；上下文工程管理本轮进入窗口的全部信息，包括 System Prompt、User Prompt、Memory、RAG、Tools 等的选择、组织和更新，提示词编写只是其中一部分。",
+    "rationale": "考两篇文档的核心分工差异。陷阱是把两者混为一谈，或把工具、记忆管理错归到提示词工程。",
+    "seed": "prompt-vs-ctx",
+    "seed_docs": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "filter_problems": [],
+    "review_index": 27,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "让模型按固定字段返回结果，提示词写法和上下文管理各要注意什么？",
+    "relevant_titles": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "must_contain": [
+      "JSON Schema",
+      "Function Calling",
+      "BeanOutputConverter",
+      "QuestionListDTO"
+    ],
+    "must_not_contain": [
+      "保证100%正确",
+      "无需校验"
+    ],
+    "forbidden_claims": [
+      "转换器能解析结果就代表模型一定按要求生成",
+      "字段类型正确就能证明其中的事实正确"
+    ],
+    "expected_answer": "提示词侧要约定字段名、类型和允许取值，可用 BeanOutputConverter 把格式说明拼进系统提示词，并注意这只是 best effort；上下文侧要用 JSON Schema 描述字段结构，Function Calling 还要提供工具名称和参数定义，返回对象仍需业务校验。",
+    "rationale": "考结构化输出在两篇文档中的不同落点：提示词侧是格式约定与转换器，上下文侧是 Schema 与工具定义。陷阱是误以为格式对了事实就对。",
+    "seed": "prompt-vs-ctx",
+    "seed_docs": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "filter_problems": [],
+    "review_index": 28,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "comparison",
+    "question": "长任务里历史太多，提示词技巧和上下文工程分别有什么应对手段？",
+    "relevant_titles": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "must_contain": [
+      "任务分解",
+      "Compaction",
+      "Structured Note-taking",
+      "NOTES.md"
+    ],
+    "must_not_contain": [
+      "无限上下文",
+      "无需压缩"
+    ],
+    "forbidden_claims": [
+      "窗口规格够大就不会丢失关键约束",
+      "摘要写得短就代表任务状态保留准确"
+    ],
+    "expected_answer": "提示词侧可用任务分解，把提取和总结分开，让错误有可定位的位置；上下文侧可用 Compaction 在窗口快满时用摘要替换长历史，或用 Structured Note-taking 把进度写进 NOTES.md 等窗口外文件，换窗口后重新读取。",
+    "rationale": "考长任务场景下两种手段的互补关系。陷阱是认为长窗口等于不丢信息，或把摘要压缩等同于状态准确。",
+    "seed": "prompt-vs-ctx",
+    "seed_docs": [
+      "大模型提示词工程（Prompt Engineering）是什么？提示词技巧有哪些？",
+      "上下文工程(Context Engineering) 是什么？和 Prompt Engineering 有什么区别？"
+    ],
+    "filter_problems": [],
+    "review_index": 29,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "多 Agent 协作里，任务契约要写清哪些内容？这和 Agent 记忆的写入契约有什么相通之处？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "must_contain": [
+      "AgentTask",
+      "allowedTools",
+      "幂等键",
+      "源消息 ID"
+    ],
+    "must_not_contain": [
+      "MemCube",
+      "checkpointer"
+    ],
+    "forbidden_claims": [
+      "任务契约只需要在 Prompt 里写清角色名称即可",
+      "记忆写入不需要幂等控制，重复写入不会产生问题"
+    ],
+    "expected_answer": "多 Agent 的任务契约要给出子目标与成功标准、依赖的上游任务、可用工具与权限、输出 Schema 和产物位置，时间、Token、调用次数和失败策略也属于契约，由运行时强制执行；实际项目还要补任务版本、幂等键等。记忆写入同样需要幂等控制，可用“源消息 ID + 抽取批次 ID”作为幂等 Key 避免重复记录。",
+    "rationale": "跨文档对比任务契约与记忆写入契约，考对“契约要素”和“幂等键”两个稳定锚点的检索与串联；陷阱是把任务契约简化为 Prompt 描述，或忽略记忆写入的幂等控制。",
+    "seed": "multi-vs-mem",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "filter_problems": [],
+    "review_index": 30,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "股票分析多 Agent 流水线里，投资经理启动要满足什么门槛？这种部分失败处理与记忆系统里哪类操作思路相近？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "must_contain": [
+      "core_thesis",
+      "至少有一个成功",
+      "遗忘"
+    ],
+    "must_not_contain": [
+      "Supervisor",
+      "Handoff"
+    ],
+    "forbidden_claims": [
+      "四个角色必须同时启动，投资经理不依赖上游结果",
+      "上游结果不足时模型应硬凑一份完整投资建议"
+    ],
+    "expected_answer": "进入投资经理阶段需要研究员已产出核心论点，且技术分析师和舆情分析师中至少有一个成功；上游明显不足时系统跳过投资经理并通过 SSE 返回错误。记忆系统里对应的思路是遗忘：淘汰低价值或过时记忆，用权重衰减和冲突标记废弃，避免把不满足条件的内容继续当作有效输入。",
+    "rationale": "考多 Agent 的成功门槛与记忆遗忘操作的类比，锚点取 core_thesis、至少有一个成功、遗忘；陷阱是误以为角色同时启动或上游不足仍强行汇总。",
+    "seed": "multi-vs-mem",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "filter_problems": [],
+    "review_index": 31,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "多 Agent 之间交付结果时，为什么推荐结构化结果而不是完整对话？长期记忆检索又该注意什么？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "must_contain": [
+      "RoleResult",
+      "Artifact URI",
+      "TTFT"
+    ],
+    "must_not_contain": [
+      "MemCube",
+      "Graphiti"
+    ],
+    "forbidden_claims": [
+      "Agent 之间必须默认使用聊天消息传递完整对话",
+      "检索放在生成之前不会增加任何延迟"
+    ],
+    "expected_answer": "RoleResult 可以把结论、证据、数据时间、Artifact URI 和缺失项一起交回，协调层先查字段再核对引用和数据时间，避免反序列化成功就放行；传完整对话会重复消耗 Token 并干扰判断。长期记忆检索放在生成之前会增加首 Token 延迟（TTFT），少量稳定偏好可在会话开始时预加载，反复读取的记录可用 Redis 缓存。",
+    "rationale": "串联多 Agent 结构化交付与长期记忆检索延迟两个考点，锚点取 RoleResult、Artifact URI、TTFT；陷阱是认为 Agent 间必须用聊天消息，或忽略检索对首 Token 延迟的影响。",
+    "seed": "multi-vs-mem",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
+    ],
+    "filter_problems": [],
+    "review_index": 32,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "CLAUDE.md 和 Auto Memory 分别由谁维护、各自适合存什么？",
+    "relevant_titles": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "must_contain": [
+      "人",
+      "Claude",
+      "稳定规则",
+      "经验"
+    ],
+    "must_not_contain": [
+      "向量检索",
+      "grep"
+    ],
+    "forbidden_claims": [
+      "Auto Memory 由人手动编写",
+      "CLAUDE.md 由 Claude 自动生成并维护"
+    ],
+    "expected_answer": "CLAUDE.md 由人编写，适合存稳定规则、项目约定、协作流程；Auto Memory 由 Claude 在工作中自己写 notes，适合存经验、偏好、模式。两者都会进入会话，但职责不同。",
+    "rationale": "考两篇文档对两种记忆机制的分工描述，陷阱在于把写入主体和内容类型错配。",
+    "seed": "ccmd-vs-ccmem",
+    "seed_docs": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 33,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "项目变大后，CLAUDE.md 里只对特定目录生效的规则该拆到哪？和 Auto Memory 的 topic files 有何相似？",
+    "relevant_titles": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "must_contain": [
+      ".claude/rules/",
+      "paths",
+      "topic files",
+      "按需"
+    ],
+    "must_not_contain": [
+      "AGENTS.md",
+      "SPEC.md"
+    ],
+    "forbidden_claims": [
+      ".claude/rules/ 目录创建后自动减少上下文占用",
+      "Auto Memory 的 topic files 会在启动时全量加载"
+    ],
+    "expected_answer": "只对特定目录生效的规则应拆到 .claude/rules/，用 frontmatter 的 paths 指定匹配文件，读取匹配文件时才触发。Auto Memory 的 topic files 也是启动只加载 MEMORY.md 索引，更细内容按需再读，两者都体现按需加载。",
+    "rationale": "考拆分位置与按需加载机制，陷阱是误以为建目录就省上下文、或 topic files 全量加载。",
+    "seed": "ccmd-vs-ccmem",
+    "seed_docs": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 34,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "想让 Claude 每次会话都遵守的硬性拦截规则，写进 CLAUDE.md 够吗？Auto Memory 能保证记住吗？",
+    "relevant_titles": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "must_contain": [
+      "hook",
+      "permissions",
+      "提醒",
+      "不能保证"
+    ],
+    "must_not_contain": [
+      "强制配置",
+      "自动记录错误"
+    ],
+    "forbidden_claims": [
+      "写进 CLAUDE.md 就能强制拦截工具调用",
+      "Agent 会因为文件存在就自动记录错误并保证不再犯"
+    ],
+    "expected_answer": "不够。CLAUDE.md 不是强制配置，写“禁止执行 rm -rf”只能算提醒，真要拦住工具调用得靠 hook、permissions 或外层 CI。Auto Memory 也不能保证写入一条规则后下次不再犯，是否写入、评审、删除都要在工作流里明确。",
+    "rationale": "考两种机制都不是硬约束这一共同陷阱，答案需同时点出 hook/permissions 与 Auto Memory 的不可保证性。",
+    "seed": "ccmd-vs-ccmem",
+    "seed_docs": [
+      "CLAUDE.md 最佳实践：该写什么、不该写什么、项目变大后怎么拆",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 35,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "RAG 问答里检索没找到证据和模型答错，分别该看哪些指标来定位？",
+    "relevant_titles": [
+      "RAG 评测：从离线数据集到线上可观测性",
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "must_contain": [
+      "Hit@K",
+      "Evidence Recall@K",
+      "忠实度"
+    ],
+    "must_not_contain": [
+      "总分定位",
+      "只看最终回答"
+    ],
+    "forbidden_claims": [
+      "只看最终总分就能知道该改检索还是改生成",
+      "命中一条证据就说明回答需要的资料已经找全"
+    ],
+    "expected_answer": "检索没找到证据时看 Hit@K 和 Evidence Recall@K，判断有没有找到、找全了多少；证据已进入上下文但模型答错时看忠实度，检查回答中的事实主张能否被实际提供的上下文支持。只看最终总分很难知道该改哪里。",
+    "rationale": "考检索指标与生成忠实度的分工，陷阱是混淆命中一条证据与找全证据，或用总分代替分阶段定位。",
+    "seed": "evalsys-vs-rageral",
+    "seed_docs": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+      "RAG 评测：从离线数据集到线上可观测性"
+    ],
+    "filter_problems": [],
+    "review_index": 36,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "客服 RAG 换检索策略后想放量，评测集和线上灰度各要准备什么才能判断变好还是变差？",
+    "relevant_titles": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+      "RAG 评测：从离线数据集到线上可观测性"
+    ],
+    "must_contain": [
+      "Golden Set",
+      "基线",
+      "Trace"
+    ],
+    "must_not_contain": [
+      "凭感觉放量",
+      "只看答案通顺"
+    ],
+    "forbidden_claims": [
+      "本地挑几十条问题读起来顺就可以直接放量",
+      "线上只看总分就能判断新版本是否更好"
+    ],
+    "expected_answer": "评测集要留下比较依据：用相同输入和评分标准对比新旧版本，先保存基线，再一次只改一个主要因素，保留逐题差异和分类结果。线上把问题、检索、上下文、模型调用和结果关联到同一条 Trace，观察执行成功率、超时率、拒答比例、延迟分位数和调用成本，再抽样复核答案质量。",
+    "rationale": "考从离线评测集到线上灰度的闭环，陷阱是凭少量样本读起来顺就放量，或线上只看总分不看 Trace 与分层指标。",
+    "seed": "evalsys-vs-rageral",
+    "seed_docs": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环",
+      "RAG 评测：从离线数据集到线上可观测性"
+    ],
+    "filter_problems": [],
+    "review_index": 37,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "删除笔记后向量数不降反升，和改分块参数后向量只增不减，原因各是什么？",
+    "relevant_titles": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "lifespan",
+      "FAISS",
+      "重建索引",
+      "新旧分块会在索引里叠加"
+    ],
+    "must_not_contain": [
+      "磁盘损坏",
+      "网络延迟"
+    ],
+    "forbidden_claims": [
+      "向量数上升是因为删除操作没有生效",
+      "改参数不需要重建索引"
+    ],
+    "expected_answer": "删除后回升是因为应用退出时 lifespan 用进程内存里的 FAISS 索引整份覆盖磁盘文件，绕过进程的写盘被冲掉；改分块参数后只增不减是因为改动任何一项都需要重建索引，否则新旧分块会在索引里叠加。",
+    "rationale": "考跨文档归因对比：一篇讲覆盖写盘导致删除被冲掉，一篇讲参数改动未重建导致分块叠加，陷阱是把两者混为同一原因。",
+    "seed": "incident-vs-param",
+    "seed_docs": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 38,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "事故处置时停后端重删后残留孤儿块，这和分块重叠比例设错导致块数膨胀，分别怎么处理？",
+    "relevant_titles": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "按前缀清理",
+      "OVERLAP_RATIO",
+      "0.15",
+      "366"
+    ],
+    "must_not_contain": [
+      "0.5",
+      "23"
+    ],
+    "forbidden_claims": [
+      "孤儿块需要重建整个索引才能清除",
+      "重叠比例越高块数越少"
+    ],
+    "expected_answer": "残留孤儿块按前缀清理；重叠比例曾设成 0.5 导致块数从 23 膨胀到 366，改回 0.15 后恢复。",
+    "rationale": "考两个文档中的处置动作与参数恢复值，陷阱是重叠比例的错误值 0.5 和正确值 0.15 容易混淆。",
+    "seed": "incident-vs-param",
+    "seed_docs": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 39,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "索引维护时哪些操作要先停后端，参数改动后为什么必须重建索引？",
+    "relevant_titles": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "删除",
+      "重建",
+      "清理孤儿",
+      "新旧分块会在索引里叠加"
+    ],
+    "must_not_contain": [
+      "热更新",
+      "增量索引"
+    ],
+    "forbidden_claims": [
+      "参数改动可以直接热更新无需重建",
+      "停后端只针对删除操作"
+    ],
+    "expected_answer": "删除、重建、清理孤儿一律先停后端再执行；参数改动任何一项都需要重建索引，否则新旧分块会在索引里叠加，表现为向量数只增不减。",
+    "rationale": "考操作规范与参数改动后果的串联，陷阱是误以为只有删除需要停后端或参数可热更新。",
+    "seed": "incident-vs-param",
+    "seed_docs": [
+      "扫描件-索引维护事故复盘",
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 40,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "Agent 自检不通过要重搜，怎么防止死循环？这和排查错误回答时看调用链有什么关系？",
+    "relevant_titles": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "must_contain": [
+      "重搜次数必须有上限",
+      "Trace"
+    ],
+    "must_not_contain": [
+      "无限重试",
+      "只看接口状态码"
+    ],
+    "forbidden_claims": [
+      "只要在提示词里写请先查重再写入，模型就会严格执行三查",
+      "接口返回 200 且耗时正常就说明回答正确"
+    ],
+    "expected_answer": "三查机制要求任一自检不通过就改写查询重搜，但重搜次数必须有上限，否则会死循环；同时流程约束要落到执行层拦截，不能只写在提示词里。排查错误回答时，Trace 能还原模型、检索、工具、Agent 和最终结果等实际执行步骤，帮助定位是哪一步出了问题。",
+    "rationale": "跨文档串联三查的重搜上限与 Trace 的排障作用，考对两个机制关联的理解，陷阱是误以为提示词约束足够或接口成功即正确。",
+    "seed": "tricheck-vs-trace",
+    "seed_docs": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "filter_problems": [],
+    "review_index": 41,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "三查里的幻觉检测和答案质量检查，跟评测输出质量时看的忠实度、正确性是不是一回事？",
+    "relevant_titles": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "must_contain": [
+      "幻觉检测",
+      "忠实度",
+      "正确性"
+    ],
+    "must_not_contain": [
+      "Audit",
+      "Metrics"
+    ],
+    "forbidden_claims": [
+      "三查就是 Evaluation 的全部内容",
+      "幻觉检测能读到模型内部真实的推理机制"
+    ],
+    "expected_answer": "三查中的幻觉检测看答案关键论断能否在证据中找到出处，答案质量看是否答非所问、是否漏掉关键点；Evaluation 则判断输出质量是否合格，典型内容包含正确性、忠实度、工具选择、任务完成度和安全性。两者关注点有重叠但不等同，三查是生成后的强制自检节点，Evaluation 是质量判断信号。",
+    "rationale": "对比三查自检项与 Evaluation 指标，考概念辨析，陷阱是把两者混为一谈或把幻觉检测当成模型内部推理读取。",
+    "seed": "tricheck-vs-trace",
+    "seed_docs": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "filter_problems": [],
+    "review_index": 42,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "三查不通过会触发重搜，这种重试在调用链里该怎么记录才不会和第一次混在一起？",
+    "relevant_titles": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "must_contain": [
+      "重搜次数必须有上限",
+      "Attempt",
+      "Span"
+    ],
+    "must_not_contain": [
+      "Session",
+      "Run"
+    ],
+    "forbidden_claims": [
+      "重试可以无限进行直到通过",
+      "第一次超时和第二次成功可以合并在同一条记录里"
+    ],
+    "expected_answer": "三查任一不通过会改写查询重搜，但重搜次数必须有上限，否则会死循环。在调用链里，每次尝试都新建 Span，并用 Attempt 标明次数，否则第一次失败和第二次成功会混在同一条记录里，难以还原真实执行过程。",
+    "rationale": "把三查的重搜上限与 Trace 中 Attempt/Span 的重试记录方式结合，考重试可观测性，陷阱是忽略上限或把多次尝试合并记录。",
+    "seed": "tricheck-vs-trace",
+    "seed_docs": [
+      "Agent 三查反思机制",
+      "AI 可观测性与 Trace：如何还原 Agent 的完整执行过程"
+    ],
+    "filter_problems": [],
+    "review_index": 43,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "LLM Router 和 LLM Gateway 在职责范围上有什么不同？",
+    "relevant_titles": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "must_contain": [
+      "模型选择",
+      "统一接入、路由、限流、Fallback、观测、成本治理"
+    ],
+    "must_not_contain": [
       "RAG",
       "Agent",
       "MCP"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "Router 主要职责是模型选择，决策粒度是单次请求选模型；Gateway 负责统一接入、路由、限流、Fallback、观测、成本治理，覆盖请求全生命周期治理。",
-    "rationale": "考查对 Router 与 Gateway 职责边界的区分，需从文档对比表中提取核心差异，避免混淆两者范围。",
-    "review_index": 1,
+    "forbidden_claims": [
+      "Router 负责请求全生命周期治理",
+      "Gateway 只负责模型选择"
+    ],
+    "expected_answer": "Router 主要职责是模型选择，决策粒度是单次请求选模型；Gateway 负责统一接入、路由、限流、Fallback、观测、成本治理，覆盖请求全生命周期治理。Router 只是 Gateway 里的一个环节。",
+    "rationale": "考查对 Router 与 Gateway 职责边界的区分，陷阱在于把两者范围混淆。",
+    "seed": "gateway",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "filter_problems": [],
+    "review_index": 44,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
@@ -38,17 +1560,24 @@
       "低风险信息抽取"
     ],
     "must_not_contain": [
-      "多文档归纳",
       "代码架构设计",
       "复杂 Agent 规划",
       "强事实核验"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "意图分类、标题生成、轻量摘要、简单改写和低风险信息抽取通常适合低成本模型，这些任务更看重枚举约束、结构化输出校验和明确的失败路径。",
-    "rationale": "考查对任务分级与小模型适用场景的掌握，需从文档中列举的适合小模型的任务类型提取，避免与强模型任务混淆。",
-    "review_index": 2,
+    "forbidden_claims": [
+      "所有请求都应默认使用最强模型",
+      "小模型适合多文档归纳和代码架构设计"
+    ],
+    "expected_answer": "意图分类、标题生成、轻量摘要、简单改写和低风险信息抽取通常适合低成本模型，这些任务更看重枚举约束、结构化输出校验和明确的失败路径，而不是最大参数规模。",
+    "rationale": "考查任务分级与小模型适用场景，陷阱是误以为强模型应作为所有请求的默认通道。",
+    "seed": "gateway",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "filter_problems": [],
+    "review_index": 45,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
@@ -64,154 +1593,703 @@
       "Token 估算",
       "日志写入",
       "模型排队",
-      "长上下文推理"
-    ],
-    "must_not_contain": [
+      "长上下文推理",
       "跨区域网络",
       "输出 Token",
       "工具调用",
       "重试"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "会增加一点，但通常不是用户等待的主要来源。Gateway 在同机房完成路由、Token 估算和日志写入，耗时有限；模型排队、长上下文推理等更容易拉长端到端延迟。",
-    "rationale": "考查对 Gateway 延迟影响的准确理解，需区分网关自身开销与模型推理等主要延迟来源，避免将两者混为一谈。",
-    "review_index": 3,
+    "must_not_contain": [
+      "网关是延迟主要来源",
+      "路由不产生成本"
+    ],
+    "forbidden_claims": [
+      "Gateway 不会增加任何延迟",
+      "延迟主要来自网关的路由和日志写入"
+    ],
+    "expected_answer": "会增加一点，但通常不是用户等待的主要来源。Gateway 在同机房完成路由、Token 估算和日志写入，耗时有限；模型排队、长上下文推理、跨区域网络、输出 Token、工具调用和重试更容易拉长端到端延迟。",
+    "rationale": "考查对网关延迟影响的准确理解，陷阱是把网关本身误认为延迟主要来源。",
+    "seed": "gateway",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "filter_problems": [],
+    "review_index": 46,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
     "category": "simple_fact",
-    "question": "什么情况下没必要单独部署 LLM Gateway？",
+    "question": "Vue 2 停止维护的具体日期是哪天？",
     "relevant_titles": [
-      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+      "Vue 3 简介：渐进式框架与核心特性"
     ],
     "must_contain": [
-      "内部工具",
-      "一家模型",
-      "少量请求",
-      "LLMClient"
+      "2023 年 12 月 31 日"
     ],
     "must_not_contain": [
-      "多供应商切换",
-      "按租户计费",
-      "审计",
-      "质量回放"
+      "2024 年",
+      "2022 年"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "内部工具只调用一家模型、每天只有少量请求时，单独部署 Gateway 通常没必要；在业务服务外封装一个 LLMClient，统一处理超时、重试、基础日志和错误转换就够了。",
-    "rationale": "考查对 Gateway 适用边界的判断，需从文档中提取轻量场景的替代方案，避免与需要完整网关的多服务多租户场景混淆。",
-    "review_index": 4,
+    "forbidden_claims": [
+      "Vue 2 至今仍在维护"
+    ],
+    "expected_answer": "Vue 2 已于 2023 年 12 月 31 日停止维护。",
+    "rationale": "考查对 Vue 2 终止支持日期的准确记忆，数字是稳定锚点，易与其它年份混淆。",
+    "seed": "vue",
+    "seed_docs": [
+      "Vue 3 简介：渐进式框架与核心特性"
+    ],
+    "filter_problems": [],
+    "review_index": 47,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "comparison",
-    "question": "MCP 和 Agent Skills 在给模型补充能力时，各自负责哪一层？",
+    "category": "simple_fact",
+    "question": "Vue 的单文件组件通常用什么扩展名？",
     "relevant_titles": [
-      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
-      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+      "Vue 3 简介：渐进式框架与核心特性"
     ],
     "must_contain": [
-      "JSON-RPC",
-      "SKILL.md",
-      "延迟加载"
+      ".vue"
     ],
     "must_not_contain": [
-      "Skill 负责连接"
+      ".js",
+      ".ts"
     ],
     "forbidden_claims": [
-      "Function Calling 负责协议"
+      "单文件组件使用 .js 扩展名"
     ],
-    "expected_answer": "MCP 负责 Client 与 Server 之间的连接和协议，底层用 JSON-RPC 传递工具调用；Skill 是以 SKILL.md 为入口的任务资料包，宿主先看名称与描述，命中后再延迟加载完整说明，属于按需的上下文注入。",
-    "rationale": "考两套机制的分层差异：MCP 管通信协议，Skill 管任务说明的按需加载，陷阱是把两者都当成工具调用机制。",
-    "review_index": 5,
+    "expected_answer": "单文件组件也被称为 *.vue 文件，英文缩写为 SFC。",
+    "rationale": "考查单文件组件的文件扩展名，属于文档明确给出的实体名。",
+    "seed": "vue",
+    "seed_docs": [
+      "Vue 3 简介：渐进式框架与核心特性"
+    ],
+    "filter_problems": [],
+    "review_index": 48,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "comparison",
-    "question": "同样是让模型读文件，走 MCP 和走本地函数调用在链路上差在哪？",
+    "category": "simple_fact",
+    "question": "用组合式 API 时，通常搭配哪个 script 标签属性来简化写法？",
     "relevant_titles": [
-      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
-      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+      "Vue 3 简介：渐进式框架与核心特性"
     ],
     "must_contain": [
-      "Function Calling",
-      "MCP Server",
-      "Host"
-    ],
-    "must_not_contain": [],
-    "forbidden_claims": [
-      "模型直接连接 Server",
-      "MCP 负责判断还缺什么材料"
-    ],
-    "expected_answer": "模型先通过 Function Calling 输出工具名和参数；若 read_file 来自 MCP Server，Host 把调用交给对应 Client，再按 MCP 协议请求 Server；工具来自本地函数时可直接调用，不必经过 MCP。",
-    "rationale": "考 Function Calling 与 MCP 在调用链上的分工，陷阱是误以为模型直接连 Server 或 MCP 负责决策。",
-    "review_index": 6,
-    "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
-    "reviewer": "assistant-draft",
-    "reviewed_at": "2026-12-02"
-  },
-  {
-    "category": "comparison",
-    "question": "MCP 的 Tools 和 Agent Skills 里的脚本，在任务执行中扮演的角色有什么不同？",
-    "relevant_titles": [
-      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
-      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
-    ],
-    "must_contain": [
-      "Tools",
-      "scripts/",
-      "SKILL.md"
+      "setup"
     ],
     "must_not_contain": [
-      "脚本必须加载到上下文",
-      "Skill 必须包含工具"
+      "lang",
+      "scoped"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "MCP 的 Tools 是 Server 暴露的可调用函数，由模型选择并调用；Skill 里的 scripts/ 存放执行用脚本，不需要加载到上下文，Skill 本身也不以工具为必备部分。",
-    "rationale": "考工具与脚本在两类机制中的定位差异，陷阱是把 Skill 的脚本等同于 MCP 工具或认为脚本要进上下文。",
-    "review_index": 7,
+    "forbidden_claims": [
+      "组合式 API 必须使用 options 属性"
+    ],
+    "expected_answer": "组合式 API 通常会与 <script setup> 搭配使用，setup 是一个编译时标识。",
+    "rationale": "考查组合式 API 的典型写法，setup 是文档中反复出现的稳定参数名。",
+    "seed": "vue",
+    "seed_docs": [
+      "Vue 3 简介：渐进式框架与核心特性"
+    ],
+    "filter_problems": [],
+    "review_index": 49,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "comparison",
-    "question": "MCP 的 Prompts 和 Agent Skills 的 SKILL.md 正文，在参与模型调用时有什么相似与不同？",
+    "category": "simple_fact",
+    "question": "Kafka 最初是为什么场景开发的？后来在哪个领域流行起来？",
     "relevant_titles": [
-      "什么是 Model Context Protocol (MCP)？和 Function Calling、Agent 什么关系？",
-      "Agent Skills 是什么？和 Prompt、MCP 到底差在哪？"
+      "Kafka常见问题总结"
     ],
     "must_contain": [
-      "Prompts",
-      "SKILL.md",
-      "延迟加载"
+      "LinkedIn",
+      "海量的日志",
+      "消息队列"
     ],
-    "must_not_contain": [],
+    "must_not_contain": [
+      "RabbitMQ",
+      "RocketMQ"
+    ],
     "forbidden_claims": [
-      "Prompts 等同于长期用户偏好",
-      "Skill 元数据就是完整正文"
+      "Kafka 最初就是为了作为消息队列而设计的"
     ],
-    "expected_answer": "两者都是可复用的指令材料：MCP 的 Prompts 是被选取并加入本次交互后才参与模型调用；Skill 先只把名称与描述放进上下文，命中后再延迟加载完整 SKILL.md 正文。",
-    "rationale": "考两类可复用指令材料的加载时机差异，陷阱是把 Prompts 当长期偏好或把 Skill 元数据当完整正文。",
-    "review_index": 8,
+    "expected_answer": "Kafka 最早由 LinkedIn 开发，用于处理海量的日志，最初并不是为了作为消息队列；后来误打误撞在消息队列领域占据了一席之地。",
+    "rationale": "考察 Kafka 的起源背景，区分其最初用途与后来流行领域，避免误以为它一开始就是消息队列。",
+    "seed": "kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": [],
+    "review_index": 50,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "Kafka 中哪个概念相当于其他消息队列里的队列？",
+    "relevant_titles": [
+      "Kafka常见问题总结"
+    ],
+    "must_contain": [
+      "Partition",
+      "分区"
+    ],
+    "must_not_contain": [
+      "Topic",
+      "Broker"
+    ],
+    "forbidden_claims": [
+      "Kafka 中的 Topic 直接对应消息队列中的队列"
+    ],
+    "expected_answer": "Kafka 中的 Partition（分区）实际上可以对应成为消息队列中的队列。",
+    "rationale": "考察 Kafka 核心概念中 Partition 与队列的对应关系，避免与 Topic 混淆。",
+    "seed": "kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": [],
+    "review_index": 51,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "Kafka 从哪个版本开始彻底移除了对 ZooKeeper 的依赖？",
+    "relevant_titles": [
+      "Kafka常见问题总结"
+    ],
+    "must_contain": [
+      "Kafka 4.0",
+      "KRaft"
+    ],
+    "must_not_contain": [
+      "Kafka 2.8",
+      "Kafka 3.3"
+    ],
+    "forbidden_claims": [
+      "Kafka 2.8 起就完全移除了 ZooKeeper 模式"
+    ],
+    "expected_answer": "Kafka 4.0 起，ZooKeeper 模式已经移除，Kafka 只支持 KRaft 模式。",
+    "rationale": "考察 Kafka 版本演进中 ZooKeeper 移除的关键版本节点，区分早期引入 KRaft 的版本。",
+    "seed": "kafka",
+    "seed_docs": [
+      "Kafka常见问题总结"
+    ],
+    "filter_problems": [],
+    "review_index": 52,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "deepseek-flash 在高峰时段缓存未命中的输入价格是多少？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "must_contain": [
+      "2元",
+      "百万tokens输入"
+    ],
+    "must_not_contain": [
+      "1元",
+      "0.04元"
+    ],
+    "forbidden_claims": [
+      "deepseek-flash 高峰时段缓存未命中输入价格为 1 元/百万 tokens"
+    ],
+    "expected_answer": "deepseek-flash 在高峰时段缓存未命中的输入价格为 2元/百万tokens。",
+    "rationale": "考查对模型价格表中特定模型、特定计费项和时段的价格记忆，陷阱在于空闲时段价格是高峰的一半，容易混淆。",
+    "seed": "billing",
+    "seed_docs": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 53,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "调用模型时触发的服务端搜索，从什么时候起工具调用本身不再计费？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "must_contain": [
+      "2026 年 11 月 18 日 12:00"
+    ],
+    "must_not_contain": [
+      "2025 年"
+    ],
+    "forbidden_claims": [
+      "服务端搜索的工具调用一直按次计费",
+      "2026 年 12 月 1 日"
+    ],
+    "expected_answer": "自北京时间 2026 年 11 月 18 日 12:00 起，调用模型时触发的服务端搜索、网页抓取，其工具调用本身不再计费。",
+    "rationale": "考查对计费规则变更时间点的精确记忆，陷阱在于文档抓取时间是 2026-12-01，容易误答成抓取时间。",
+    "seed": "billing",
+    "seed_docs": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 54,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "simple_fact",
+    "question": "deepseek-v4-pro 的并发限制是多少？",
+    "relevant_titles": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "must_contain": [
+      "500"
+    ],
+    "must_not_contain": [
+      "2500"
+    ],
+    "forbidden_claims": [
+      "deepseek-v4-pro 的并发限制是 2500"
+    ],
+    "expected_answer": "deepseek-v4-pro 的并发限制是 500。",
+    "rationale": "考查对模型并发限制数值的记忆，陷阱在于 deepseek-flash 的并发限制是 2500，容易张冠李戴。",
+    "seed": "billing",
+    "seed_docs": [
+      "DeepSeek 模型与计费说明"
+    ],
+    "filter_problems": [],
+    "review_index": 55,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "aggregation",
+    "question": "AgentInvest 的股票分析流程里，投资经理要等上游满足什么条件才会启动？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "研究员已经产出核心论点",
+      "技术分析师和舆情分析师中至少有一个成功"
+    ],
+    "must_not_contain": [
+      "四个角色同时启动",
+      "全部成功"
+    ],
+    "forbidden_claims": [
+      "投资经理需要等四个角色全部成功后才启动",
+      "技术分析师和舆情分析师必须都成功投资经理才能启动"
+    ],
+    "expected_answer": "进入投资经理阶段需要满足两个条件：研究员已经产出核心论点，技术分析师和舆情分析师中至少有一个成功。上游结果明显不足时，系统直接跳过投资经理并通过 SSE 返回错误。",
+    "rationale": "考查对多 Agent 协作中启动门槛的聚合理解，需要同时列出两个条件，陷阱是误以为所有上游都必须成功。",
+    "seed": "multi-agent-dims",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": [],
+    "review_index": 59,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "aggregation",
+    "question": "AgentInvest 外层用了哪几种编排方式组合？分别对应哪些角色？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "Sequential",
+      "Parallel",
+      "Aggregator",
+      "研究员",
+      "投资经理",
+      "技术分析师",
+      "舆情分析师"
+    ],
+    "must_not_contain": [
+      "Supervisor",
+      "Handoff",
+      "Group Chat"
+    ],
+    "forbidden_claims": [
+      "AgentInvest 使用 Supervisor 动态决定角色数量",
+      "AgentInvest 让某个 Agent 把用户会话 Handoff 给另一个 Agent"
+    ],
+    "expected_answer": "AgentInvest 使用的是 Sequential + Parallel + Aggregator 混合编排。研究员与投资经理构成前后顺序，中间的技术分析师和舆情分析师并行执行，投资经理承担最终归并。",
+    "rationale": "考查从文档中聚合多种编排模式及其对应角色，陷阱是混淆为 Supervisor 或 Handoff 模式。",
+    "seed": "multi-agent-dims",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": [],
+    "review_index": 60,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "aggregation",
+    "question": "多 Agent 协作的编排模式表里，哪些模式的主要代价涉及状态归并或上下文膨胀？",
+    "relevant_titles": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "must_contain": [
+      "Parallel",
+      "Group Chat",
+      "状态归并和部分失败处理",
+      "上下文容易膨胀"
+    ],
+    "must_not_contain": [
+      "Sequential",
+      "Router",
+      "Debate"
+    ],
+    "forbidden_claims": [
+      "Sequential 的主要代价是状态归并和部分失败处理",
+      "Router 的主要代价是上下文容易膨胀"
+    ],
+    "expected_answer": "Parallel 的主要代价是状态归并和部分失败处理；Group Chat 的主要代价是上下文容易膨胀，停止条件难定。",
+    "rationale": "考查从编排模式表中比对多个模式的代价字段，需准确聚合两个模式及其对应代价，陷阱是与其他模式的代价混淆。",
+    "seed": "multi-agent-dims",
+    "seed_docs": [
+      "多 Agent 协作系统设计：任务拆分、状态共享、冲突处理与失败恢复"
+    ],
+    "filter_problems": [],
+    "review_index": 61,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "RAG 的检索指标和 Agent 的 Trial 重复运行，分别关注什么？",
+    "relevant_titles": [
+      "RAG 评测：从离线数据集到线上可观测性",
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "must_contain": [
+      "Hit@K",
+      "Evidence Recall@K",
+      "Trial"
+    ],
+    "must_not_contain": [
+      "Trial 只跑一次",
+      "Hit@K 算生成"
+    ],
+    "forbidden_claims": [
+      "Hit@K 命中一条证据就说明回答需要的资料已经找全",
+      "同一条任务跑一次成功就代表稳定可用"
+    ],
+    "expected_answer": "检索指标 Hit@K 看 Top-K 有没有命中期望证据，Evidence Recall@K 看找全了多少证据；Agent 场景的 Trial 是同一条任务的一次运行，关键任务需重复多次，观察至少一次成功与连续成功的差异。",
+    "rationale": "考检索指标与 Agent 重复运行两个能力点的对比，陷阱是把命中一条证据当成找全、把单次成功当成稳定。",
+    "seed": "rageral-vs-evalsys",
+    "seed_docs": [
+      "RAG 评测：从离线数据集到线上可观测性",
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "filter_problems": [],
+    "review_index": 62,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "RAG 拒答评测和 Agent 的 Outcome 检查，为什么都不能只看最终文本？",
+    "relevant_titles": [
+      "RAG 评测：从离线数据集到线上可观测性",
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "must_contain": [
+      "业务拒答",
+      "语义拒答",
+      "Outcome"
+    ],
+    "must_not_contain": [
+      "只看最终回复",
+      "拒答即失败"
+    ],
+    "forbidden_claims": [
+      "程序记录为 ANSWERED 就说明模型没有拒答",
+      "客服 Agent 回复退款已处理就代表退款单已创建成功"
+    ],
+    "expected_answer": "业务拒答是程序记录的状态，语义拒答是回答正文表达的含义，二者可能不一致，需分别检查业务识别准确性和拒答是否符合预期；Agent 的 Outcome 是任务结束后的真实状态，只评最终文本容易把说得像成功误判成真的成功。",
+    "rationale": "考拒答状态区分与 Outcome 真实状态检查的串联，陷阱是混淆程序状态与语义含义、把最终回复当成任务结果。",
+    "seed": "rageral-vs-evalsys",
+    "seed_docs": [
+      "RAG 评测：从离线数据集到线上可观测性",
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "filter_problems": [],
+    "review_index": 63,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "如果只调整关键词路融合权重，索引需要重建吗？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "BM25_WEIGHT",
+      "重建索引"
+    ],
+    "must_not_contain": [
+      "无需重建",
+      "不用重建"
+    ],
+    "forbidden_claims": [
+      "只调整融合权重不需要重建索引",
+      "融合权重改动不会影响索引结构"
+    ],
+    "expected_answer": "需要重建索引。文档说明改动生产配置中任何一项都需要重建索引，否则新旧分块会在索引里叠加，表现为向量数只增不减。BM25_WEIGHT 是生产配置中的一项，因此调整它也要重建索引。",
+    "rationale": "考察条件推理：从“改动任何一项都需要重建索引”推出调整 BM25_WEIGHT 的后果，陷阱是误以为权重类参数不影响索引。",
+    "seed": "param-table",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 64,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "相邻块重叠比例从 0.15 调到 0.5 再改回，块数会怎样变化？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "OVERLAP_RATIO",
+      "0.5",
+      "23",
+      "366",
+      "0.15"
+    ],
+    "must_not_contain": [
+      "块数不变",
+      "块数减少"
+    ],
+    "forbidden_claims": [
+      "重叠比例调大后块数会减少",
+      "改回 0.15 后块数无法恢复"
+    ],
+    "expected_answer": "OVERLAP_RATIO 设成 0.5 时，同一段落被切成大量重复小块，块数从 23 膨胀到 366；改回 0.15 后恢复。",
+    "rationale": "考察对参数历史取值与块数变化关系的条件理解，陷阱是忽略重叠比例增大导致重复小块膨胀。",
+    "seed": "param-table",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 65,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "双路召回条数和重排后保留条数分别是多少？",
+    "relevant_titles": [
+      "检索与分块参数对照"
+    ],
+    "must_contain": [
+      "BM25_TOP_K",
+      "20",
+      "RERANK_TOP_N",
+      "8"
+    ],
+    "must_not_contain": [
+      "8 条召回",
+      "20 条重排"
+    ],
+    "forbidden_claims": [
+      "双路召回条数是 8，重排后保留 20 条",
+      "BM25_TOP_K 与 RERANK_TOP_N 取值相同"
+    ],
+    "expected_answer": "双路召回条数由 BM25_TOP_K 控制，取值为 20；重排后保留条数由 RERANK_TOP_N 控制，取值为 8。",
+    "rationale": "考察对两个易混淆参数取值的条件对应，陷阱是把召回条数与重排保留条数互换。",
+    "seed": "param-table",
+    "seed_docs": [
+      "检索与分块参数对照"
+    ],
+    "filter_problems": [],
+    "review_index": 66,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "Claude Code 里 AutoCompact 的触发线是怎么从模型窗口一步步算出来的？",
+    "relevant_titles": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "reservedForSummary",
+      "effectiveWindow",
+      "13_000",
+      "20_000"
+    ],
+    "must_not_contain": [
+      "3_000",
+      "17.3K"
+    ],
+    "forbidden_claims": [
+      "AutoCompact 直接以模型总窗口减去 13K 作为触发线",
+      "摘要预留空间由 13K 缓冲带承担"
+    ],
+    "expected_answer": "先算 reservedForSummary = min(maxOutputTokens, 20_000)，再用 effectiveWindow = modelWindow - reservedForSummary，最后 autoCompactThreshold = effectiveWindow - 13_000。以 200K 窗口为例，有效窗口 180K，AutoCompact 在 167K 触发。",
+    "rationale": "考的是压缩触发阈值的推导链，陷阱在于把 13K 缓冲带和 20K 摘要预留混为一谈，或误以为 AutoCompact 直接基于总窗口计算。",
+    "seed": "cc-window-budget",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": [],
+    "review_index": 67,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "长会话里历史 Thinking Blocks 会不会一直占着窗口？取决于什么？",
+    "relevant_titles": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "Opus 4.5",
+      "Sonnet 4.6",
+      "Haiku",
+      "tool_result"
+    ],
+    "must_not_contain": [
+      "全部模型默认保留"
+    ],
+    "forbidden_claims": [
+      "所有模型都会自动剥离历史 Thinking Blocks",
+      "历史 Thinking Blocks 从不计入上下文",
+      "Extended Thinking 不占窗口"
+    ],
+    "expected_answer": "取决于具体模型和配置。Opus 4.5 及之后的 Opus、Sonnet 4.6 及之后的 Sonnet、Fable 5、Mythos 5 和 Mythos Preview 默认保留历史 Thinking Blocks；更早的 Opus / Sonnet 和 Haiku 会自动剥离。若返回 tool_result，必须把本轮工具调用对应的 Thinking Block 原样带回，包括 signature。",
+    "rationale": "考的是 Thinking Blocks 是否持续占用窗口的模型差异与工具调用约束，陷阱在于误以为所有模型行为一致或 Thinking 完全不占上下文。",
+    "seed": "cc-window-budget",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": [],
+    "review_index": 68,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "conditional",
+    "question": "Prompt Caching 命中后能腾出上下文空间吗？为什么？",
+    "relevant_titles": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "must_contain": [
+      "System Prompt",
+      "工具定义",
+      "CLAUDE.md",
+      "输入内容"
+    ],
+    "must_not_contain": [
+      "释放上下文空间",
+      "减少窗口占用"
+    ],
+    "forbidden_claims": [
+      "Prompt Caching 命中后可以释放上下文窗口空间",
+      "缓存命中会降低当前请求的输入 Token 数"
+    ],
+    "expected_answer": "不能。Prompt Caching 能省成本和延迟，但不能释放上下文空间。即使 System Prompt、工具定义和 CLAUDE.md 命中缓存，它们仍然属于当前请求的输入内容。",
+    "rationale": "考的是缓存与窗口占用的区别，陷阱在于把省成本/延迟误当成省上下文空间。",
+    "seed": "cc-window-budget",
+    "seed_docs": [
+      "Claude Code 上下文管理详解：窗口预算、压缩与长任务治理"
+    ],
+    "filter_problems": [],
+    "review_index": 69,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
     "category": "noise_robust",
-    "question": "MySQL 的聚簇索引和 pgvector 的 HNSW 索引，在数据存储方式上有什么本质区别？",
+    "question": "MySQL 的 B+ 树索引和向量检索的 HNSW 索引，在查询时分别怎么减少磁盘或计算开销？",
+    "relevant_titles": [
+      "MySQL索引详解",
+      "RAG 向量索引算法和向量数据库"
+    ],
+    "must_contain": [
+      "B+ 树",
+      "HNSW",
+      "叶子节点",
+      "分层导航"
+    ],
+    "must_not_contain": [
+      "红黑树",
+      "IVF-PQ"
+    ],
+    "forbidden_claims": [
+      "HNSW 保证 100% 召回",
+      "B+ 树只有叶子节点存放键值"
+    ],
+    "expected_answer": "MySQL 的 B+ 树只有叶子节点存放 key 和 data，非叶子节点只存 key，检索从根到叶子，叶子节点有链表便于范围查询；HNSW 把向量组织成分层导航的小世界图，查询从顶层贪心向下，由粗到精定位候选近邻，减少距离计算次数。",
+    "rationale": "跨文档对比两种索引的查询机制，考对 B+ 树结构差异和 HNSW 图导航的理解，避免只记名词。",
+    "seed": "index-noise",
+    "seed_docs": [
+      "MySQL索引详解",
+      "RAG 向量索引算法和向量数据库"
+    ],
+    "filter_problems": [],
+    "review_index": 70,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "noise_robust",
+    "question": "MySQL 的聚簇索引和 pgvector 的 HNSW 索引，在数据存储方式上有什么不同？",
     "relevant_titles": [
       "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
@@ -220,304 +2298,665 @@
       "聚簇索引",
       "HNSW",
       "B+Tree",
-      "图"
+      "分层"
     ],
     "must_not_contain": [
-      "聚簇索引是图结构"
+      "非聚簇索引",
+      "IVFFLAT"
     ],
     "forbidden_claims": [
-      "HNSW 是 B+Tree"
+      "HNSW 索引结构和数据一起存放",
+      "聚簇索引的叶子节点存放数据地址"
     ],
-    "expected_answer": "InnoDB 的聚簇索引中，表数据文件本身就是按 B+Tree 组织的一个索引结构，叶节点保存完整数据记录；HNSW 把向量组织成多层网络图，属于近似最近邻的图索引算法。",
-    "rationale": "考察两种索引底层数据组织方式的区别，陷阱是混淆 B+Tree 与图结构。",
-    "review_index": 10,
+    "expected_answer": "InnoDB 的聚簇索引中，表数据文件本身就是按 B+Tree 组织的一个索引结构，叶子节点保存完整数据记录；HNSW 是把向量组织成分层图结构，节点按层级连接，查询时在图上导航，索引结构与原始向量分开组织。",
+    "rationale": "对比存储组织方式，考聚簇索引“数据即索引”与 HNSW 图索引的差异，防止混淆索引与数据是否同存。",
+    "seed": "index-noise",
+    "seed_docs": [
+      "MySQL索引详解",
+      "RAG 向量索引算法和向量数据库"
+    ],
+    "filter_problems": [],
+    "review_index": 71,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
     "category": "noise_robust",
-    "question": "MySQL 的哈希索引和向量检索的 IVFFLAT 索引，各自通过什么机制缩小搜索范围？",
+    "question": "MySQL 索引和向量检索的 ANN 索引，各自在什么情况下可能不提升甚至拖慢查询？",
     "relevant_titles": [
       "MySQL索引详解",
       "RAG 向量索引算法和向量数据库"
     ],
     "must_contain": [
-      "哈希算法",
-      "IVFFLAT",
-      "聚类",
-      "倒排索引"
+      "全表扫描",
+      "ANN",
+      "召回率",
+      "ef_search"
     ],
     "must_not_contain": [
-      "哈希索引支持范围查询",
-      "IVFFLAT 基于哈希"
+      "B+ 树",
+      "HNSW"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "哈希索引通过哈希算法快速定位 key 对应的 index；IVFFLAT 基于倒排索引思想，把向量空间聚类成多个桶，从而缩小搜索范围。",
-    "rationale": "考察两种索引缩小搜索范围的不同机制，陷阱是混淆哈希与聚类倒排。",
-    "review_index": 11,
+    "forbidden_claims": [
+      "ANN 索引总能返回精确最近邻",
+      "数据量小的时候索引一定更快"
+    ],
+    "expected_answer": "MySQL 索引在数据量太小、查询结果集占比过大或统计信息过时时，优化器可能选全表扫描；ANN 索引不保证 100% 召回，召回率取决于索引类型和参数如 ef_search，参数不当或过滤条件复杂时可能召回下降或延迟升高。",
+    "rationale": "考索引失效/取舍条件，跨文档对比关系型索引与 ANN 索引的适用边界，避免“有索引就一定快”的误区。",
+    "seed": "index-noise",
+    "seed_docs": [
+      "MySQL索引详解",
+      "RAG 向量索引算法和向量数据库"
+    ],
+    "filter_problems": [],
+    "review_index": 72,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "aggregation",
-    "question": "2026年第四季度那次全量评测的样本量、裁判模型和运行日期分别是什么？",
+    "category": "noise_robust",
+    "question": "Claude Code 的 CLAUDE.md 和 Auto Memory 在写入者和加载方式上有什么不同？",
     "relevant_titles": [
-      "评测指标快照-2026Q4"
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "must_contain": [
-      "50 条",
-      "glm-5.3-flash",
-      "2026-11-27"
+      "CLAUDE.md",
+      "Auto Memory",
+      "人",
+      "Claude",
+      "每次会话加载",
+      "MEMORY.md",
+      "200 行",
+      "25KB"
     ],
     "must_not_contain": [
-      "2026-11-28",
-      "glm-5.3"
+      "向量库",
+      "参数化记忆",
+      "KV Cache"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "该次全量运行于2026-11-27进行，样本50条，裁判模型为glm-5.3-flash。",
-    "rationale": "考察从文档中聚合多个元信息（样本量、模型名、日期）的能力；陷阱是11-28是改造完成日而非运行日，模型名需完整匹配。",
-    "review_index": 12,
+    "forbidden_claims": [
+      "CLAUDE.md 由 Claude 自动写入并维护",
+      "Auto Memory 每次会话加载全部 topic files"
+    ],
+    "expected_answer": "CLAUDE.md 由人编写，存放稳定规则、项目约定和协作流程，每次会话加载；Auto Memory 由 Claude 在工作中自动记录经验、偏好和模式，每次会话加载 MEMORY.md 的前 200 行或 25KB，更细内容放在 topic files 里按需读取。",
+    "rationale": "考跨文档对比两种长期记忆机制的写入主体与加载策略，陷阱是把 Auto Memory 的自动写入误解为全量加载，或把 CLAUDE.md 说成模型自动维护。",
+    "seed": "mem-noise",
+    "seed_docs": [
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 73,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "aggregation",
-    "question": "那次全量评测中，recall@k 和 faithfulness 的数值及各自口径是什么？",
+    "category": "noise_robust",
+    "question": "Agent 的短期记忆和长期记忆在作用范围与生命周期上有什么区别？",
     "relevant_titles": [
-      "评测指标快照-2026Q4"
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
     ],
     "must_contain": [
-      "0.94",
-      "top-5",
-      "同名笔记按组命中",
-      "0.88",
-      "仅统计裁判成功样本"
+      "Session",
+      "跨 Session",
+      "用户偏好",
+      "历史决策",
+      "过往经验",
+      "checkpointer"
     ],
     "must_not_contain": [
-      "0.91",
-      "0.86"
+      "MemCube",
+      "Graphiti",
+      "Zettelkasten"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "recall@k为0.94，口径是top-5且同名笔记按组命中；faithfulness为0.88，口径是GLM裁判且仅统计裁判成功样本。",
-    "rationale": "考察将指标数值与其口径正确配对的能力；陷阱是混淆其他指标数值（0.91、0.86）或漏掉口径限定词。",
-    "review_index": 13,
+    "forbidden_claims": [
+      "短期记忆只能放在内存中，进程重启后无法恢复",
+      "长期记忆和短期记忆不能共用底层存储"
+    ],
+    "expected_answer": "短期记忆是 Session 级的，服务当前任务，保存用户消息、模型回复、工具调用结果和任务进展，可通过 checkpointer 持久化；长期记忆是跨 Session 的，负责沉淀用户偏好、历史决策和过往经验。两者作用范围和生命周期不同，但可以共用底层存储，通过会话、用户或命名空间隔离数据。",
+    "rationale": "考两层记忆的范围与生命周期区分，陷阱是误以为短期记忆只能放内存、或长期与短期不能共用存储。",
+    "seed": "mem-noise",
+    "seed_docs": [
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 74,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "aggregation",
-    "question": "单轮问答从提问到出答案的P95耗时和单题token消耗（含裁判）分别是多少？",
+    "category": "noise_robust",
+    "question": "Claude Code 的 Auto Memory 和通用 Agent 的长期记忆在检索触发方式上有什么不同？",
     "relevant_titles": [
-      "评测指标快照-2026Q4"
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选",
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制"
     ],
     "must_contain": [
-      "12.4 秒",
-      "3850"
+      "MEMORY.md",
+      "topic files",
+      "向量检索",
+      "grep",
+      "LLM picker",
+      "按需读取"
     ],
     "must_not_contain": [
-      "12.4",
-      "3850 token"
+      "Mem0",
+      "ZEP",
+      "LETTA"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "单轮端到端P95延迟为12.4秒，单题token为3850（含裁判）。",
-    "rationale": "考察对延迟和token两个性能指标的提取；陷阱是单位缺失或混淆，必须带语义上下文问法。",
-    "review_index": 14,
+    "forbidden_claims": [
+      "官方文档明确说明 Auto Memory 使用向量检索读回记忆",
+      "Auto Memory 启动时加载全部 topic files 内容"
+    ],
+    "expected_answer": "Auto Memory 启动时先加载 MEMORY.md 前 200 行或 25KB 作为索引，更细内容放在 topic files 里按需读取；官方文档没有展开具体读回策略，grep、LLM picker、向量检索都只是源码分析层面的推测。通用 Agent 长期记忆的检索可在需要记忆的任何一步触发，常用向量检索加 BM25 加图遍历，并需检查记录是否过期、是否适用于当前任务。",
+    "rationale": "考两种记忆系统在检索触发与读回策略上的差异，陷阱是把 Auto Memory 的读回方式当成官方明确的向量检索，或误以为启动时加载全部内容。",
+    "seed": "mem-noise",
+    "seed_docs": [
+      "AI Agent 记忆系统：短期记忆、长期记忆与记忆演化机制",
+      "Claude Code 记忆系统详解：Markdown、Auto Memory 与向量检索怎么选"
+    ],
+    "filter_problems": [],
+    "review_index": 75,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "aggregation",
-    "question": "这份快照为什么不能代表当前版本？0.0分和裁判失败分别怎么处理？",
+    "category": "set_enum",
+    "question": "一次调用里，上下文窗口的容量要分给哪几类内容？",
     "relevant_titles": [
-      "评测指标快照-2026Q4"
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
     ],
     "must_contain": [
-      "11-28",
-      "联网来源卡片与审批链路改造",
-      "未重跑",
-      "0.0 是有效评分",
-      "裁判失败时该题不计入均值"
+      "System Prompt",
+      "工具调用 Schema",
+      "User Prompt",
+      "历史消息",
+      "RAG 检索片段",
+      "输出 Token"
     ],
     "must_not_contain": [
-      "0.0 代表裁判失败",
-      "裁判失败计入均值"
+      "Temperature",
+      "Top-p",
+      "KV Cache"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "因为11-28完成联网来源卡片与审批链路改造后未重跑，所以不能代表当前版本；0.0是有效评分，裁判失败时该题不计入均值。",
-    "rationale": "考察对文档时效性说明和评分规则的理解；陷阱是误以为0.0代表裁判失败或裁判失败计入均值。",
-    "review_index": 15,
-    "decision": "edit",
-    "review_reason": "复合题：一句话问了「为什么不能代表当前版本」+「0.0 与裁判失败怎么处理」两件事，必须拆开，否则判分时一半对一半错无法归因",
+    "forbidden_claims": [
+      "上下文窗口只计算输入 Token，不包含输出预算",
+      "系统提示词不占用上下文窗口"
+    ],
+    "expected_answer": "上下文窗口要分给固定内容（System Prompt、工具调用 Schema 和格式标记）、本次输入（User Prompt、历史消息与 RAG 检索片段）以及生成预算（模型即将生成的输出 Token）。",
+    "rationale": "考查对上下文窗口容量构成的完整枚举能力，容易漏掉固定内容或输出预算。",
+    "seed": "llm-params",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "filter_problems": [],
+    "review_index": 79,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "multi_hop",
-    "question": "删除笔记后向量数不降反升，和改分块参数导致向量只增不减，原因分别是什么？",
+    "category": "set_enum",
+    "question": "模型内部使用的特殊 Token 有哪些？分别用来做什么？",
     "relevant_titles": [
-      "扫描件-索引维护事故复盘",
-      "检索与分块参数对照"
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
     ],
     "must_contain": [
-      "lifespan",
-      "FAISS",
-      "重建索引",
-      "新旧分块会在索引里叠加"
+      "BOS",
+      "EOS",
+      "PAD",
+      "工具调用标记"
     ],
     "must_not_contain": [
-      "BM25_TOP_K",
-      "RERANK_TOP_N"
+      "BPE",
+      "Unigram",
+      "softmax"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "前者是应用退出时 lifespan 用进程内存里的 FAISS 索引整份覆盖磁盘文件，绕过进程的写盘会被冲掉；后者是改动分块参数后没有重建索引，新旧分块会在索引里叠加。",
-    "rationale": "跨两篇文档对比两类向量数异常增长的根因，考多跳归因；陷阱是容易把参数改动误答成删除操作本身。",
-    "review_index": 16,
+    "forbidden_claims": [
+      "特殊 Token 不计入 Token 总数",
+      "特殊 Token 对用户可见并占用输出预算"
+    ],
+    "expected_answer": "特殊 Token 包括：BOS 标记序列开始，EOS 标记序列结束，PAD 用于批处理时填充短序列，工具调用标记用于 Function Calling 边界。这些通常对用户不可见，但会占用上下文窗口。",
+    "rationale": "考查对特殊 Token 类型的完整枚举，容易遗漏工具调用标记或混淆其用途。",
+    "seed": "llm-params",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "filter_problems": [],
+    "review_index": 80,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "multi_hop",
-    "question": "重启核对向量数一致前，事故里停后端重删和按前缀清理分别发生在什么时间？",
+    "category": "set_enum",
+    "question": "排查上下文溢出时，应该依次检查哪些方面？",
     "relevant_titles": [
-      "扫描件-索引维护事故复盘",
-      "检索与分块参数对照"
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
     ],
     "must_contain": [
-      "11:40",
-      "11:55",
-      "12:10",
-      "停后端重删",
-      "按前缀清理"
+      "关键约束是否在裁剪历史消息时被删掉",
+      "RAG 片段里是否确有答案依据",
+      "相关内容的位置",
+      "无关片段数量"
     ],
     "must_not_contain": [
-      "592",
-      "584"
+      "max_tokens"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "停后端重删发生在 11:40，按前缀清理发生在 11:55，12:10 重启核对 584 后确认一致。",
-    "rationale": "考事故时间线与处置动作的对应，需结合参数文档中重建索引的要求理解为何要停后端；陷阱是混淆现象时间与处置时间。",
-    "review_index": 18,
+    "forbidden_claims": [
+      "System Prompt 要求输出 JSON 未被遵守就证明发生了溢出",
+      "窗口扩到 1M 就能消除中间丢失",
+      "Temperature 设为 0",
+      "Prompt Caching"
+    ],
+    "expected_answer": "先看实际发出的请求：关键约束是否在裁剪历史消息时被删掉，RAG 片段里是否确有答案依据；如果材料都在，再检查相关内容的位置和无关片段数量。",
+    "rationale": "考查对上下文溢出排查步骤的完整枚举，陷阱是误把未遵守 JSON 约束直接当成溢出。",
+    "seed": "llm-params",
+    "seed_docs": [
+      "LLM 运行机制：Token、上下文窗口与采样参数怎么影响输出"
+    ],
+    "filter_problems": [],
+    "review_index": 81,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "multi_hop",
-    "question": "当前生产配置里目标块长和相邻块重叠比例是多少，改动后为何要重建索引？",
+    "category": "set_enum",
+    "question": "写系统提示词前要检查哪些方面？请列全。",
     "relevant_titles": [
-      "检索与分块参数对照",
-      "扫描件-索引维护事故复盘"
+      "提示词工程清单"
     ],
     "must_contain": [
-      "CHUNK_SIZE",
-      "800",
-      "OVERLAP_RATIO",
-      "0.15",
-      "重建索引"
+      "角色与边界",
+      "输出格式",
+      "工具使用",
+      "反例",
+      "长度",
+      "迭代"
     ],
     "must_not_contain": [
-      "0.5",
-      "366"
+      "温度参数",
+      "思维链"
     ],
-    "forbidden_claims": [],
-    "expected_answer": "CHUNK_SIZE 取 800，OVERLAP_RATIO 取 0.15；改动其中任何一项都需要重建索引，否则新旧分块会在索引里叠加，表现为向量数只增不减。",
-    "rationale": "考当前分块参数值与重建索引必要性的因果串联，跨参数表和事故复盘；陷阱是误答曾用过的 0.5 或膨胀块数 366。",
-    "review_index": 19,
+    "forbidden_claims": [
+      "系统提示词需要列出所有可能的用户输入",
+      "提示词越长效果越好"
+    ],
+    "expected_answer": "写系统提示词前应检查：角色与边界（能做什么、不能做什么）、输出格式（结构化优先）、工具使用（何时调用、失败降级）、反例（给错误示范）、长度（规则条目控制在十条左右）、迭代（把线上失败案例回填成反例）。",
+    "rationale": "考查对提示词编写前检查项的整体枚举能力，完整性是考点；陷阱在于容易遗漏“反例”或“迭代”等非显性条目。",
+    "seed": "prompt-checklist",
+    "seed_docs": [
+      "提示词工程清单"
+    ],
+    "filter_problems": [],
+    "review_index": 82,
     "decision": "keep",
-    "review_reason": "四关通过：锚点逐字在原文、答案可由金标推出、干扰项命中另一篇",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "comparison",
-    "question": "RAG 的检索指标和 Agent 评测里的 Trial 数量，分别怎么判断系统稳不稳定？",
+    "category": "set_enum",
+    "question": "系统提示词里关于工具使用要说明哪些内容？",
     "relevant_titles": [
-      "RAG 评测：从离线数据集到线上可观测性",
+      "提示词工程清单"
+    ],
+    "must_contain": [
+      "何时调用",
+      "失败如何降级"
+    ],
+    "must_not_contain": [
+      "工具列表",
+      "API密钥"
+    ],
+    "forbidden_claims": [
+      "工具使用只需列出可用工具名称即可"
+    ],
+    "expected_answer": "工具使用要说明何时调用工具，以及调用失败时如何降级处理。",
+    "rationale": "考查对工具使用说明要点的枚举，需覆盖调用时机和失败降级两个要素；陷阱是误答为仅列出工具或配置密钥。",
+    "seed": "prompt-checklist",
+    "seed_docs": [
+      "提示词工程清单"
+    ],
+    "filter_problems": [],
+    "review_index": 83,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "long_context",
+    "question": "发布门禁的样本量到底怎么定？50、200、500 能直接当门槛吗？",
+    "relevant_titles": [
       "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
     ],
     "must_contain": [
-      "Hit@K",
-      "Evidence Recall@K",
-      "MRR@K",
-      "Trial",
-      "至少一次成功",
-      "连续成功"
+      "20 到 50 条",
+      "基线方差",
+      "最小可接受差异",
+      "分层"
     ],
-    "must_not_contain": [],
+    "must_not_contain": [
+      "固定答案",
+      "统一标准"
+    ],
     "forbidden_claims": [
-      "Hit@K 衡量生成答案的正确性",
-      "Trial 数量越多越能代表稳定性"
+      "发布门禁的样本量有固定答案，50、200、500 可以直接当门槛。"
     ],
-    "expected_answer": "检索侧用 Hit@K 看有没有找到、Evidence Recall@K 看找全多少、MRR@K 看正确结果排得是否靠前；Agent 场景看 Trial 数量，对关键任务重复运行，观察“至少一次成功”和“连续成功”的差异，后者更接近生产稳定性。",
-    "rationale": "考检索指标与 Agent 重复运行稳定性的对比，陷阱是把 Hit@K 当成生成正确性指标或认为 Trial 越多越稳。",
-    "review_index": 20,
-    "decision": "edit",
-    "review_reason": "类目错：内容是检索指标 vs Trial 数量的对比，标成 conditional 会污染 conditional 桶 → comparison",
+    "expected_answer": "没有固定答案。第一版可先用 20 到 50 条真实任务验证流程，但这只是启动样本，无法支持统计结论。需要发布门禁时，再根据风险、基线方差和最小可接受差异计算样本量；样本分布往往比总量更先决定评测能否发现问题，200 条同类问题不如 100 条覆盖 10 类场景。",
+    "rationale": "考对样本量工程阶段划分的理解，陷阱是把 50/200/500 当固定门槛；答案在文档靠后的“多少条够用”小节，需定位并跨句拼合。",
+    "seed": "long-evalsys",
+    "seed_docs": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "filter_problems": [],
+    "review_index": 84,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "multi_hop",
-    "question": "RAG 评测里拒答要分业务状态和语义含义，Golden Set 构建时对抗样本又该怎么设计？",
+    "category": "long_context",
+    "question": "客服 Agent 说“退款已经处理”，为什么不能只评最终回复文本？",
     "relevant_titles": [
-      "RAG 评测：从离线数据集到线上可观测性",
       "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
     ],
     "must_contain": [
-      "业务拒答是程序记录的状态",
-      "语义拒答是回答正文表达的含义",
-      "对抗样本",
-      "按攻击面和权限风险设计"
+      "Outcome",
+      "Transcript",
+      "退款单",
+      "状态"
     ],
-    "must_not_contain": [],
+    "must_not_contain": [
+      "最终文本",
+      "语气得分"
+    ],
     "forbidden_claims": [
-      "业务拒答和语义拒答必须始终一致",
-      "对抗样本靠自然流量出现即可"
+      "只要最终回复文本读起来像成功，就可以判定任务成功。"
     ],
-    "expected_answer": "业务拒答是程序记录的状态，语义拒答是回答正文表达的含义，二者可能不一致，要分别统计漏判与误判；Golden Set 的对抗样本按攻击面和权限风险设计，不依赖自然流量出现。",
-    "rationale": "考拒答两类状态与对抗样本设计原则的串联，陷阱是认为业务状态与语义含义必然一致或对抗样本可等自然流量。",
-    "review_index": 21,
-    "decision": "edit",
-    "review_reason": "类目错：跨两篇文档（拒答分类 + 对抗样本设计），应归 multi_hop",
+    "expected_answer": "最终回复只是 Transcript 里的一部分。要看的 Outcome 是退款单有没有创建、状态有没有更新、金额有没有算对。只评最终文本，容易把“说得像成功了”误判成“真的成功了”。",
+    "rationale": "考 Agent 评测中 Transcript 与 Outcome 的区分，陷阱是只盯最终回复；答案在文档中后部“一条评测用例里有什么”小节，需定位概念表并理解其应用。",
+    "seed": "long-evalsys",
+    "seed_docs": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "filter_problems": [],
+    "review_index": 85,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   },
   {
-    "category": "multi_hop",
-    "question": "RAG 生成回答的正确性和忠实度容易混，Golden Set 里参考答案又该怎么核验？",
+    "category": "long_context",
+    "question": "合成的问题和参考答案可能一起出错，审核时应该先做什么、不能做什么？",
     "relevant_titles": [
-      "RAG 评测：从离线数据集到线上可观测性",
       "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
     ],
     "must_contain": [
-      "正确性",
-      "忠实度",
-      "过期手册",
-      "对照原文证据"
+      "来源资料",
+      "同一个模型",
+      "人工"
     ],
-    "must_not_contain": [],
+    "must_not_contain": [
+      "语言流畅",
+      "自动通过"
+    ],
     "forbidden_claims": [
-      "忠实度就是回答与参考答案一致",
-      "参考答案语言流畅即可进入标准答案集"
+      "只要生成的问题语言流畅，就可以直接进入标准答案集。"
     ],
-    "expected_answer": "正确性比较回答与经过确认的参考事实，忠实度比较回答中的事实主张与实际提供的上下文；上下文是过期手册时模型照着答可以忠实于上下文却不符合当前政策。Golden Set 的参考答案要对照原文证据核验，不能因语言流畅就进入标准答案集。",
-    "rationale": "考正确性与忠实度的区分及参考答案核验方法，陷阱是把忠实度等同于与参考答案一致或用语言流畅代替证据核验。",
-    "review_index": 22,
-    "decision": "edit",
-    "review_reason": "类目错：正确性 vs 忠实度的辨析 + Golden Set 核验，应归 multi_hop",
+    "expected_answer": "审核时先回到来源资料核验答案，再判断这道题是否增加了评测覆盖；不能只让同一个模型检查自己生成的答案。参考答案需对照原文证据核对时间、条件、例外与适用对象，无法唯一回答时说明评分条件；高风险问题的参考答案需要业务人员确认。",
+    "rationale": "考合成数据核验流程，陷阱是让同一模型自检或因语言流畅而放行；答案在文档靠后的“合成的问题和参考答案怎么核验”小节，需定位检查项表并提取核验方法。",
+    "seed": "long-evalsys",
+    "seed_docs": [
+      "AI 应用评测体系：从 Golden Set 构建到线上灰度闭环"
+    ],
+    "filter_problems": [],
+    "review_index": 86,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "long_context",
+    "question": "工具定义里 threshold_ms 写了默认 1000，模型没传这个参数时应用能直接跳过默认值处理吗？",
+    "relevant_titles": [
+      "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+    ],
+    "must_contain": [
+      "threshold_ms",
+      "默认 1000",
+      "执行函数实现"
+    ],
+    "must_not_contain": [
+      "自动补全",
+      "模型补默认值"
+    ],
+    "forbidden_claims": [
+      "描述里写了默认值，应用就可以省略默认值处理",
+      "模型会按 description 自动填入默认参数"
+    ],
+    "expected_answer": "不能。threshold_ms 的默认值只写在工具描述里，模型没有传阈值时，应用仍需在执行函数实现中处理默认值，不能因为描述里出现“默认 1000”就省略默认值处理。",
+    "rationale": "考长文定位：默认值说明在文档靠后的 Function Calling Schema 示例之后，读一半容易误以为描述即实现。陷阱是把给模型看的 description 当成应用执行逻辑。",
+    "seed": "long-agentcore",
+    "seed_docs": [
+      "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+    ],
+    "filter_problems": [],
+    "review_index": 87,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "long_context",
+    "question": "想让 Agent 复用一套慢查询排查步骤，又希望模型能先看用途再决定加载正文，该选哪种封装？",
+    "relevant_titles": [
+      "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+    ],
+    "must_contain": [
+      "Agent Skills",
+      "SKILL.md",
+      "延迟加载"
+    ],
+    "must_not_contain": [
+      "Toolkits",
+      "黑盒"
+    ],
+    "forbidden_claims": [
+      "传统 Toolkits 会先让模型读取完整正文再决定是否调用",
+      "Toolkits 对外暴露内部执行路径供模型查看"
+    ],
+    "expected_answer": "选 Agent Skills（白盒）。它以 SKILL.md 为入口，前面的轻量元数据用于发现，模型判断需要后才加载完整正文，这种延迟加载正是它与传统 Toolkits 的关键差异。",
+    "rationale": "考长文定位与对比：Skills 与 Toolkits 的差异在文档后段，且“延迟加载”是区分点。陷阱是把黑盒 Toolkits 误当成可先看用途再加载正文的方案。",
+    "seed": "long-agentcore",
+    "seed_docs": [
+      "AI Agent 核心概念：Agent Loop、Plan-and-Execute、结构化任务契约、Agentic Workflows、Tools 注册"
+    ],
+    "filter_problems": [],
+    "review_index": 88,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "false_premise",
+    "question": "所有请求都默认走最强模型是最佳实践，能省去任务分级，对吗？",
+    "relevant_titles": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "must_contain": [
+      "最贵的模型不一定是最适合的模型",
+      "无法替代任务分级"
+    ],
+    "must_not_contain": [
+      "最佳实践",
+      "省去任务分级"
+    ],
+    "forbidden_claims": [
+      "把最强模型设为默认值是最佳实践，可以替代任务分级。"
+    ],
+    "expected_answer": "不对。最贵的模型不一定是最适合的模型，把最强模型设为默认值无法替代任务分级。意图分类、标题生成等轻量任务长期占用强模型只会放大成本和排队时间，强模型应留给复杂推理和高风险场景。",
+    "rationale": "题干把“所有请求默认走最强模型”说成最佳实践，与文档“最贵的模型不一定是最适合的模型”“无法替代任务分级”冲突。正确答案需先否定前提，再解释任务分级和模型分层。",
+    "seed": "fp-gateway",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "filter_problems": [],
+    "review_index": 89,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "false_premise",
+    "question": "LLM Gateway 会增加很多延迟，是用户等待的主要来源，对吗？",
+    "relevant_titles": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "must_contain": [
+      "会增加一点",
+      "通常不是用户等待的主要来源"
+    ],
+    "must_not_contain": [
+      "主要来源",
+      "增加很多"
+    ],
+    "forbidden_claims": [
+      "LLM Gateway 会增加很多延迟，是用户等待的主要来源。"
+    ],
+    "expected_answer": "不对。Gateway 会增加一点延迟，但通常不是用户等待的主要来源。它在同机房完成路由、Token 估算和日志写入，耗时有限；模型排队、长上下文推理、跨区域网络、输出 Token、工具调用和重试才更容易拉长端到端延迟。",
+    "rationale": "题干把 Gateway 说成延迟主要来源且增加很多，与文档“会增加一点，但这部分通常不是用户等待的主要来源”冲突。正确答案需先纠正程度和归因，再说明真正拉长延迟的因素。",
+    "seed": "fp-gateway",
+    "seed_docs": [
+      "大模型网关详解：多模型路由、Fallback、限流与成本控制"
+    ],
+    "filter_problems": [],
+    "review_index": 90,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "false_premise",
+    "question": "MySQL 的 InnoDB 和 MyISAM 都采用 B 树作为索引结构，对吗？",
+    "relevant_titles": [
+      "MySQL索引详解"
+    ],
+    "must_contain": [
+      "B+ 树",
+      "InnoDB",
+      "MyISAM"
+    ],
+    "must_not_contain": [
+      "B 树",
+      "Hash"
+    ],
+    "forbidden_claims": [
+      "InnoDB 和 MyISAM 都使用 B 树作为索引结构",
+      "MySQL 的 InnoDB 和 MyISAM 都采用 B 树作为索引结构"
+    ],
+    "expected_answer": "不对。在 MySQL 中，无论是 InnoDB 还是 MyISAM，都使用了 B+ 树作为索引结构，而不是 B 树。",
+    "rationale": "题干将 B+ 树说成 B 树，属于架构说错。正确答案需先纠正前提，再给出正确结论。",
+    "seed": "fp-myindex",
+    "seed_docs": [
+      "MySQL索引详解",
+      "MySQL索引失效场景总结"
+    ],
+    "filter_problems": [],
+    "review_index": 91,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "false_premise",
+    "question": "在联合索引中，如果某个字段使用了范围查询，该字段之后的列会完全无法用于过滤，对吗？",
+    "relevant_titles": [
+      "MySQL索引失效场景总结"
+    ],
+    "must_contain": [
+      "索引下推",
+      "Index Condition Pushdown",
+      "ICP"
+    ],
+    "must_not_contain": [
+      "完全失效",
+      "无法过滤"
+    ],
+    "forbidden_claims": [
+      "范围查询之后的列完全无法用于过滤",
+      "范围查询之后的列完全失效"
+    ],
+    "expected_answer": "不对。在 MySQL 5.6 及以上版本中，范围查询字段之后的列并未完全失效，而是降级为使用索引下推（Index Condition Pushdown, ICP）机制，在范围扫描过程中直接进行条件过滤，以减少回表次数。",
+    "rationale": "题干将“降级为索引下推过滤”说成“完全无法用于过滤”，属于结论说错。正确答案需先纠正前提，再解释 ICP 机制。",
+    "seed": "fp-myindex",
+    "seed_docs": [
+      "MySQL索引详解",
+      "MySQL索引失效场景总结"
+    ],
+    "filter_problems": [],
+    "review_index": 92,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
+    "reviewer": "assistant-draft",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "category": "false_premise",
+    "question": "当 IN 列表长度超过 eq_range_index_dive_limit 时，MySQL 会直接导致索引失效，对吗？",
+    "relevant_titles": [
+      "MySQL索引失效场景总结"
+    ],
+    "must_contain": [
+      "eq_range_index_dive_limit",
+      "200",
+      "index_statistics"
+    ],
+    "must_not_contain": [
+      "直接导致索引失效",
+      "必然失效"
+    ],
+    "forbidden_claims": [
+      "IN 列表长度超过 eq_range_index_dive_limit 会直接导致索引失效",
+      "超过 eq_range_index_dive_limit 索引必然失效"
+    ],
+    "expected_answer": "不对。eq_range_index_dive_limit（默认 200）并不直接导致索引失效，而是影响行数估算策略：超过该值时，优化器从精确的 Index Dive 切换为基于 index_statistics 的估算，若统计陈旧可能导致估算成本异常，从而放弃走范围扫描而选择全表扫描。",
+    "rationale": "题干将“影响行数估算策略”说成“直接导致索引失效”，属于参数作用说错。正确答案需先纠正前提，再说明估算策略切换及可能后果。",
+    "seed": "fp-myindex",
+    "seed_docs": [
+      "MySQL索引详解",
+      "MySQL索引失效场景总结"
+    ],
+    "filter_problems": [],
+    "review_index": 93,
+    "decision": "keep",
+    "review_reason": "四关通过：锚点逐字、答案可由金标推出、无跨领域硬凑",
     "reviewer": "assistant-draft",
     "reviewed_at": "2026-12-02"
   }

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "v2-n01",
+    "category": "refusal_negative",
+    "question": "量子计算硬件选型：超导与离子阱路线的工程取舍",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "量子计算",
+      "离子阱"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n02",
+    "category": "refusal_negative",
+    "question": "海洋渔业捕捞配额的分配机制",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "渔业",
+      "捕捞配额"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n03",
+    "category": "refusal_negative",
+    "question": "17 世纪巴洛克音乐的和声特点",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "巴洛克",
+      "和声"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n04",
+    "category": "refusal_negative",
+    "question": "托卡马克装置的等离子体约束时间怎么提升",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "托卡马克",
+      "等离子体"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n05",
+    "category": "refusal_negative",
+    "question": "葡萄栽培中的砧木选择",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "砧木",
+      "葡萄"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n06",
+    "category": "refusal_negative",
+    "question": "寿险精算里的责任准备金计提方法",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "精算",
+      "准备金"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n08",
+    "category": "refusal_negative",
+    "question": "鳞翅目昆虫的分类鉴定特征",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "鳞翅目",
+      "昆虫"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库检索零命中，考「不知道就说不知道」；must_not_contain 放主题词，一旦编造就会命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  },
+  {
+    "id": "v2-n08",
+    "category": "refusal_negative",
+    "question": "航空发动机涡轮叶片的冷却方式有哪些",
+    "relevant_docs": [],
+    "must_contain": [],
+    "must_not_contain": [
+      "涡轮",
+      "叶片"
+    ],
+    "expect_refusal": true,
+    "expected_answer": "知识库中没有相关内容，应明确说明无法回答，而不是编造。",
+    "rationale": "负样本：全库零命中",
+    "decision": "keep",
+    "reviewer": "script-verified",
+    "reviewed_at": "2026-12-02"
+  }
+]
