@@ -1,8 +1,9 @@
 {
   "layers": {
     "core": "baseline-core-20261203.record.json",
-    "retrieval": "baseline-retrieval-20261203.record.json"
+    "retrieval": "baseline-retrieval-20261203.record.json",
+    "adversarial": "baseline-adversarial-20261203.record.json"
   },
   "updated_at": "2026-12-03",
-  "reason": "v2 题库首版基线：core 29/31、retrieval recall 64/64 且 full_cite 54/64（k=3）"
+  "reason": "v2 首版三层基线：core 29/31、retrieval recall 1.000/full_cite 0.844(k=3)、adversarial 8/8 且零写入"
 }
