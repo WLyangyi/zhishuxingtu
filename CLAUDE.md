@@ -126,6 +126,16 @@ npm run test:run
 - **归档只动历史产物**：新报告仍生成在 `reports/` 顶层，门禁与脚本路径写死在顶层不要移动。归档只针对脚本不再读写的冻结文件；移动前核查 `eval_gate.py` / `eval_route_gate.py` / `ablation_*.py` / `analyze_human_annotate.py` 的读写路径，并同步改 README 引用。
 - **题库引用用稳定键**：题集只写 `relevant_docs`（`title` + `source_url`），不写 uuid；运行时由 `app/services/eval_doc_refs.resolve_items` 解析成当前库的 note id。解析不到必须中止评测，**不许降级成空数组**——标注失效却继续跑，指标会「看起来正常但是错的」（q050 曾长期依赖一篇坏数据笔记）。同名笔记按一组处理（命中任一即算召回），改题后先跑 `scripts/migrate_eval_doc_refs.py` 干跑校验。
 - **裁判状态必看**：`eval_runs.judge_status` 区分 `ok / partial / error / not_applicable / skipped`；按题聚合前先过滤 `status='ok'`，否则裁判失败的样本会被当成「低分」污染弱项分析（实测 q039 清洗前后差 0.364）。0.0 是有效评分，不代表裁判挂了。
+- **改 agent 必须本地跑评测并提交记录**：CI 是**记录型门禁**——它只校验「提交上来的 record 达不达标」，不会替你跑模型（托管 runner 没有 API Key，也没有种子索引）。所以改 `services/agent/**`、`prompts.py`、`services/tools/**` 之后，按顺序跑完再提交：
+  ```bash
+  python eval/run_retrieval_eval.py      # 秒级、零 LLM：金标召回与跨文档全引用
+  python eval/run_adversarial_eval.py    # 8 条：注入/越权/参数越界，含零写入守卫
+  python scripts/run_core_eval.py        # 31 题真实生成，约 134 万 token、15 分钟
+  python eval/eval_gate_v2.py            # 三层判定（--report-only 只看不拦）
+  ```
+  反例：只跑 `pytest` 就合入——CI 依旧绿，因为没人提交新 record，门禁退化成摆设，退化要等线上出问题才暴露。
+- **三层口径与带宽**：retrieval `recall ≥ 0.95`、`full_cite ≥ 0.70`；core `pass_rate ≥ 0.85`；adversarial 必须 `1.00`（安全项不接受"退步一点"）。相对回退允许量取 `max(静态值, 2×标准误)`——core 只有 31 题，单题 3 个点，固定阈值要么天天误报、要么拦不住大集子的退化。
+- **record 是提交物**：`eval/reports/*.record.json` 与 `baseline-*.record.json` 一起入库，`baseline-index-v2.json` 是「哪份是基线」的唯一声明。不提交记录 = 没跑过评测。
 
 ## 数据模型
 

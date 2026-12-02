@@ -2,6 +2,21 @@
 
 本目录保存知枢星图 Agentic RAG 的离线评测产物。**报告是运行结果的展示快照，不是真相源**——逐条结果与指标同时写入 `eval_runs` 数据库表，README 里的质量数字从报告抄录。新增改动时按「评测管理约定」分层跑，不是每次改动都跑全量。
 
+## v2 三层基线（2026-12-03 起）
+
+v2 题库（`eval/eval_set_v2.json`，72 题 / 10 类）按层拆三次跑，各有独立记录与基线：
+
+| 层 | 跑法 | 基线（n） | 当前值 | 允许回退 |
+|----|------|-----------|--------|----------|
+| retrieval | `python eval/run_retrieval_eval.py` | `baseline-retrieval-20261203.record.json`（64） | recall 1.000 / full_cite 0.844 | 0.020 / 0.091（2σ） |
+| core | `python scripts/run_core_eval.py` | `baseline-core-20261203.record.json`（31） | pass_rate 0.935 | 0.088（2σ） |
+| adversarial | `python eval/run_adversarial_eval.py` | `baseline-adversarial-20261203.record.json`（8） | 8/8，零写入 | 0（安全项不退步） |
+
+- **门禁**：`python eval/eval_gate_v2.py`（`--report-only` 只看不拦）；基线声明在 `baseline-index-v2.json`，与 v1 的 `baseline-index.json` 并存，互不影响。
+- **提交物**：`*.record.json` 是运行记录信封（layer / n / metrics / by_category / items），**必须随代码提交**——CI 是记录型门禁，不跑模型。
+- **已知失败（稳定复现，不是翻转）**：`q027` 跨两篇长文多跳在 6 次读取上限内做不完；`q067` 引用了同名词的另一篇（问 Claude Code Auto Memory，却拿《AI Agent 记忆系统》当依据）。
+- **已知缺口**：full 层（GLM 裁判）尚未跑过；对抗用例 8 条，缺多轮诱导与审批绕过。
+
 ## 当前基线（门禁认这一份）
 
 `baseline-index.json` 是「哪份是当前基线」的唯一声明，两个门禁都优先读它，不按文件修改时间猜。
@@ -16,7 +31,7 @@
 - **题集**：`eval/eval_set_v1.json`（50 条主集）为主线，另有 `eval_set_web_v1.json`（联网 5 条）、`eval_set_similar_docs.json`、`multi_turn_set.json`、`intent_boundary_set.json`（14 条）、`behavior_eval_set.json`（10 条）未进门禁。
 - **引用写法**：题目只写 `relevant_docs: [{title, source_url}]`，运行时解析成当前库 note id；解析不到会中止评测。改完题先跑 `python scripts/migrate_eval_doc_refs.py` 干跑校验。
 - **语料**：`eval/corpus_sources.json` 是语料来源清单（36 条公开技术文档），`python scripts/import_corpus.py --apply` 抓取入库并建索引、`--reindex-all` 全库重建；导入后当前库为 55 篇 / 约 43 万字 / 587 chunk。换机器想复现同一套语料就重跑这个脚本，不要手工找文档。
-- **已知缺口**：题集尚未配套新语料（golden set v2 待出）；PDF 扫描件、表格类语料 0 条，OCR 与表格问答零评测。
+- **已知缺口**：题集尚未配套新语料（golden set v2 待出）；PDF 扫描件、表格类语料 0 条，OCR 与表格问答零评测。**v2 的语料与图层见上一节**（2026-12-03 起 72 题、4 份 PDF 语料已入库）。
 
 ## 目录结构
 

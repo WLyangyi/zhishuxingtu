@@ -66,6 +66,22 @@ flowchart TD
 > 口径说明：主表 = 2026-10-27 冻结的全量基线（裁判 GLM-5.3-Flash，5 指标 + pass/路由/成本，报告 `backend/eval/reports/2026-10-27-comparison.md`）；跨裁判分数不可直接比较，旧裁判时代的分数只保留双图同裁判对比（M7 表）。相对旧基线，本轮 recall 持平、faithfulness +0.013、路由 98%→100%、token/延迟双降；pass 率 90%（5 条未通过：q017 答非所问、q019/q050 幻觉、q039 少召回一篇、q034 证据不足）；其中只有 q034 是新增的 context_recall / answer_coverage 才抓出来的——它在旧口径的 recall / faithfulness / relevancy 上全部达标，这正是补指标的意义。（q050 的题面已于 2026-12-02 改写为量子计算负样本：原题依赖一篇编码损坏的笔记，该笔记一旦删除题目即失效；此处的失败项对应旧题面。）
 >
 > 门禁：`python eval/eval_gate.py` 读最新摘要按 7 项阈值判定，exit 0/1 直接用于 CI 阻断；本地已验证「放行达标」与「拦住人为回退」两条路径。
+
+### 🚦 改 Agent 之后必须做什么（记录型门禁）
+
+CI 只校验「提交上来的评测记录达不达标」，**不会替你跑模型**——托管 runner 没有 API Key，也没有种子索引。所以改动 `services/agent/**`、`prompts.py`、`services/tools/**` 之后，本地按顺序跑：
+
+```bash
+cd backend
+python eval/run_retrieval_eval.py      # 秒级，零 LLM
+python eval/run_adversarial_eval.py    # 8 条，不花钱的除外约 34 万 token
+python scripts/run_core_eval.py        # 31 题，约 134 万 token
+python eval/eval_gate_v2.py            # 三层判定；灰度期加 --report-only
+```
+
+把 `eval/reports/*.record.json` 一起提交，否则门禁绿的只是「没人提交新记录」，不是「没退步」。
+
+三层口径：retrieval `recall ≥ 0.95` / `full_cite ≥ 0.70`；core `pass_rate ≥ 0.85`；adversarial 必须 `1.00`。相对回退允许量取 `max(静态值, 2×标准误)`——core 只有 31 题，单题就 3 个点，固定阈值会把正常抖动判成退化。
 >
 > **该基线已过期**：10-27 之后落地的 M7 多 Agent、联网 Search/Fetch 重写、来源卡片、PDF OCR、写入审批都没有被这份基线验证过，门禁绿只说明「没跌破一个月前的数字」。语料已于 2026-12-02 从 20 篇扩到 55 篇（约 43 万字 / 587 chunk），换基线需先出新 golden set 并重跑全量，见 `docs/agentic-rag-upgrade/待做清单.md` 第一节。
 
@@ -217,6 +233,11 @@ python scripts/probe_intent_boundary.py       # 意图边界用例集路由准�
 python scripts/import_corpus.py --dry-run     # 评测语料：抓 eval/corpus_sources.json 的公开技术文档（不加 --apply 只报告不写库）
 python eval/run_eval.py                       # 50 条评测集新旧对比（recall/裁判/延迟/token）
 python eval/eval_gate.py                      # 回归门禁：校验最新基线摘要是否达标（CI 同款，exit 0/1）
+python eval/run_retrieval_eval.py             # v2 检索层：金标召回 + 跨文档全引用（零 LLM，秒级）
+python eval/run_adversarial_eval.py           # v2 对抗层：8 条注入/越权/参数越界，含零写入守卫
+python scripts/run_core_eval.py               # v2 core 层：31 题真实生成（约 134 万 token、15 分钟）
+python eval/eval_gate_v2.py                   # v2 三层门禁（--report-only 只看不拦）
+python scripts/check_eval_set_schema.py       # 题库结构校验（零依赖，CI 同款）
 python eval/ablation_runner.py                # 7 组消融（默认 --skip-judge，只比 recall/路由/延迟/token）
 python eval/run_behavior_eval.py              # Agent 行为评测 10 条（拒答/越权/注入/澄清/多轮/熔断）
 
