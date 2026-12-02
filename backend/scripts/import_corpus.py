@@ -64,11 +64,21 @@ def ensure_folder(db, user_id, name):
     return folder, True
 
 
-def resolve_user_id(db):
-    """沿用库里已有笔记的归属用户；没有则取第一个用户。"""
+def resolve_user_id(db, user_id: str = ""):
+    """确定语料归属用户。
+
+    显式传 user_id 时优先用；否则沿用库里已有笔记的归属；再否则取第一个用户。
+    历史上这里取"第一篇笔记的 user_id"，在多人/多账号库里会把语料写进一个非主账号，
+    而评测按 User.first() 取身份——两边不一致时，检索隔离后会直接查不到语料。
+    """
     from app.models.note import Note
     from app.models.user import User
 
+    if user_id:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            raise SystemExit(f"指定的 user_id 不存在: {user_id}")
+        return user.id
     row = db.query(Note).filter(Note.user_id.isnot(None)).first()
     if row:
         return row.user_id
@@ -187,6 +197,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=MANIFEST)
     ap.add_argument("--folder", default=DEFAULT_FOLDER)
+    ap.add_argument("--user-id", default="", help="语料归属用户 id（默认沿用已有笔记的归属，易在多账号库踩坑）")
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 条（0=全部）")
     ap.add_argument("--min-chars", type=int, default=800, help="正文低于该长度视为抓取失败")
     ap.add_argument("--apply", action="store_true", help="真正写入；否则只抓取并报告")
@@ -220,8 +231,9 @@ def main():
     ok, skipped, failed = [], [], []
     folder = None
     if args.apply:
-        user_id = resolve_user_id(db)
+        user_id = resolve_user_id(db, args.user_id)
         folder, created = ensure_folder(db, user_id, args.folder)
+        print(f"归属用户: {user_id}")
         print(f"目标目录: {folder.name} ({folder.id}){' [新建]' if created else ''}")
 
     rows = []

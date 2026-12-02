@@ -528,6 +528,10 @@ def main() -> int:
     parser.add_argument(
         "--tag", default="", help="报告文件名后缀(消融实验用,避免同一天多次跑互相覆盖)"
     )
+    parser.add_argument(
+        "--user-id", default="",
+        help="评测身份(默认取库里第一个用户)。多账号库务必显式指定,否则评测看不到语料",
+    )
     args = parser.parse_args()
 
     if not os.path.exists(settings.EVAL_SET_PATH):
@@ -564,11 +568,18 @@ def main() -> int:
 
     db = SessionLocal()
     try:
-        user = db.query(User).first()
+        if args.user_id:
+            user = db.query(User).filter(User.id == args.user_id).first()
+            if not user:
+                print(f"[失败] 指定的 --user-id 不存在: {args.user_id}")
+                return 1
+        else:
+            user = db.query(User).first()
         if not user:
             print("[失败] 无用户")
             return 1
         uid = user.id
+        print(f"[信息] 评测身份: {user.username} ({uid})")
 
         # 题集里的相关文档用稳定引用（原文链接/标题）标注，运行时解析成当前库的 note id。
         # 解析不到就中止：标注失效还继续跑，指标会"看起来正常但是错的"。
