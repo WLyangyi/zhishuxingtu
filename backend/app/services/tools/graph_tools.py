@@ -11,10 +11,16 @@ def get_graph_neighbors(note_id: str, depth: int = 1) -> str:
     """
     from app.db.session import SessionLocal
     from app.models.note import Note
+    from app.services.tools.context import get_tool_context
+
+    ctx = get_tool_context()
+    user_id = (ctx.user_id or "").strip() if ctx else ""
+    if not user_id:
+        return json.dumps({"error": "缺少用户上下文，已拒绝读取", "neighbors": []}, ensure_ascii=False)
 
     db = SessionLocal()
     try:
-        note = db.query(Note).filter(Note.id == note_id).first()
+        note = db.query(Note).filter(Note.id == note_id, Note.user_id == user_id).first()
         if not note:
             return json.dumps({"error": "未找到该笔记", "neighbors": []}, ensure_ascii=False)
 
@@ -27,14 +33,14 @@ def get_graph_neighbors(note_id: str, depth: int = 1) -> str:
 
         neighbors = []
         for nid in out_ids:
-            n = db.query(Note).filter(Note.id == nid).first()
+            n = db.query(Note).filter(Note.id == nid, Note.user_id == user_id).first()
             if n:
                 neighbors.append({"id": n.id, "title": n.title, "relation": "links_to"})
 
-        # 入边:被哪些笔记链接
+        # 入边:被哪些笔记链接（同样只看本用户自己的笔记）
         backlinks = (
             db.query(Note)
-            .filter(Note.linked_note_ids.contains(f'"{note_id}"'))
+            .filter(Note.linked_note_ids.contains(f'"{note_id}"'), Note.user_id == user_id)
             .all()
         )
         for n in backlinks:
